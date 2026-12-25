@@ -4599,11 +4599,13 @@ function tampil(){
  if(!h)return;
  db(function(d){if(!d)return;var out=[];var cur=d.transaction('v').objectStore('v').openCursor(null,'prev');
   cur.onsuccess=function(){var c=cur.result;if(c){out.push(c.value);c.continue();}else{
-   var lama=document.getElementById('video-saya');if(lama)lama.remove();
+   var lama=document.getElementById('video-saya');
+   if(lama&&+lama.dataset.jumlah===out.length)return;
+   if(lama)lama.remove();
    if(!out.length)return;
-   var div=document.createElement('div');div.id='video-saya';
+   var div=document.createElement('div');div.id='video-saya';div.dataset.jumlah=out.length;
    div.style.cssText='display:flex;gap:10px;overflow-x:auto;padding:10px 16px 4px';
-   out.slice(0,10).forEach(function(it){var v=document.createElement('video');v.src=URL.createObjectURL(it.blob);v.muted=true;v.loop=true;v.playsInline=true;v.controls=true;v.style.cssText='width:150px;height:240px;object-fit:cover;border-radius:18px;background:#000;flex:0 0 auto';div.appendChild(v);});
+   out.slice(0,10).forEach(function(it){var v=document.createElement('video');v.src=URL.createObjectURL(it.blob);v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';v.onclick=function(){v.muted=!v.muted;v.play();};setTimeout(function(){v.play().catch(function(){});},300);v.style.cssText='width:150px;height:240px;object-fit:cover;border-radius:18px;background:#000;flex:0 0 auto';div.appendChild(v);});
    var p=h.parentElement;var anchor=p.querySelector('p');if(anchor&&anchor.nextSibling)p.insertBefore(div,anchor.nextSibling);else p.appendChild(div);
   }};});
 }
@@ -4612,7 +4614,7 @@ setInterval(tampil,2500);tampil();
 document.addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||b.textContent.indexOf('Mulai Live Sekarang')<0)return;
  e.preventDefault();e.stopPropagation();
- navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true}).then(function(stream){
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:{echoCancellation:true,noiseSuppression:true}}).then(function(stream){
   var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:#000;z-index:9999';
   ov.innerHTML='<video autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video><div style="position:absolute;top:16px;left:14px;background:#e91e4d;color:#fff;font-weight:800;padding:5px 12px;border-radius:999px">\uD83D\uDD34 LIVE</div><div id="lv" style="position:absolute;top:16px;right:14px;background:rgba(0,0,0,.55);color:#fff;font-weight:700;padding:5px 12px;border-radius:999px">\uD83D\uDC41 3</div><div id="lc" style="position:absolute;left:14px;bottom:92px;color:#fff;font-weight:700;text-shadow:0 1px 6px #000"></div><button id="lx" style="position:absolute;left:14px;right:14px;bottom:18px;padding:15px;border-radius:999px;border:0;background:#e91e4d;color:#fff;font-weight:800;font-size:15px">Akhiri Live</button>';
   ov.querySelector('video').srcObject=stream;document.body.appendChild(ov);
