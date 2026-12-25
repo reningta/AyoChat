@@ -4564,5 +4564,25 @@ setInterval(pasang,3000);
  });
 })();
 </script>
+<script>
+(function(){
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.textContent.indexOf('Upload')<0||b.textContent.indexOf('Memutuskan')<0)return;
+ e.preventDefault();e.stopPropagation();
+ var inp=document.createElement('input');inp.type='file';inp.accept='video/*';
+ inp.onchange=function(){
+  var f=inp.files[0];if(!f)return;
+  var url=URL.createObjectURL(f);
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:#000;z-index:9999';
+  ov.innerHTML='<video src="'+url+'" autoplay loop playsinline controls style="width:100%;height:100%;object-fit:cover"></video><button style="position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px">\u2715</button><div style="position:absolute;left:14px;bottom:18px;color:#fff;font-weight:800;text-shadow:0 1px 6px #000">Reels kamu \u00B7 '+f.name+'</div>';
+  ov.querySelector('button').onclick=function(){ov.remove();URL.revokeObjectURL(url);};
+  document.body.appendChild(ov);
+ };
+ inp.click();
+},true);
+})();
+</script>
 </body>
 </html>
