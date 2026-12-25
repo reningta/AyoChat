@@ -4464,15 +4464,55 @@ scan();setInterval(scan,800);})();
 </script>
 <script>
 (function(){
+var cache=null;
+function slug(url){var m=url.match(/\/([^\/]+)\.html/);return m?m[1]:'';}
+function ambilFeed(cb){
+ if(cache)return cb(cache);
+ var nama='__ayoceritaFeed'+Date.now();
+ window[nama]=function(data){cache=data;cb(data);};
+ var sc=document.createElement('script');
+ sc.src='https://ayocerita-id.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=50&callback='+nama;
+ sc.onerror=function(){cb(null);};
+ document.body.appendChild(sc);
+}
 function buka(url){
- var lama=document.getElementById('ayochat-video-overlay'); if(lama)lama.remove();
- var o=document.createElement('div'); o.id='ayochat-video-overlay';
+ var lama=document.getElementById('ayochat-video-overlay');if(lama)lama.remove();
+ var o=document.createElement('div');o.id='ayochat-video-overlay';
  o.style.cssText='position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column';
  o.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#111;color:#fff;font:700 15px system-ui"><span>\u25B6 Video Hari Ini</span><button id="ayochat-video-tutup" style="background:#e91e4d;color:#fff;border:0;border-radius:999px;padding:8px 16px;font:800 13px system-ui">Tutup \u2715</button></div>'
- +'<iframe src="'+url+'" style="flex:1;width:100%;border:0;background:#fff" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>'
- +'<a href="'+url+'" target="_blank" rel="noopener" style="padding:10px;text-align:center;background:#111;color:#ffb3c6;font:600 12px system-ui;text-decoration:none">Video tidak tampil? Ketuk di sini</a>';
+ +'<div id="ayochat-video-isi" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:600 14px system-ui;padding:16px;text-align:center">Memuat video\u2026</div>'
+ +'<div id="ayochat-video-pilih" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;background:#111"></div>'
+ +'<a href="'+url+'" target="_blank" rel="noopener" style="padding:8px;text-align:center;background:#111;color:#ffb3c6;font:600 12px system-ui;text-decoration:none">Video tidak tampil? Ketuk di sini</a>';
  document.body.appendChild(o);
  document.getElementById('ayochat-video-tutup').onclick=function(){o.remove();};
+ var isi=document.getElementById('ayochat-video-isi'),pilih=document.getElementById('ayochat-video-pilih');
+ ambilFeed(function(data){
+  var tokens=[];
+  try{
+   var entries=(data&&data.feed&&data.feed.entry)||[],sg=slug(url),ent=null;
+   for(var i=0;i<entries.length;i++){var links=entries[i].link||[];for(var j=0;j<links.length;j++){if(links[j].href&&links[j].href.indexOf(sg)>-1)ent=entries[i];}}
+   var html=ent&&ent.content?ent.content.$t:'';
+   var re=/blogger\.com\/video\.g\?token=([A-Za-z0-9_\-]+)/g,m;
+   while((m=re.exec(html))!==null){if(tokens.indexOf(m[1])<0)tokens.push(m[1]);}
+  }catch(e){}
+  if(!tokens.length){
+   isi.innerHTML='<iframe src="'+url+'" style="flex:1;width:100%;height:100%;border:0;background:#fff" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>';
+   isi.style.padding='0';
+   return;
+  }
+  var hari=Math.floor(Date.now()/86400000)%tokens.length;
+  function tampil(idx){
+   isi.style.padding='0';
+   isi.innerHTML='<iframe src="https://www.blogger.com/video.g?token='+tokens[idx]+'" style="width:100%;height:100%;border:0;background:#000" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>';
+   Array.prototype.forEach.call(pilih.children,function(b,k){b.style.background=k===idx?'#e91e4d':'#333';});
+  }
+  tokens.forEach(function(t,idx){
+   var b=document.createElement('button');b.textContent='Video '+(idx+1);
+   b.style.cssText='border:0;border-radius:999px;padding:8px 14px;color:#fff;font:800 12px system-ui;background:#333';
+   b.onclick=function(){tampil(idx);};pilih.appendChild(b);
+  });
+  tampil(hari);
+ });
 }
 document.addEventListener('click',function(e){
  var a=e.target&&e.target.closest&&e.target.closest('a[href*="ayocerita-id.blogspot.com"]');
