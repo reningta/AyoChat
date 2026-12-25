@@ -4586,5 +4586,9 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+<script>
+(function(){function hapus(){document.querySelectorAll('a').forEach(function(a){if(a.textContent.indexOf('Tonton Video')>=0)a.remove();});}
+hapus();new MutationObserver(hapus).observe(document.body,{childList:true,subtree:true});setInterval(hapus,1000);})();
+</script>
 </body>
 </html>
