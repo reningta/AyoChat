@@ -4569,7 +4569,7 @@ function pasang(){
   fr.setAttribute('allowfullscreen','');
   fr.setAttribute('allow','autoplay; fullscreen; encrypted-media');
   fr.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:0';
-  if(mp4){var vd=document.createElement('video');vd.className='ayochat-reels-video';vd.dataset.nama=nama;vd.src=mp4.replace(/&amp;/g,'&');vd.autoplay=true;vd.muted=true;vd.loop=true;vd.playsInline=true;vd.setAttribute('playsinline','');vd.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0';induk.insertBefore(vd,im.nextSibling);vd.play().catch(function(){});fr=vd;}
+  if(true){var vd=document.createElement('video');vd.className='ayochat-reels-video';vd.dataset.nama=nama;vd.src=mp4?mp4.replace(/&amp;/g,'&'):'https://www.blogger.com/video-play.mp4?contentId='+token;vd.onerror=function(){vd.remove();induk.insertBefore(fr,im.nextSibling);};vd.autoplay=true;vd.muted=true;vd.loop=true;vd.playsInline=true;vd.setAttribute('playsinline','');vd.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0';induk.insertBefore(vd,im.nextSibling);vd.play().catch(function(){});fr=vd;}
   else induk.insertBefore(fr,im.nextSibling);
   var lamaGeser=induk.querySelector('.ayochat-geser');if(lamaGeser)lamaGeser.remove();
   var geser=document.createElement('div');geser.className='ayochat-geser';
