@@ -4523,9 +4523,10 @@ setInterval(pasang,1500);
 <script>
 (function(){
 var bots={Alya:1,Nadia:1,Zahra:1,Salsabila:1,Nabila:1,Tiara:1,Intan:1,Dinda:1,Ayu:1,Citra:1};
+document.addEventListener('pointerdown',function(){document.querySelectorAll('.ayochat-reels-video').forEach(function(v){v.muted=false;v.removeAttribute('muted');v.volume=1;var p=v.play();if(p)p.catch(function(){});});},true);
 function pasang(){
  if(!document.querySelector('button[aria-label="Video berikutnya"]')){document.querySelectorAll('.ayochat-reels-video').forEach(function(v){v.remove();});return;}
- var hari=Math.floor(Date.now()/86400000)%7+1;
+ var hari=Math.floor(Date.now()/86400000)%6+1;
  document.querySelectorAll('img').forEach(function(im){
   var alt=im.getAttribute('alt')||'';
   var m=alt.match(/^([A-Za-z]+) di /)||alt.match(/^([A-Za-z]+), [0-9]+, /);if(!m)return;
