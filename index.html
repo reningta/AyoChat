@@ -4548,8 +4548,7 @@ function ambilFeed(){
 }
 function pasang(){
  document.querySelectorAll('a[href*="ayocerita-id.blogspot.com"]').forEach(function(a){a.style.display='none';});
- var teks=document.body.innerText||'';
- var diReels=teks.indexOf('reels berikutnya')>-1||teks.indexOf('video berikutnya')>-1;
+ var diReels=!!document.querySelector('button[aria-label="Video berikutnya"]');
  if(!diReels){document.querySelectorAll('iframe.ayochat-reels-video').forEach(function(fr){fr.remove();});return;}
  var hari=Math.floor(Date.now()/86400000);
  document.querySelectorAll('img').forEach(function(im){
@@ -4573,8 +4572,10 @@ function pasang(){
  });
 }
 ambilFeed();pasang();
-new MutationObserver(function(){pasang();}).observe(document.body,{childList:true,subtree:true});
-setInterval(pasang,1500);
+var terjadwal=false;
+function mintaPasang(){if(terjadwal)return;terjadwal=true;setTimeout(function(){terjadwal=false;pasang();},250);}
+new MutationObserver(mintaPasang).observe(document.body,{childList:true,subtree:true});
+setInterval(pasang,3000);
 })();
 </script>
 <script>
