@@ -4550,7 +4550,7 @@ function pasang(){
  document.querySelectorAll('a[href*="ayocerita-id.blogspot.com"]').forEach(function(a){a.style.display='none';});
  var teks=document.body.innerText||'';
  var diReels=teks.indexOf('reels berikutnya')>-1||teks.indexOf('video berikutnya')>-1;
- if(!diReels){document.querySelectorAll('iframe.ayochat-reels-video').forEach(function(fr){fr.remove();});return;}
+ if(!diReels){document.querySelectorAll('.ayochat-reels-video,.ayochat-geser').forEach(function(fr){fr.remove();});return;}
  var hari=Math.floor(Date.now()/86400000);
  document.querySelectorAll('img').forEach(function(im){
   var alt=im.getAttribute('alt')||'';
