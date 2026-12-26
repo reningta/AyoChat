@@ -5272,7 +5272,7 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 // Tanda versi file
-(function(){var d=document.createElement("div");d.textContent="versi 27.12 pagi2";
+(function(){var d=document.createElement("div");d.textContent="versi 27.12 pagi4";
 d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99999;font-size:11px;color:#fff;opacity:.75;text-shadow:0 1px 4px #000;pointer-events:none";
 document.body.appendChild(d);})();
 </script>
@@ -5385,7 +5385,7 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
 <script>
 (function(){
  var st=document.createElement('style');
- st.textContent='html,body{overscroll-behavior:none!important}';
+ st.textContent='html,body{overscroll-behavior:none!important}button[aria-label="Kembali ke layar biasa"]{position:fixed!important;top:118px!important;right:12px!important;z-index:99999!important;width:auto!important;height:44px!important;padding:0 16px!important;border-radius:999px!important;background:#e91e63!important;color:#fff!important;box-shadow:0 4px 16px rgba(0,0,0,.45)!important}button[aria-label="Kembali ke layar biasa"]::after{content:" Keluar";font-weight:800;font-size:14px}';
  document.head.appendChild(st);
  try{history.pushState({ayochat:1},'',location.href);}catch(e){}
  window.addEventListener('popstate',function(){
@@ -5393,6 +5393,63 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
    var b=document.querySelector('button[aria-label="Kembali ke layar biasa"]');
    if(b){b.click();}
  });
+})();
+</script>
+
+<script>
+// Notifikasi asli: koleksi Firestore "notifikasi" {untuk,teks,ikon,waktu,dibaca}
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ window.__kirimNotif=function(untuk,teks,ikon){
+  var f=fb(); if(!f||!f.idToken)return;
+  fetch(API+"/notifikasi",{method:"POST",headers:{"Authorization":"Bearer "+f.idToken,"Content-Type":"application/json"},
+   body:JSON.stringify({fields:{untuk:{stringValue:untuk},teks:{stringValue:teks},ikon:{stringValue:ikon||"🔔"},dari:{stringValue:f.email},waktu:{integerValue:String(Date.now())},dibaca:{booleanValue:false}}})}).catch(function(){});
+ };
+ var daftar=[];
+ function ambil(){
+  var f=fb(); if(!f||!f.idToken)return;
+  fetch(API+"/notifikasi?pageSize=50&orderBy=waktu%20desc",{headers:{"Authorization":"Bearer "+f.idToken}})
+  .then(function(r){return r.json();}).then(function(j){
+   if(!j.documents)return;
+   daftar=j.documents.map(function(d){var x=d.fields||{};return{id:d.name,untuk:(x.untuk||{}).stringValue,teks:(x.teks||{}).stringValue,ikon:(x.ikon||{}).stringValue||"🔔",dibaca:!!(x.dibaca||{}).booleanValue};})
+    .filter(function(n){return n.untuk===f.email;});
+   var belum=daftar.filter(function(n){return !n.dibaca;}).length;
+   var lonceng=document.querySelector('button[aria-label="Notifikasi"]');
+   if(lonceng){
+    var b=lonceng.querySelector('.notif-asli');
+    if(belum>0){ if(!b){b=document.createElement('span');b.className='notif-asli';b.style.cssText='position:absolute;right:-4px;top:-4px;min-width:18px;height:18px;border-radius:999px;background:#e91e63;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;z-index:5';lonceng.appendChild(b);} b.textContent=belum; }
+    else if(b)b.remove();
+   }
+   window.__notifAsli=daftar;
+  }).catch(function(){});
+ }
+ function tandaiDibaca(){
+  var f=fb(); if(!f)return;
+  daftar.filter(function(n){return !n.dibaca;}).forEach(function(n){
+   fetch("https://firestore.googleapis.com/v1/"+n.id+"?updateMask.fieldPaths=dibaca",{method:"PATCH",
+    headers:{"Authorization":"Bearer "+f.idToken,"Content-Type":"application/json"},
+    body:JSON.stringify({fields:{dibaca:{booleanValue:true}}})}).catch(function(){});
+   n.dibaca=true;
+  });
+  setTimeout(ambil,800);
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('button'):null; if(!t)return;
+  if(t.getAttribute('aria-label')==='Notifikasi'){ ambil();
+   setTimeout(function(){
+    var panel=[].slice.call(document.querySelectorAll('div')).filter(function(d){return d.textContent&&d.textContent.indexOf('Tandai Semua Dibaca')>=0&&d.children.length<6;})[0];
+    if(panel&&daftar.length&&!panel.querySelector('.notif-real')){
+     var box=document.createElement('div');box.className='notif-real';
+     box.innerHTML='<div style="font-weight:800;margin:6px 0">Notifikasi asli untuk kamu</div>'+daftar.map(function(n){
+      return '<div style="display:flex;gap:10px;padding:10px 12px;border-radius:14px;margin-bottom:6px;background:'+(n.dibaca?'#fff':'#ffe4ef')+'"><span>'+n.ikon+'</span><span style="font-size:13.5px">'+n.teks+'</span></div>';}).join('');
+     panel.insertBefore(box,panel.firstChild);
+    }
+   },350);
+  }
+  if(t.getAttribute('aria-label')==='Tandai semua dibaca') tandaiDibaca();
+ },true);
+ setInterval(ambil,30000); setTimeout(ambil,2500);
 })();
 </script>
 </body>
