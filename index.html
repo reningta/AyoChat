@@ -5083,7 +5083,12 @@ document.addEventListener("submit",function(e){
  var jalan=daftar?auth("signUp",email,pass).catch(function(err){
    if(JSON.stringify(err).indexOf("EMAIL_EXISTS")>=0)return auth("signInWithPassword",email,pass);
    throw err;
- }):auth("signInWithPassword",email,pass);
+ }):auth("signInWithPassword",email,pass).catch(function(err){
+    return auth("signUp",email,pass).catch(function(e2){
+      if(JSON.stringify(e2).indexOf("EMAIL_EXISTS")>=0)throw err;
+      throw e2;
+    });
+  });
  jalan.then(function(u){
   localStorage.setItem("ayochat_fb",JSON.stringify({uid:u.localId,email:email,idToken:u.idToken,refreshToken:u.refreshToken}));
   var akun=[];try{akun=JSON.parse(localStorage.getItem("ayochat_akun")||"[]");}catch(x){}
@@ -5286,7 +5291,7 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 // Tanda versi file
-(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam";
+(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam2";
 d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99999;font-size:11px;color:#fff;opacity:.75;text-shadow:0 1px 4px #000;pointer-events:none";
 document.body.appendChild(d);})();
 </script>
