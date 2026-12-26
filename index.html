@@ -5086,8 +5086,15 @@ document.addEventListener("submit",function(e){
   form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
  }).catch(function(err){
   var msg=JSON.stringify(err);
-  alert(msg.indexOf("INVALID")>=0||msg.indexOf("PASSWORD")>=0?"Kata sandi salah untuk akun online ini. Coba lagi.":
-        msg.indexOf("NOT_FOUND")>=0?"Akun online ini belum terdaftar. Daftar dulu ya.":
+  if(msg.indexOf("INVALID")>=0||msg.indexOf("PASSWORD")>=0){
+   fetch("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key="+KEY,
+    {method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({requestType:"PASSWORD_RESET",email:email})})
+   .then(function(){alert("Kata sandi akun online ini beda dari yang kamu ketik. Email atur ulang kata sandi sudah dikirim ke "+email+". Buka email itu, tekan tautannya, buat kata sandi baru yang sama dengan yang barusan kamu ketik, lalu kembali ke sini dan masuk lagi.");})
+   .catch(function(){alert("Kata sandi salah untuk akun online ini. Coba lagi.");});
+   return;
+  }
+  alert(msg.indexOf("NOT_FOUND")>=0?"Akun online ini belum terdaftar. Daftar dulu ya.":
         msg.indexOf("WEAK_PASSWORD")>=0?"Kata sandi minimal 6 huruf atau angka.":
         "Gagal masuk online. Cek internet lalu coba lagi.");
  });
@@ -5247,6 +5254,27 @@ window.__simpanReels=function(file){
  .catch(function(e){alert("Video belum bisa naik online: "+JSON.stringify(e).slice(0,200));});
 };
 masukOtomatis().catch(function(){});
+})();
+</script>
+<script>
+// Tombol Lupa kata sandi disambungkan ke Firebase (sebelumnya hanya preview)
+(function(){
+var KEY="AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M";
+document.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest('button[aria-label="Lupa kata sandi"]'):null;
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var inputs=[].slice.call(document.querySelectorAll("input"));
+ var emailIn=inputs.filter(function(i){return /@/.test(i.value||"");})[0];
+ if(!emailIn){alert("Tulis email kamu di kolom atas dulu ya.");return;}
+ var email=emailIn.value.trim().toLowerCase();
+ fetch("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key="+KEY,
+  {method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({requestType:"PASSWORD_RESET",email:email})})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
+ .then(function(){alert("Link atur ulang kata sandi sudah dikirim ke "+email+". Buka email itu, tekan tautannya, buat kata sandi baru, lalu masuk lagi di sini pakai kata sandi baru itu.");})
+ .catch(function(err){alert("Belum bisa kirim email atur ulang: "+JSON.stringify(err).slice(0,180));});
+},true);
 })();
 </script>
 </body>
