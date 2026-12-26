@@ -4458,7 +4458,7 @@ Tidak ditayangkan. Upload video wajahmu sendiri.`,note:"@AyoChat: duplikat milik
   var BOT_NAMES = { Alya: 1, Nadia: 1, Zahra: 1, Salsabila: 1, Nabila: 1, Tiara: 1, Intan: 1, Dinda: 1, Ayu: 1, Citra: 1 };
   var AVAILABLE_BOT_VIDEOS = ['video/alya-1.mp4', 'video/alya-2.mp4'];
   var EMPTY_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  var MAX_UPLOAD_MB = 60;
+  var MAX_UPLOAD_MB = 100;
   var DB_NAME = 'ayochat-reels';
   var DB_STORE = 'v';
 
@@ -4647,7 +4647,7 @@ Tidak ditayangkan. Upload video wajahmu sendiri.`,note:"@AyoChat: duplikat milik
       upBtn.style.cssText = 'padding:10px 18px;border-radius:999px;border:0;background:#e91e4d;color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 2px 8px rgba(233,30,77,.35)';
       upBtn.onclick = function (e) { e.preventDefault(); e.stopPropagation(); openUploadPicker(); };
       var hint = document.createElement('span');
-      hint.textContent = 'Maks. ' + MAX_UPLOAD_MB + ' MB (lokal)';
+      hint.textContent = 'Maks. ' + MAX_UPLOAD_MB + ' MB (online)';
       hint.style.cssText = 'font-size:11px;color:#666;font-weight:600';
       btnRow.appendChild(upBtn);
       btnRow.appendChild(hint);
@@ -4807,7 +4807,7 @@ Tidak ditayangkan. Upload video wajahmu sendiri.`,note:"@AyoChat: duplikat milik
       var sec = ov.children[idx];
       var v = sec && sec.querySelector('video');
       if (!v) return null;
-      if (!urls[idx]) urls[idx] = URL.createObjectURL(items[idx].blob);
+      if (!urls[idx]) urls[idx] = items[idx].url || URL.createObjectURL(items[idx].blob);
       if (v.getAttribute('src') !== urls[idx]) v.src = urls[idx];
       return v;
     }
@@ -4923,7 +4923,7 @@ Tidak ditayangkan. Upload video wajahmu sendiri.`,note:"@AyoChat: duplikat milik
             '<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px">' +
             '<div style="font-size:52px">\u2705</div>' +
             '<div style="font-size:20px;font-weight:800;margin:12px 0 6px">Video tersimpan di Reels kamu</div>' +
-            '<div style="opacity:.85;font-size:14px">Tersimpan lokal di perangkat ini.</div>' +
+            '<div style="opacity:.85;font-size:14px">Sudah online, member lain bisa menonton.</div>' +
             '<button id="ovok" type="button" style="margin-top:22px;padding:14px 34px;border-radius:999px;border:0;background:#e91e4d;color:#fff;font-weight:800;font-size:15px">Selesai</button>' +
             '</div>';
           ov.querySelector('#ovok').onclick = closePreview;
@@ -5272,9 +5272,55 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 // Tanda versi file
-(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam3";
+(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam4";
 d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99999;font-size:11px;color:#fff;opacity:.75;text-shadow:0 1px 4px #000;pointer-events:none";
 document.body.appendChild(d);})();
+</script>
+<script>
+// Video member naik ke Cloudinary (gratis), linknya disimpan di Firestore /video
+(function(){
+var CLOUD="jjbl2v4m",PRESET="ayochat_video";
+var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+function namaSaya(f){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}
+ return f&&f.email?(f.email==="primastella711@gmail.com"?"st3v33n":f.email.split("@")[0]):"tamu";}
+window.__simpanReels=function(file,onDone){
+ var f=fb();
+ if(!f||!f.idToken){alert("Masuk dulu ya, video online butuh akun.");if(onDone)onDone(false);return;}
+ var fd=new FormData();
+ fd.append("file",file);
+ fd.append("upload_preset",PRESET);
+ fd.append("folder","ayochat/"+f.uid);
+ var xhr=new XMLHttpRequest();
+ xhr.open("POST","https://api.cloudinary.com/v1_1/"+CLOUD+"/video/upload");
+ xhr.upload.onprogress=function(e){
+   if(e.lengthComputable){
+     var btn=document.getElementById("ovup");
+     if(btn)btn.textContent="Mengunggah "+Math.round(e.loaded/e.total*100)+"%...";
+   }
+ };
+ xhr.onload=function(){
+   var j=null;try{j=JSON.parse(xhr.responseText);}catch(e){}
+   if(xhr.status<200||xhr.status>=300||!j||!j.secure_url){
+     alert("Video belum bisa naik: "+((j&&j.error&&j.error.message)||xhr.status));
+     if(onDone)onDone(false);return;
+   }
+   fetch(API+"/video",{method:"POST",
+     headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+     body:JSON.stringify({fields:{nama:{stringValue:namaSaya(f)},uid:{stringValue:f.uid},
+       url:{stringValue:j.secure_url},waktu:{timestampValue:new Date().toISOString()}}})})
+   .then(function(r){if(!r.ok)return r.json().then(function(x){throw x;});})
+   .then(function(){
+     try{window.__reelsSaya=window.__reelsSaya||[];
+       window.__reelsSaya.unshift({url:j.secure_url,nama:namaSaya(f)});}catch(e){}
+     if(onDone)onDone(true);
+   })
+   .catch(function(e){alert("Video naik tapi belum tercatat: "+JSON.stringify(e).slice(0,180));if(onDone)onDone(false);});
+ };
+ xhr.onerror=function(){alert("Koneksi putus saat mengunggah. Coba lagi ya.");if(onDone)onDone(false);};
+ xhr.send(fd);
+};
+})();
 </script>
 </body>
 </html>
