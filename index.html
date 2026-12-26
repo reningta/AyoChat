@@ -4603,9 +4603,9 @@ function tampil(){
    if(lama&&+lama.dataset.jumlah===out.length)return;
    if(lama)lama.remove();
    if(!out.length)return;
-   var div=document.createElement('div');div.id='video-saya';div.dataset.jumlah=out.length;
+   var div=document.createElement('div');div.id='video-saya';div.dataset.jumlah=out.length;window.__reelsSaya=out;
    div.style.cssText='display:flex;gap:10px;overflow-x:auto;padding:10px 16px 4px';
-   out.slice(0,10).forEach(function(it){var v=document.createElement('video');v.src=URL.createObjectURL(it.blob);v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';v.onclick=function(){v.muted=!v.muted;v.play();};setTimeout(function(){v.play().catch(function(){});},300);v.style.cssText='width:150px;height:240px;object-fit:cover;border-radius:18px;background:#000;flex:0 0 auto';div.appendChild(v);});
+   out.slice(0,10).forEach(function(it,idx){var v=document.createElement('video');v.src=URL.createObjectURL(it.blob);v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload='auto';v.onclick=function(){window.__bukaReels(idx);};setTimeout(function(){v.play().catch(function(){});},300);v.style.cssText='width:150px;height:240px;object-fit:cover;border-radius:18px;background:#000;flex:0 0 auto';div.appendChild(v);});
    var p=h.parentElement;var anchor=p.querySelector('p');if(anchor&&anchor.nextSibling)p.insertBefore(div,anchor.nextSibling);else p.appendChild(div);
   }};});
 }
@@ -4624,6 +4624,37 @@ document.addEventListener('click',function(e){
  }).catch(function(){alert('Kamera tidak diizinkan. Ketuk ikon gembok di alamat ayochat.my.id, izinkan Kamera dan Mikrofon, lalu coba lagi.');});
 },true);
 })();
+</script>
+<script>
+window.__bukaReels=function(mulai){
+ var items=window.__reelsSaya||[];if(!items.length)return;
+ var lama=document.getElementById('reels-saya');if(lama)lama.remove();
+ var ov=document.createElement('div');ov.id='reels-saya';
+ ov.style.cssText='position:fixed;inset:0;background:#000;z-index:9998;overflow-y:auto;scroll-snap-type:y mandatory';
+ items.forEach(function(it){
+  var sec=document.createElement('div');sec.style.cssText='position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always';
+  var v=document.createElement('video');v.src=URL.createObjectURL(it.blob);v.loop=true;v.playsInline=true;v.preload='auto';
+  v.style.cssText='width:100%;height:100%;object-fit:cover';
+  v.onclick=function(){if(v.paused)v.play();else v.pause();};
+  var cap=document.createElement('div');cap.style.cssText='position:absolute;left:14px;bottom:96px;color:#fff;text-shadow:0 1px 8px #000;font-weight:800';
+  cap.innerHTML='@st3v33n<div style="font-weight:600;font-size:13px;margin-top:4px">Video saya di AyoChat</div>';
+  sec.appendChild(v);sec.appendChild(cap);ov.appendChild(sec);
+ });
+ var x=document.createElement('button');x.textContent='\u2715';
+ x.style.cssText='position:fixed;top:14px;left:14px;z-index:9999;width:42px;height:42px;border-radius:999px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;font-weight:800';
+ x.onclick=function(){ov.querySelectorAll('video').forEach(function(v){v.pause();});ov.remove();x.remove();};
+ document.body.appendChild(ov);document.body.appendChild(x);
+ ov.scrollTop=mulai*ov.clientHeight;
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target.querySelector('video');if(e.isIntersecting){v.muted=false;v.play().catch(function(){v.muted=true;v.play();});}else v.pause();});},{root:ov,threshold:.6});
+ ov.querySelectorAll('div').forEach(function(sec){if(sec.querySelector('video'))io.observe(sec);});
+};
+// tombol Video di bawah: video saya tampil duluan
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.textContent.trim()==='Video'&&window.__reelsSaya&&window.__reelsSaya.length){
+  setTimeout(function(){window.__bukaReels(0);},500);
+ }
+},true);
 </script>
 </body>
 </html>
