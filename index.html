@@ -5130,5 +5130,81 @@ setTimeout(window.__simpanProfil,2500);
 setInterval(window.__simpanProfil,60000);
 })();
 </script>
+<script>
+// Firestore: chat umum online
+(function(){
+function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}var f=fb();return f?(f.email==="primastella711@gmail.com"?"st3v33n":f.email.split("@")[0]):"tamu";}
+var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+document.addEventListener("submit",function(e){
+ var inp=e.target.querySelector('input[aria-label="Tulis pesan di chat umum"]');
+ if(!inp||!inp.value.trim())return;
+ var f=fb();if(!f)return;
+ fetch(API+"/chat_umum",{method:"POST",
+  headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+  body:JSON.stringify({fields:{nama:{stringValue:namaSaya()},uid:{stringValue:f.uid},
+   teks:{stringValue:inp.value.trim()},waktu:{timestampValue:new Date().toISOString()}}})});
+},true);
+var terlihat={};
+function ambil(){
+ var inp=document.querySelector('input[aria-label="Tulis pesan di chat umum"]');
+ var f=fb();if(!inp||!f)return;
+ fetch(API+"/chat_umum?pageSize=30&orderBy=waktu%20desc",{headers:{"Authorization":"Bearer "+f.idToken}})
+ .then(function(r){return r.json();}).then(function(j){
+  if(!j.documents)return;
+  var form=inp.closest("form");var wadah=form&&form.parentElement?form.parentElement.previousElementSibling:null;
+  if(!wadah)return;
+  j.documents.slice().reverse().forEach(function(d){
+   if(terlihat[d.name])return;terlihat[d.name]=1;
+   var fl=d.fields||{};var nm=(fl.nama||{}).stringValue||"";var tx=(fl.teks||{}).stringValue||"";
+   if(!tx||nm===namaSaya())return;
+   var div=document.createElement("div");
+   div.style.cssText="padding:4px 14px;font-size:13px;line-height:1.45";
+   div.innerHTML="<b style='color:#0e7490'>&lt;"+nm.replace(/</g,"")+"&gt;</b> "+tx.replace(/</g,"&lt;");
+   wadah.appendChild(div);wadah.scrollTop=wadah.scrollHeight;
+  });
+ }).catch(function(){});
+}
+setInterval(ambil,5000);
+})();
+</script>
+<script>
+// Firebase Storage: video upload online + daftar video member
+(function(){
+var BUCKET="biro-jodoh-indonesia.firebasestorage.app";
+var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}var f=fb();return f?f.email.split("@")[0]:"tamu";}
+var lama=window.__simpanReels;
+window.__simpanReels=function(file){
+ if(lama)lama(file);
+ var f=fb();if(!f){alert("Masuk dulu ya, video online butuh akun.");return;}
+ var path="video/"+f.uid+"/"+Date.now()+".mp4";
+ fetch("https://firebasestorage.googleapis.com/v0/b/"+BUCKET+"/o?uploadType=media&name="+encodeURIComponent(path),
+  {method:"POST",headers:{"Content-Type":file.type||"video/mp4","Authorization":"Bearer "+f.idToken},body:file})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
+ .then(function(j){
+  var url="https://firebasestorage.googleapis.com/v0/b/"+BUCKET+"/o/"+encodeURIComponent(path)+"?alt=media&token="+j.downloadTokens;
+  return fetch(API+"/video",{method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+   body:JSON.stringify({fields:{nama:{stringValue:namaSaya()},uid:{stringValue:f.uid},
+    url:{stringValue:url},waktu:{timestampValue:new Date().toISOString()}}})});
+ })
+ .then(function(){alert("Video berhasil naik online. Sekarang member lain bisa menontonnya.");ambilVideo();})
+ .catch(function(e){alert("Video belum bisa naik online: "+JSON.stringify(e).slice(0,180));});
+};
+function ambilVideo(){
+ var f=fb();if(!f)return;
+ fetch(API+"/video?pageSize=20&orderBy=waktu%20desc",{headers:{"Authorization":"Bearer "+f.idToken}})
+ .then(function(r){return r.json();}).then(function(j){
+  if(!j.documents)return;
+  window.__videoOnline=j.documents.map(function(d){var fl=d.fields||{};
+   return {url:(fl.url||{}).stringValue,nama:(fl.nama||{}).stringValue};}).filter(function(v){return v.url;});
+  window.__reelsSaya=(window.__videoOnline||[]).concat((window.__reelsSaya||[]).filter(function(v){return v.blob;}));
+ }).catch(function(){});
+}
+setTimeout(ambilVideo,3000);setInterval(ambilVideo,30000);
+})();
+</script>
 </body>
 </html>
