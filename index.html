@@ -5272,7 +5272,7 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 // Tanda versi file
-(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam5";
+(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam6";
 d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99999;font-size:11px;color:#fff;opacity:.75;text-shadow:0 1px 4px #000;pointer-events:none";
 document.body.appendChild(d);})();
 </script>
@@ -5328,7 +5328,7 @@ window.__simpanReels=function(file,onDone){
 var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
 window.__videoMember={};
 function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
-function poster(u){return u.replace("/video/upload/","/video/upload/so_0/").replace(/\.(mp4|mov|webm)(\?.*)?$/i,".jpg");}
+function poster(u){return u.replace("/video/upload/","/video/upload/so_1/").replace(/\.(mp4|mov|webm)(\?.*)?$/i,".jpg");}
 function ambil(){
  var f=fb(); if(!f||!f.idToken||!window.__setReels)return;
  fetch(API+"/video?pageSize=20&orderBy=waktu%20desc",{headers:{"Authorization":"Bearer "+f.idToken}})
@@ -5337,7 +5337,7 @@ function ambil(){
   var items=j.documents.map(function(d,i){var fl=d.fields||{};
    var url=(fl.url||{}).stringValue; if(!url)return null;
    var nama=(fl.nama||{}).stringValue||"Member";
-   window.__videoMember[nama]=url;
+   window.__videoMember[nama]=url.replace("/video/upload/","/video/upload/f_mp4,vc_h264,q_auto/");
    return {id:"online-"+i+"-"+nama,name:nama,age:0,city:"",img:poster(url),gender:"perempuan",
     views:"0",likes:0,caption:"Video dari "+nama,story:"",online:true,videoUrl:url,distKm:0};
   }).filter(Boolean);
@@ -5352,8 +5352,9 @@ function pasang(){
  var imgs=document.querySelectorAll("img");
  for(var i=0;i<imgs.length;i++){var im=imgs[i];
   var alt=im.getAttribute("alt")||"";
-  var nama=alt.split(",")[0].trim();
-  var url=window.__videoMember[nama]; if(!url)continue;
+  var nama=null,url=null;
+  for(var k in window.__videoMember){if(alt.indexOf(k)===0){nama=k;url=window.__videoMember[k];break;}}
+  if(!url)continue;
   var r=im.getBoundingClientRect();
   if(r.height<300||r.bottom<0||r.top>window.innerHeight)continue;
   var induk=im.parentElement; if(!induk)continue;
@@ -5364,7 +5365,7 @@ function pasang(){
   vd.className="ayochat-member-video"; vd.dataset.url=url; vd.src=url;
   vd.autoplay=true; vd.muted=true; vd.loop=true; vd.playsInline=true;
   vd.setAttribute("playsinline",""); vd.setAttribute("muted","");
-  vd.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:0;pointer-events:none";
+  vd.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1;pointer-events:none";
   induk.insertBefore(vd,im.nextSibling);
   var pr=vd.play(); if(pr&&pr.catch)pr.catch(function(){});
  }
