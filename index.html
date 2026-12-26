@@ -5272,7 +5272,7 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 // Tanda versi file
-(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam6";
+(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam7";
 d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99999;font-size:11px;color:#fff;opacity:.75;text-shadow:0 1px 4px #000;pointer-events:none";
 document.body.appendChild(d);})();
 </script>
@@ -5363,7 +5363,7 @@ function pasang(){
   if(lama)lama.remove();
   var vd=document.createElement("video");
   vd.className="ayochat-member-video"; vd.dataset.url=url; vd.src=url;
-  vd.autoplay=true; vd.muted=true; vd.loop=true; vd.playsInline=true;
+  vd.autoplay=true; vd.muted=!window.__suaraNyala; vd.loop=true; vd.playsInline=true;
   vd.setAttribute("playsinline",""); vd.setAttribute("muted","");
   vd.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:1;pointer-events:none";
   induk.insertBefore(vd,im.nextSibling);
@@ -5372,6 +5372,13 @@ function pasang(){
 }
 setTimeout(ambil,1500); setInterval(ambil,30000);
 setInterval(pasang,800);
+document.addEventListener("pointerdown",function(e){
+ if(e.target.closest("button,a,input,textarea"))return;
+ window.__suaraNyala=true;
+ document.querySelectorAll(".ayochat-member-video,.ayochat-reels-video").forEach(function(v){
+  v.muted=false;v.volume=1;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+ });
+},true);
 document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pasang,900);},true);
 })();
 </script>
