@@ -5206,5 +5206,48 @@ function ambilVideo(){
 setTimeout(ambilVideo,3000);setInterval(ambilVideo,30000);
 })();
 </script>
+<script>
+// Perbaikan: sesi lokal ada tapi token Firebase kosong -> masuk otomatis dari akun tersimpan
+(function(){
+var KEY="AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M";
+var BUCKET="biro-jodoh-indonesia.firebasestorage.app";
+var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+function masukOtomatis(){
+ var akun=[];try{akun=JSON.parse(localStorage.getItem("ayochat_akun")||"[]");}catch(e){}
+ var sesi={};try{sesi=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");}catch(e){}
+ var a=akun.filter(function(x){return x.email&&x.pass&&(x.email===sesi.email||x.name===sesi.name);})[0]||akun.filter(function(x){return x.email&&x.pass;}).pop();
+ if(!a)return Promise.reject("akun tidak ketemu");
+ return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+KEY,
+  {method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({email:a.email,password:a.pass,returnSecureToken:true})})
+ .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
+ .then(function(u){var f={uid:u.localId,email:a.email,idToken:u.idToken,refreshToken:u.refreshToken};
+  localStorage.setItem("ayochat_fb",JSON.stringify(f));return f;});
+}
+var lama=window.__simpanReels;
+window.__simpanReels=function(file){
+ // jangan panggil lama (yang menolak), simpan lokal langsung
+ try{window.__reelsSaya=window.__reelsSaya||[];window.__reelsSaya.unshift({blob:file,nama:"Saya"});}catch(e){}
+ masukOtomatis().then(function(f){
+  var path="video/"+f.uid+"/"+Date.now()+".mp4";
+  return fetch("https://firebasestorage.googleapis.com/v0/b/"+BUCKET+"/o?uploadType=media&name="+encodeURIComponent(path),
+   {method:"POST",headers:{"Content-Type":file.type||"video/mp4","Authorization":"Bearer "+f.idToken},body:file})
+  .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
+  .then(function(j){
+   var url="https://firebasestorage.googleapis.com/v0/b/"+BUCKET+"/o/"+encodeURIComponent(path)+"?alt=media&token="+j.downloadTokens;
+   var nama=f.email.split("@")[0];
+   try{var sesi=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(sesi.name)nama=sesi.name;}catch(e){}
+   return fetch(API+"/video",{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+    body:JSON.stringify({fields:{nama:{stringValue:nama},uid:{stringValue:f.uid},
+     url:{stringValue:url},waktu:{timestampValue:new Date().toISOString()}}})})
+   .then(function(r){if(!r.ok)return r.json().then(function(j){throw j;});});
+  });
+ }).then(function(){alert("Video berhasil naik online. Sekarang member lain bisa menontonnya.");})
+ .catch(function(e){alert("Video belum bisa naik online: "+JSON.stringify(e).slice(0,200));});
+};
+masukOtomatis().catch(function(){});
+})();
+</script>
 </body>
 </html>
