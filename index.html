@@ -5070,17 +5070,7 @@ document.addEventListener("submit",function(e){
  e.preventDefault();e.stopPropagation();
  var email=emailIn.value.trim().toLowerCase(),pass=passIn.value;
  var daftar=inputs.length>2;
- try{var fbAda=JSON.parse(localStorage.getItem("ayochat_fb")||"null");
- if(!daftar&&fbAda&&fbAda.email===email&&fbAda.idToken){
-  var akun2=[];try{akun2=JSON.parse(localStorage.getItem("ayochat_akun")||"[]");}catch(x){}
-  var ada2=akun2.filter(function(a){return a.email===email;})[0];
-  if(ada2){ada2.pass=pass;}else akun2.push({name:email==="primastella711@gmail.com"?"st3v33n":email.split("@")[0],email:email,pass:pass,uid:fbAda.uid,age:25,gender:"perempuan",city:"Medan"});
-  localStorage.setItem("ayochat_akun",JSON.stringify(akun2));
-  form.dataset.fbOk="1";
-  form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
-  return;
- }}catch(x){}
- var jalan=daftar?auth("signUp",email,pass).catch(function(err){
+  var jalan=daftar?auth("signUp",email,pass).catch(function(err){
    if(JSON.stringify(err).indexOf("EMAIL_EXISTS")>=0)return auth("signInWithPassword",email,pass);
    throw err;
  }):auth("signInWithPassword",email,pass).catch(function(err){
@@ -5229,20 +5219,11 @@ setTimeout(ambilVideo,3000);setInterval(ambilVideo,30000);
 var KEY="AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M";
 var BUCKET="biro-jodoh-indonesia.firebasestorage.app";
 var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
-function masukOtomatis(){
- try{var fbAda=JSON.parse(localStorage.getItem("ayochat_fb")||"null");
- if(fbAda&&fbAda.idToken&&fbAda.uid)return Promise.resolve(fbAda);}catch(e){}
- var akun=[];try{akun=JSON.parse(localStorage.getItem("ayochat_akun")||"[]");}catch(e){}
- var sesi={};try{sesi=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");}catch(e){}
- var a=akun.filter(function(x){return x.email&&x.pass&&(x.email===sesi.email||x.name===sesi.name);})[0]||akun.filter(function(x){return x.email&&x.pass;}).pop();
- if(!a)return Promise.reject("akun tidak ketemu");
- return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+KEY,
-  {method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({email:a.email,password:a.pass,returnSecureToken:true})})
- .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
- .then(function(u){var f={uid:u.localId,email:a.email,idToken:u.idToken,refreshToken:u.refreshToken};
-  localStorage.setItem("ayochat_fb",JSON.stringify(f));return f;});
-}
+ function masukOtomatis(){
+  try{var fbAda=JSON.parse(localStorage.getItem("ayochat_fb")||"null");
+  if(fbAda&&fbAda.idToken&&fbAda.uid)return Promise.resolve(fbAda);}catch(e){}
+  return Promise.reject(new Error("belum masuk online"));
+ }
 var lama=window.__simpanReels;
 window.__simpanReels=function(file){
  // jangan panggil lama (yang menolak), simpan lokal langsung
@@ -5291,7 +5272,7 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 // Tanda versi file
-(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam2";
+(function(){var d=document.createElement("div");d.textContent="versi 26.12 malam3";
 d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99999;font-size:11px;color:#fff;opacity:.75;text-shadow:0 1px 4px #000;pointer-events:none";
 document.body.appendChild(d);})();
 </script>
