@@ -5086,11 +5086,7 @@ document.addEventListener("submit",function(e){
  }).catch(function(err){
   var msg=JSON.stringify(err);
   if(msg.indexOf("INVALID")>=0||msg.indexOf("PASSWORD")>=0){
-   fetch("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key="+KEY,
-    {method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({requestType:"PASSWORD_RESET",email:email})})
-   .then(function(){alert("Kata sandi akun online ini beda dari yang kamu ketik. Email atur ulang kata sandi sudah dikirim ke "+email+". Buka email itu, tekan tautannya, buat kata sandi baru yang sama dengan yang barusan kamu ketik, lalu kembali ke sini dan masuk lagi.");})
-   .catch(function(){alert("Kata sandi salah untuk akun online ini. Coba lagi.");});
+   alert("Kata sandi salah. Periksa lagi tulisannya, atau tekan Lupa kata sandi kalau mau atur ulang lewat email.");
    return;
   }
   alert(msg.indexOf("NOT_FOUND")>=0?"Akun online ini belum terdaftar. Daftar dulu ya.":
