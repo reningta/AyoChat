@@ -5091,7 +5091,7 @@ document.addEventListener("submit",function(e){
   }
   alert(msg.indexOf("NOT_FOUND")>=0?"Akun online ini belum terdaftar. Daftar dulu ya.":
         msg.indexOf("WEAK_PASSWORD")>=0?"Kata sandi minimal 6 huruf atau angka.":
-        "Gagal masuk online. Cek internet lalu coba lagi.");
+        "Gagal masuk online: "+msg.slice(0,200));
  });
 },true);
 })();
