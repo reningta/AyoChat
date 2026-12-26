@@ -5078,9 +5078,8 @@ document.addEventListener("submit",function(e){
   localStorage.setItem("ayochat_fb",JSON.stringify({uid:u.localId,email:email,idToken:u.idToken,refreshToken:u.refreshToken}));
   var akun=[];try{akun=JSON.parse(localStorage.getItem("ayochat_akun")||"[]");}catch(x){}
   var nama=email==="primastella711@gmail.com"?"st3v33n":email.split("@")[0];
-  var ada=akun.filter(function(a){return a.email===email;})[0];
-  if(ada){ada.pass=pass;ada.uid=u.localId;}
-  else akun.push({name:nama,email:email,pass:pass,uid:u.localId,age:25,gender:"perempuan",city:"Medan"});
+  akun=akun.filter(function(a){return !(a.email&&a.email.toLowerCase()===email)&&a.name!==nama;});
+  akun.push({name:nama,email:email,pass:pass,uid:u.localId,age:25,gender:"perempuan",city:"Medan"});
   localStorage.setItem("ayochat_akun",JSON.stringify(akun));
   form.dataset.fbOk="1";
   form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
