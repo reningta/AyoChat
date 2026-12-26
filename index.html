@@ -5025,145 +5025,7 @@ Tidak ditayangkan. Upload video wajahmu sendiri.`,note:"@AyoChat: duplikat milik
     });
   }, true);
 
-  
-  // --- 8b. Auto-attach live camera to active React Live Room overlay ---
-  var liveRoomState = { stream: null, facing: 'user', micMuted: false, starting: false };
-
-  function stopLiveRoomStream() {
-    if (liveRoomState.stream) {
-      liveRoomState.stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
-      liveRoomState.stream = null;
-    }
-    liveRoomState.starting = false;
-  }
-
-  function findLiveRoomContainer() {
-    var input = document.querySelector('input[placeholder*="Komentari live"]');
-    if (!input) return null;
-    var exitBtn = document.querySelector('button[aria-label="Keluar live"]');
-    var node = input.parentElement;
-    while (node && node !== document.body) {
-      if (exitBtn && node.contains(exitBtn)) return node;
-      node = node.parentElement;
-    }
-    return input.closest('div[class*="fixed"], div[class*="inset-0"]') || input.parentElement;
-  }
-
-  function startLiveRoomCamera(container) {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-    if (liveRoomState.starting) return;
-    var existing = container.querySelector('.ayochat-live-room-video');
-    if (existing && liveRoomState.stream && liveRoomState.stream.active) return;
-
-    liveRoomState.starting = true;
-    stopLiveRoomStream();
-
-    navigator.mediaDevices.getUserMedia({
-      video: { facingMode: liveRoomState.facing, width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 24, max: 30 } },
-      audio: { echoCancellation: true, noiseSuppression: true }
-    }).then(function (stream) {
-      liveRoomState.starting = false;
-      var curContainer = findLiveRoomContainer();
-      if (!curContainer) {
-        stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
-        return;
-      }
-      liveRoomState.stream = stream;
-      if (liveRoomState.micMuted) {
-        stream.getAudioTracks().forEach(function (tr) { tr.enabled = false; });
-      }
-
-      var vid = curContainer.querySelector('.ayochat-live-room-video');
-      if (!vid) {
-        vid = document.createElement('video');
-        vid.className = 'ayochat-live-room-video';
-        vid.autoplay = true;
-        vid.playsInline = true;
-        vid.muted = true;
-        vid.setAttribute('playsinline', '');
-        vid.setAttribute('muted', '');
-        vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;background:#000';
-        var bgImg = curContainer.querySelector('img');
-        if (bgImg && bgImg.parentElement) {
-          bgImg.parentElement.insertBefore(vid, bgImg.nextSibling);
-        } else {
-          curContainer.insertBefore(vid, curContainer.firstChild);
-        }
-      }
-      vid.srcObject = stream;
-      vid.style.transform = liveRoomState.facing === 'user' ? 'scaleX(-1)' : 'none';
-      var p = vid.play();
-      if (p && p.catch) p.catch(function () {});
-
-      // Ensure controls above video stay clickable
-      curContainer.querySelectorAll('div, form, button').forEach(function (el) {
-        if (el === vid) return;
-        var st = window.getComputedStyle(el);
-        if (st.position === 'relative' || st.position === 'absolute') {
-          if (!el.style.zIndex || Number(el.style.zIndex) < 2) el.style.zIndex = '2';
-        }
-      });
-
-      // Add compact Flip & Mic buttons next to "Keluar live" if not already added
-      var exitBtn = curContainer.querySelector('button[aria-label="Keluar live"]');
-      if (exitBtn && exitBtn.parentElement && !curContainer.querySelector('.ayochat-live-room-ctrls')) {
-        var wrap = document.createElement('div');
-        wrap.className = 'ayochat-live-room-ctrls';
-        wrap.style.cssText = 'display:flex;align-items:center;gap:6px;z-index:5';
-
-        var flipBtn = document.createElement('button');
-        flipBtn.type = 'button';
-        flipBtn.textContent = 'Balik';
-        flipBtn.style.cssText = 'height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:700';
-        flipBtn.onclick = function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          liveRoomState.facing = liveRoomState.facing === 'user' ? 'environment' : 'user';
-          liveRoomState.stream = null;
-          startLiveRoomCamera(curContainer);
-        };
-
-        var micBtn = document.createElement('button');
-        micBtn.type = 'button';
-        micBtn.textContent = liveRoomState.micMuted ? 'Mic OFF' : 'Mic ON';
-        micBtn.style.cssText = 'height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:700';
-        micBtn.onclick = function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          liveRoomState.micMuted = !liveRoomState.micMuted;
-          micBtn.textContent = liveRoomState.micMuted ? 'Mic OFF' : 'Mic ON';
-          if (liveRoomState.stream) {
-            liveRoomState.stream.getAudioTracks().forEach(function (tr) { tr.enabled = !liveRoomState.micMuted; });
-          }
-        };
-
-        wrap.appendChild(flipBtn);
-        wrap.appendChild(micBtn);
-        exitBtn.parentElement.insertBefore(wrap, exitBtn);
-      }
-    }).catch(function () {
-      liveRoomState.starting = false;
-      showToast('Kamera belum aktif. Izinkan Kamera di Chrome untuk ayochat.my.id.');
-    });
-  }
-
-  function syncLiveRoomCamera() {
-    var container = findLiveRoomContainer();
-    if (container) {
-      startLiveRoomCamera(container);
-    } else if (liveRoomState.stream) {
-      stopLiveRoomStream();
-    }
-  }
-
-  document.addEventListener('click', function (e) {
-    var exitBtn = e.target.closest('button[aria-label="Keluar live"]');
-    if (exitBtn) {
-      stopLiveRoomStream();
-    }
-  }, true);
-
-// --- 9. Single Debounced DOM Observer ---
+  // --- 9. Single Debounced DOM Observer ---
   var scheduled = false;
   function runAll() {
     scheduled = false;
@@ -5171,7 +5033,6 @@ Tidak ditayangkan. Upload video wajahmu sendiri.`,note:"@AyoChat: duplikat milik
     cleanLegacyLinks();
     syncBotReelsVideos();
     renderMyReelsRail();
-    syncLiveRoomCamera();
   }
   function scheduleRun() {
     if (scheduled) return;
@@ -5190,5 +5051,84 @@ Tidak ditayangkan. Upload video wajahmu sendiri.`,note:"@AyoChat: duplikat milik
 })();
 </script>
 
+<script>
+// Firebase Auth: akun online, localStorage hanya cermin sesi
+(function(){
+var KEY="AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M";
+function auth(mode,email,pass){
+ return fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+mode+"?key="+KEY,{
+  method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({email:email,password:pass,returnSecureToken:true})
+ }).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});});
+}
+document.addEventListener("submit",function(e){
+ var form=e.target;if(form.dataset.fbOk)return;
+ var inputs=[].slice.call(form.querySelectorAll("input"));
+ var emailIn=inputs.filter(function(i){return /@/.test(i.value)&&/\./.test(i.value);})[0];
+ var passIn=inputs.filter(function(i){return i.type==="password";})[0];
+ if(!emailIn||!passIn)return; // bukan form akun, biarkan
+ e.preventDefault();e.stopPropagation();
+ var email=emailIn.value.trim().toLowerCase(),pass=passIn.value;
+ var daftar=inputs.length>2;
+ var jalan=daftar?auth("signUp",email,pass).catch(function(err){
+   if(JSON.stringify(err).indexOf("EMAIL_EXISTS")>=0)return auth("signInWithPassword",email,pass);
+   throw err;
+ }):auth("signInWithPassword",email,pass);
+ jalan.then(function(u){
+  localStorage.setItem("ayochat_fb",JSON.stringify({uid:u.localId,email:email,idToken:u.idToken,refreshToken:u.refreshToken}));
+  var akun=[];try{akun=JSON.parse(localStorage.getItem("ayochat_akun")||"[]");}catch(x){}
+  var nama=email==="primastella711@gmail.com"?"st3v33n":email.split("@")[0];
+  var ada=akun.filter(function(a){return a.email===email;})[0];
+  if(ada){ada.pass=pass;ada.uid=u.localId;}
+  else akun.push({name:nama,email:email,pass:pass,uid:u.localId,age:25,gender:"perempuan",city:"Medan"});
+  localStorage.setItem("ayochat_akun",JSON.stringify(akun));
+  form.dataset.fbOk="1";
+  form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+ }).catch(function(err){
+  var msg=JSON.stringify(err);
+  alert(msg.indexOf("INVALID")>=0||msg.indexOf("PASSWORD")>=0?"Kata sandi salah untuk akun online ini. Coba lagi.":
+        msg.indexOf("NOT_FOUND")>=0?"Akun online ini belum terdaftar. Daftar dulu ya.":
+        msg.indexOf("WEAK_PASSWORD")>=0?"Kata sandi minimal 6 huruf atau angka.":
+        "Gagal masuk online. Cek internet lalu coba lagi.");
+ });
+},true);
+})();
+</script>
+<script>
+// Firestore: profil online di koleksi profil/{uid}
+(function(){
+var KEY="AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M";
+function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+function token(cb){
+ var f=fb();if(!f)return;
+ fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",
+  headers:{"Content-Type":"application/x-www-form-urlencoded"},
+  body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(f.refreshToken)})
+ .then(function(r){return r.json();}).then(function(j){
+   if(j.id_token){f.idToken=j.id_token;f.refreshToken=j.refresh_token;localStorage.setItem("ayochat_fb",JSON.stringify(f));}
+   cb(f);
+ }).catch(function(){cb(f);});
+}
+window.__simpanProfil=function(){
+ token(function(f){
+  var sesi={};try{sesi=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");}catch(e){}
+  var nama=sesi.name||(f.email==="primastella711@gmail.com"?"st3v33n":f.email.split("@")[0]);
+  var body={fields:{
+   nama:{stringValue:nama},email:{stringValue:f.email},
+   kota:{stringValue:sesi.city||"Medan"},
+   online:{booleanValue:true},
+   terakhir:{timestampValue:new Date().toISOString()}
+  }};
+  fetch("https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents/profil/"+f.uid+
+   "?updateMask.fieldPaths=nama&updateMask.fieldPaths=email&updateMask.fieldPaths=kota&updateMask.fieldPaths=online&updateMask.fieldPaths=terakhir",
+   {method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+    body:JSON.stringify(body)})
+  .then(function(r){if(!r.ok)r.text().then(function(t){console.log("profil ditolak",t);window.__profilGagal=t;});else window.__profilGagal="";});
+ });
+};
+setTimeout(window.__simpanProfil,2500);
+setInterval(window.__simpanProfil,60000);
+})();
+</script>
 </body>
 </html>
