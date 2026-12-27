@@ -8393,7 +8393,111 @@ document.addEventListener("click",function(e){
 })();
 </script>
 <script>/* version20 panel emoji */(function(){var EMO="😊 😂 🤣 😍 🥰 😘 😎 🤩 😇 🙂 😉 😌 😴 😋 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 😐 🙄 😏 😥 😮 😯 😪 😫 🥱 😛 🤤 😒 😓 😔 😕 😲 🙁 😖 😞 😟 😤 😢 😭 😦 😧 😨 😩 🤯 😬 😰 😱 🥵 🥶 😳 😵 😡 😠 🤬 😷 🤒 🤕 🤢 🤮 🤧 🥳 🥺 🤠 🤡 🤥 🧐 🤓 😈 👿 💀 👻 👽 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💞 💓 💗 💖 💘 💝 👍 👎 👌 ✌️ 🤞 🤟 🤘 👈 👉 👆 👇 ✋ 👏 🙌 🤲 🤝 🙏 💪 👀 👄 💋 🌹 🌸 🌺 🌻 🌼 🌷 🍀 🎁 🎈 🎉 🏆 ⚽ 🎮 🎸 🎤 🎧 📱 📷 🎬 🚗 ✈️ 🏠 🌙 ⭐ ☀️ 🌈 🔥 💧 🍎 🍌 🍇 🍓 🍑 🍒 🥭 🍍 🥑 🍔 🍕 🍟 🍿 🍳 🍞 🥐 🧀 🍜 🍝 🍣 🍦 🍩 🍪 🎂 🍰 🍫 🍬 ☕ 🍵 🍺 🍻 🥂 🍷".split(" ");function panel(){var p=document.getElementById("panel-emoji-ayochat");if(p){p.remove();return;}var menu=document.querySelector('[aria-label="Menu chat"]');if(!menu)return;p=document.createElement("div");p.id="panel-emoji-ayochat";p.style.cssText="display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:180px;overflow-y:auto;background:#fff;border-top:1px solid #eee;padding:8px 12px";EMO.forEach(function(e){var b=document.createElement("button");b.type="button";b.textContent=e;b.style.cssText="font-size:24px;background:none;border:0;padding:4px 0";b.onclick=function(){var inp=document.querySelector('input[aria-label="Tulis pesan"]');if(!inp)return;var setter=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value").set;setter.call(inp,inp.value+e);inp.dispatchEvent(new Event("input",{bubbles:true}));inp.focus();};p.appendChild(b);});menu.parentNode.insertBefore(p,menu);}document.addEventListener("click",function(e){if(e.target.closest('button[aria-label="😊 Emoji"]'))panel();});})();</script>
-<script>(function(){var d=document.createElement('div');d.textContent='version21';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>
+/* version22: siapa melihat saya + pop up Premium */
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ var LINK20="http://lynk.id/pokokmangga/7qexq471o885", LINK15="http://lynk.id/pokokmangga/j9xp9z6w9o9e";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}var f=fb();return f?f.email.split("@")[0]:"";}
+ function premium(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}"),f=fb();
+  return s.name==="st3v33n"||!!(f&&f.email&&localStorage.getItem("ayochat_premium_email")===f.email.toLowerCase());}catch(e){return false;}}
+ var BOT=[["Alya","Medan"],["Nabila","Jakarta"],["Citra","Surabaya"],["Dinda","Bandung"],["Intan","Semarang"],["Tiara","Palembang"],["Salsabila","Makassar"],["Zahra","Batam"],["Ayu","Pekanbaru"]];
+ function benihBot(){
+  var hari=new Date().toDateString(), key="ayochat_pengintip_bot";
+  try{var lama=JSON.parse(localStorage.getItem(key)||"null");if(lama&&lama.hari===hari)return lama.daftar;}catch(e){}
+  var acak=BOT.slice().sort(function(){return Math.random()-.5;}).slice(0,3);
+  var daftar=acak.map(function(b,i){return{nama:b[0],kota:b[1],jenis:i===0?"suka":"lihat",jam:(8+Math.floor(Math.random()*12))+":"+(10+Math.floor(Math.random()*49))};});
+  try{localStorage.setItem(key,JSON.stringify({hari:hari,daftar:daftar}));}catch(e){}
+  return daftar;
+ }
+ var daftar=benihBot();
+ function ambilAsli(){
+  var f=fb(),saya=namaSaya(); if(!f||!saya)return;
+  fetch(API+"/kunjungan_profil?pageSize=50",{headers:{"Authorization":"Bearer "+f.idToken}})
+  .then(function(r){return r.json();}).then(function(j){
+   var asli=(j.documents||[]).map(function(d){var x=d.fields||{};return{
+    untuk:x.untuk&&x.untuk.stringValue,nama:x.dari&&x.dari.stringValue,
+    kota:(x.kota&&x.kota.stringValue)||"",jenis:(x.jenis&&x.jenis.stringValue)||"lihat",
+    jam:(x.jam&&x.jam.stringValue)||""};}).filter(function(x){return x.untuk===saya&&x.nama&&x.nama!==saya;});
+   if(asli.length){daftar=asli.concat(daftar);pasangKotak(true);}
+  }).catch(function(){});
+ }
+ /* catat kunjungan saat membuka profil orang: klik nama/foto di postingan */
+ document.addEventListener("click",function(e){
+  var el=e.target.closest("button,a"); if(!el)return;
+  var teks=(el.textContent||"").trim();
+  var cocok=BOT.filter(function(b){return teks===b[0];})[0];
+  if(!cocok)return;
+  var f=fb(); if(!f)return;
+  fetch(API+"/kunjungan_profil",{method:"POST",
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+   body:JSON.stringify({fields:{untuk:{stringValue:cocok[0]},dari:{stringValue:namaSaya()},
+    kota:{stringValue:""},jenis:{stringValue:"lihat"},
+    jam:{stringValue:new Date().getHours()+":"+String(new Date().getMinutes()).padStart(2,"0")},
+    waktu:{timestampValue:new Date().toISOString()}}})}).catch(function(){});
+ },true);
+ function tutup(){var p=document.getElementById("popup-pengintip");if(p)p.remove();}
+ function popUp(){
+  tutup();
+  var suka=daftar.filter(function(d){return d.jenis==="suka";}).length;
+  var p=document.createElement("div"); p.id="popup-pengintip";
+  p.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
+  var isi;
+  if(premium()){
+   isi='<div style="font-size:20px;font-weight:900">👀 Siapa Melihat Kamu</div>'
+   +daftar.map(function(d){return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f1f1;text-align:left">'
+     +'<div style="width:44px;height:44px;border-radius:50%;background:#fce7f3;display:flex;align-items:center;justify-content:center;font-weight:900;color:#e91e4d">'+d.nama[0]+'</div>'
+     +'<div style="flex:1"><b>'+d.nama+'</b><div style="font-size:12px;color:#888">📍 '+d.kota+' · jam '+d.jam+(d.jenis==="suka"?" · ❤️ menyukaimu":" · melihat profilmu")+'</div></div></div>';}).join("")
+   +'<button id="pp-tutup" style="width:100%;margin-top:14px;border:0;border-radius:12px;padding:13px;font-weight:800;background:#e5e7eb">Tutup</button>';
+  }else{
+   isi='<div style="font-size:44px">👀</div>'
+   +'<div style="font-size:20px;font-weight:900;margin:6px 0">Ada yang mengintip profilmu!</div>'
+   +'<div style="color:#555;font-size:14px;line-height:1.5"><b>'+daftar.length+' orang</b> melihat profilmu hari ini'
+   +(suka?', <b>'+suka+' di antaranya menyukaimu ❤️</b>':'')+'.<br>Jadi Premium buat lihat siapa mereka.</div>'
+   +'<div style="display:flex;justify-content:center;gap:8px;margin:16px 0">'
+   +daftar.slice(0,3).map(function(d){return '<div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f9a8d4,#e91e4d);filter:blur(3px);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:20px">'+d.nama[0]+'</div>';}).join("")
+   +'</div>'
+   +'<a href="'+LINK20+'" target="_blank" style="display:block;background:#e91e4d;color:#fff;text-decoration:none;border-radius:12px;padding:14px;font-weight:900">👑 Jadi Premium Rp20.000</a>'
+   +'<a href="'+LINK15+'" target="_blank" style="display:block;margin-top:8px;background:#fef3c7;color:#92400e;text-decoration:none;border-radius:12px;padding:12px;font-weight:800">Pakai link teman cuma Rp15.000</a>'
+   +'<button id="pp-tutup" style="width:100%;margin-top:8px;border:0;border-radius:12px;padding:11px;font-weight:700;background:#f3f4f6;color:#666">Nanti saja</button>';
+  }
+  p.innerHTML='<div style="background:#fff;border-radius:22px;padding:22px;width:100%;max-width:340px;text-align:center;max-height:85vh;overflow-y:auto">'+isi+'</div>';
+  p.addEventListener("click",function(e){if(e.target===p)tutup();});
+  document.body.appendChild(p);
+  document.getElementById("pp-tutup").onclick=tutup;
+ }
+ function pasangKotak(ulang){
+  var btn=[].slice.call(document.querySelectorAll("button")).filter(function(b){return b.textContent.trim()==="Bagikan Profil";})[0];
+  if(!btn)return;
+  var lama=document.getElementById("kotak-pengintip"); if(lama&&!ulang)return; if(lama)lama.remove();
+  var baris=btn.parentNode;
+  var kotak=document.createElement("button"); kotak.id="kotak-pengintip"; kotak.type="button";
+  kotak.style.cssText="width:100%;margin-top:10px;border:0;border-radius:16px;padding:14px;background:linear-gradient(135deg,#fff7ed,#fce7f3);text-align:left;display:flex;align-items:center;gap:12px";
+  kotak.innerHTML='<span style="font-size:26px">👀</span><span style="flex:1"><b>Siapa Melihat Saya</b><br><span style="font-size:12.5px;color:#777">'
+   +daftar.length+' orang melihat profilmu hari ini'+(premium()?"":" · ketuk buat intip")+'</span></span>'
+   +'<span style="display:flex">'+daftar.slice(0,3).map(function(d){return '<span style="width:34px;height:34px;margin-left:-8px;border-radius:50%;background:linear-gradient(135deg,#f9a8d4,#e91e4d);'+(premium()?"":"filter:blur(2.5px);")+'display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;border:2px solid #fff">'+d.nama[0]+'</span>';}).join("")+'</span>';
+  kotak.onclick=popUp;
+  baris.parentNode.insertBefore(kotak,baris.nextSibling);
+ }
+ setInterval(pasangKotak,1500);
+ setTimeout(ambilAsli,2500);
+ /* banner pengingat sekali sehari untuk non-premium */
+ setTimeout(function(){
+  if(premium()||!namaSaya())return;
+  var hari=new Date().toDateString();
+  try{if(localStorage.getItem("ayochat_banner_pengintip")===hari)return;
+      localStorage.setItem("ayochat_banner_pengintip",hari);}catch(e){}
+  var b=document.createElement("button"); b.type="button";
+  b.style.cssText="position:fixed;left:14px;right:14px;bottom:86px;z-index:9998;border:0;border-radius:16px;padding:14px;background:#17131a;color:#fff;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left";
+  b.textContent="👀 Seseorang baru saja melihat profilmu. Ketuk buat lihat siapa";
+  b.onclick=function(){b.remove();popUp();};
+  document.body.appendChild(b);
+  setTimeout(function(){b.remove();},12000);
+ },6000);
+})();
+</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version22';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
 /* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
