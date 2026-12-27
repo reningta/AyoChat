@@ -5618,7 +5618,7 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi28 nama bersih</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi29 profil lengkap</div>
 <style>
 section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
 section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
@@ -6054,6 +6054,88 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
     +(p.teks?'<div style="margin-top:8px;font-size:14.5px;line-height:1.5;white-space:pre-wrap">'+esc(p.teks)+'</div>':"")
     +(p.foto&&p.foto.indexOf("http")===0?'<img src="'+esc(p.foto)+'" loading="lazy" style="width:100%;border-radius:16px;margin-top:10px;display:block;max-height:420px;object-fit:cover">':"")
     +'</article>';}).join("");
+ });
+ obs.observe(document.body,{childList:true});
+})();
+</script>
+
+<script>
+// pagi29: profil orang lengkap seperti FB: angka, Sekilas, Sorotan, galeri foto & video
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function esc(x){return String(x||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function ambil(koleksi,cb){
+  var f=fb();var h=f&&f.idToken?{"Authorization":"Bearer "+f.idToken}:{};
+  fetch(API+"/"+koleksi+"?pageSize=50",{headers:h}).then(function(r){return r.json();})
+  .then(function(j){cb(j.documents||[]);}).catch(function(){cb([]);});
+ }
+ var obs=new MutationObserver(function(){
+  var ov=document.getElementById("profil-orang"); if(!ov||ov.dataset.lengkap)return;
+  ov.dataset.lengkap="1";
+  var nama="";
+  ov.querySelectorAll("div").forEach(function(d){if(d.style&&d.style.fontSize==="22px")nama=d.textContent.trim();});
+  if(!nama)return;
+  var btn=ov.querySelector("#po-suka");
+  var jangkar=btn||ov.querySelector("#po-status");
+  if(!jangkar)return;
+  var box=document.createElement("div");
+  var sekilas=nama.toLowerCase()==="st3v33n"
+   ?'<div style="font-size:17px;font-weight:800;margin:22px 0 8px">Sekilas</div>'
+    +'<div style="background:#0b1220;color:#fff;border-radius:18px;padding:16px;font-size:14.5px;line-height:1.65;font-weight:600">'
+    +'👑 st3v33n adalah Admin AyoChat · SRA · Founder · IRC Operator · Services Root Administrator · ⭐ Premium · 📍 Medan · '
+    +'<a href="mailto:admin@ayochat.my.id" style="color:#2dd4bf;font-weight:800">admin@ayochat.my.id</a></div>'
+   :"";
+  box.innerHTML=
+   '<div style="display:flex;gap:8px;margin-top:16px;text-align:center">'
+   +'<div style="flex:1;background:#fff;border:1px solid #f3e8ee;border-radius:16px;padding:10px 4px"><div id="po-n-teman" style="font-weight:800;font-size:17px">–</div><div style="font-size:11.5px;color:#6b7280;font-weight:700">Teman</div></div>'
+   +'<div style="flex:1;background:#fff;border:1px solid #f3e8ee;border-radius:16px;padding:10px 4px"><div id="po-n-post" style="font-weight:800;font-size:17px">–</div><div style="font-size:11.5px;color:#6b7280;font-weight:700">Postingan</div></div>'
+   +'<div style="flex:1;background:#fff;border:1px solid #f3e8ee;border-radius:16px;padding:10px 4px"><div id="po-n-video" style="font-weight:800;font-size:17px">–</div><div style="font-size:11.5px;color:#6b7280;font-weight:700">Video</div></div>'
+   +'</div>'
+   +sekilas
+   +'<div style="font-size:17px;font-weight:800;margin:22px 0 8px">Sorotan</div>'
+   +'<div style="background:#0d9488;color:#fff;border-radius:18px;padding:16px">'
+   +'<div style="font-weight:800;font-size:15.5px">👥 Ajak Teman, Dapat Rp10.000</div>'
+   +'<div style="font-size:13.5px;line-height:1.55;margin-top:4px">Tiap teman daftar lewat link kamu lalu jadi Premium, kamu dapat Rp10.000.<br>ayochat.my.id/?ref='+esc(nama)+'</div>'
+   +'<button id="po-salin" style="margin-top:10px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:800;padding:10px 18px">Salin Link</button></div>'
+   +'<div id="po-galeri-foto"></div><div id="po-galeri-video"></div>';
+  jangkar.parentNode.insertBefore(box,jangkar.nextSibling);
+  var salin=box.querySelector("#po-salin");
+  if(salin)salin.onclick=function(){
+   var link="https://ayochat.my.id/?ref="+nama;
+   if(navigator.clipboard)navigator.clipboard.writeText(link);
+   salin.textContent="Tersalin ✓";setTimeout(function(){salin.textContent="Salin Link";},1800);
+  };
+  ambil("profil",function(docs){
+   var el=box.querySelector("#po-n-teman"); if(el)el.textContent=Math.max(0,docs.length-1);
+  });
+  ambil("postingan",function(docs){
+   var mine=docs.map(function(d){var fl=d.fields||{};
+    function g(k){return (fl[k]||{}).stringValue||"";}
+    return {nama:g("nama"),foto:g("foto")};})
+    .filter(function(p){return p.nama.toLowerCase()===nama.toLowerCase();});
+   var el=box.querySelector("#po-n-post"); if(el)el.textContent=mine.length;
+   var fotos=mine.filter(function(p){return p.foto&&p.foto.indexOf("http")===0;});
+   var gf=box.querySelector("#po-galeri-foto");
+   if(gf&&fotos.length)gf.innerHTML='<div style="font-size:17px;font-weight:800;margin:22px 0 8px">Galeri Foto</div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'
+    +fotos.map(function(p){return '<img src="'+esc(p.foto)+'" loading="lazy" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block">';}).join("")
+    +'</div>';
+  });
+  ambil("video",function(docs){
+   var mine=docs.map(function(d){var fl=d.fields||{};
+    return {nama:(fl.nama||{}).stringValue||"",url:(fl.url||{}).stringValue||""};})
+    .filter(function(p){return p.nama.toLowerCase()===nama.toLowerCase()&&p.url;});
+   var el=box.querySelector("#po-n-video"); if(el)el.textContent=mine.length;
+   var gv=box.querySelector("#po-galeri-video");
+   if(gv&&mine.length)gv.innerHTML='<div style="font-size:17px;font-weight:800;margin:22px 0 8px">Galeri Video</div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'
+    +mine.map(function(p){
+      var poster=p.url.replace("/video/upload/","/video/upload/so_1/").replace(/\.(mp4|mov|webm)(\?.*)?$/i,".jpg");
+      return '<div style="position:relative"><img src="'+esc(poster)+'" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;background:#000">'
+       +'<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.7)">▶</span></div>';}).join("")
+    +'</div>';
+  });
  });
  obs.observe(document.body,{childList:true});
 })();
