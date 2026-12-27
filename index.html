@@ -6846,9 +6846,11 @@ main[ class ] p {
   }
 
   function makeFilter(){
-    if(document.getElementById('ayochat-search-filter')) return;
     var heading=leafWithText(document.body,'Cari Jodoh');
-    if(!heading) return;
+    var valid=heading && !heading.closest('button,nav') && parseFloat(getComputedStyle(heading).fontSize)>=19;
+    var existing=document.getElementById('ayochat-search-filter');
+    if(!valid){ if(existing) existing.remove(); return; }
+    if(existing) return;
     var head=heading;
     while(head.parentElement && head.parentElement!==document.body && head.parentElement.children.length<2) head=head.parentElement;
     var anchor=head.parentElement || head;
@@ -7138,7 +7140,7 @@ main[ class ] p {
   function clean(x) { return String(x || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(); }
   /* Normalisasi bahasa chat Indonesia; teks asli tetap disimpan. */
   function normalizeChat(x) {
-    var SINGKAT={km:'kamu',kmu:'kamu',aq:'aku',q:'aku',sy:'saya',sya:'saya',gw:'aku',gue:'aku',gua:'aku',lg:'lagi',lgi:'lagi',gi:'lagi',dmn:'dimana',dmna:'dimana',dimn:'dimana',knp:'kenapa',knapa:'kenapa',gmn:'gimana',gmna:'gimana',udh:'sudah',udah:'sudah',dah:'sudah',sdh:'sudah',blm:'belum',lom:'belum',gak:'nggak',ga:'nggak',gk:'nggak',engga:'nggak',ngga:'nggak',dr:'dari',dri:'dari',yg:'yang',utk:'untuk',dgn:'dengan',sm:'sama',jg:'juga',bgt:'banget',bgtt:'banget',klo:'kalau',kalo:'kalau',gt:'gitu',emg:'emang',krn:'karena',tp:'tapi',jd:'jadi',bs:'bisa',mw:'mau',pngn:'pengen',tmn:'teman',sndr:'sendiri',rmh:'rumah',krj:'kerja',mkn:'makan',tdr:'tidur',skrg:'sekarang',skarang:'sekarang',bsk:'besok',kmrn:'kemarin',nnti:'nanti',dlu:'dulu',aj:'aja',dng:'dong',tau:'tahu',gatau:'nggak tahu',gpp:'nggak apa-apa',iy:'iya',mksh:'makasih',mks:'makasih',slm:'salam',knl:'kenal',asl:'asal',umr:'umur',thn:'tahun',brp:'berapa',sp:'siapa',nm:'nama',nmku:'namaku',nmnya:'namanya',cape:'capek',cpk:'capek',ngntk:'ngantuk',lpr:'lapar',mlm:'malam',pgi:'pagi',kbr:'kabar',kbrny:'kabarnya',gmn2:'gimana'};
+    var SINGKAT={hlo:'halo',hallo:'halo',helo:'halo',gi:'lagi',aj:'saja',dimn:'di mana',dmna:'di mana',km:'kamu',kmu:'kamu',aq:'aku',q:'aku',sy:'saya',sya:'saya',gw:'aku',gue:'aku',gua:'aku',lg:'lagi',lgi:'lagi',gi:'lagi',dmn:'dimana',dmna:'dimana',dimn:'dimana',knp:'kenapa',knapa:'kenapa',gmn:'gimana',gmna:'gimana',udh:'sudah',udah:'sudah',dah:'sudah',sdh:'sudah',blm:'belum',lom:'belum',gak:'nggak',ga:'nggak',gk:'nggak',engga:'nggak',ngga:'nggak',dr:'dari',dri:'dari',yg:'yang',utk:'untuk',dgn:'dengan',sm:'sama',jg:'juga',bgt:'banget',bgtt:'banget',klo:'kalau',kalo:'kalau',gt:'gitu',emg:'emang',krn:'karena',tp:'tapi',jd:'jadi',bs:'bisa',mw:'mau',pngn:'pengen',tmn:'teman',sndr:'sendiri',rmh:'rumah',krj:'kerja',mkn:'makan',tdr:'tidur',skrg:'sekarang',skarang:'sekarang',bsk:'besok',kmrn:'kemarin',nnti:'nanti',dlu:'dulu',aj:'aja',dng:'dong',tau:'tahu',gatau:'nggak tahu',gpp:'nggak apa-apa',iy:'iya',mksh:'makasih',mks:'makasih',slm:'salam',knl:'kenal',asl:'asal',umr:'umur',thn:'tahun',brp:'berapa',sp:'siapa',nm:'nama',nmku:'namaku',nmnya:'namanya',cape:'capek',cpk:'capek',ngntk:'ngantuk',lpr:'lapar',mlm:'malam',pgi:'pagi',kbr:'kabar',kbrny:'kabarnya',gmn2:'gimana'};
     return clean(x).toLowerCase().replace(/[a-z0-9]+/g,function(w){return SINGKAT[w]||w;}).replace(/\s+/g,' ').trim();
   }
   function pick(a, seed) { return a[Math.abs(seed) % a.length]; }
@@ -7264,9 +7266,9 @@ main[ class ] p {
   window.AyoChatBrain = { version: '2.1.0-local', reply: respond, clearMemory: function (bot) { try { localStorage.removeItem(storageKey(bot || {})); localStorage.removeItem('ayobrain_' + String(bot && bot.id || '')); return true; } catch (e) { return false; } }, personalityCount: PERSONALITIES.length };
 })();
 
-</script><script>(function(){var d=document.createElement('div');d.textContent='version5';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+</script><script>(function(){var d=document.createElement('div');d.textContent='version6';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
-/* version5: foto kecil bot (header chat dll) yang alt-nya kosong */
+/* version6: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
 function scan(){
  var cells=window.__BOTCELLS||{};
