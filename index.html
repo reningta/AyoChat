@@ -6464,6 +6464,20 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
     var btnNotif = sheet.querySelector('button[aria-label="Notifikasi"]');
     var btnJarak = sheet.querySelector('button[aria-label="Sembunyikan jarak saya"]');
 
+    // Pindahkan pengaturan chat ke bawah kontrol online dan jarak.
+    function barisUtama(el){
+      if(!el) return null;
+      while(el.parentElement && el.parentElement !== sheet) el = el.parentElement;
+      return el.parentElement === sheet ? el : null;
+    }
+    var rowOnline = barisUtama(btnOnline);
+    var rowJarak = barisUtama(btnJarak);
+    var rowChatLabel = barisUtama(labelChat);
+    var rowChatToggle = barisUtama(tombolChat);
+    [rowOnline, rowJarak, rowChatLabel, rowChatToggle].forEach(function(row){
+      if(row && row.parentElement === sheet) sheet.appendChild(row);
+    });
+
     // Tombol keluar akun tidak termasuk menu Pengaturan & Privasi.
     sheet.querySelectorAll("button").forEach(function(btn){
       var label = (btn.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -6530,8 +6544,8 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
     }
     function tampil(mana){
       var umum = mana === "umum";
-      set(labelChat, umum);
-      set(tombolChat, umum);
+      set(labelChat, !umum);
+      set(tombolChat, !umum);
       set(email, umum);
       set(btnNotif, umum);
       set(btnOnline, !umum);
