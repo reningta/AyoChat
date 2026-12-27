@@ -5326,12 +5326,6 @@ document.addEventListener("click",function(e){
 })();
 </script>
 <script>
-// Tanda versi file
-(function(){var d=document.createElement("div");d.textContent="versi 27.12 pagi4";
-d.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99999;font-size:11px;color:#fff;opacity:.75;text-shadow:0 1px 4px #000;pointer-events:none";
-document.body.appendChild(d);})();
-</script>
-<script>
 // Video member naik ke Cloudinary (gratis), linknya disimpan di Firestore /video
 (function(){
 var CLOUD="jjbl2v4m",PRESET="ayochat_video";
@@ -5645,7 +5639,7 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi37 atas tidak kepotong</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi38 bersih-bersih script</div>
 <style>
 section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
 section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
@@ -6479,6 +6473,10 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
    +baris("Profil tampil di atas","Lebih sering muncul di Cari Jodoh & Terdekat","⬆️")
    +'</div>';
   sheet.insertBefore(tab,header.nextElementSibling);
+  sheet.style.maxHeight="calc(100dvh - 6px)";
+  header.style.position="sticky";header.style.top="0";header.style.zIndex="40";
+  tab.style.position="sticky";tab.style.top="58px";tab.style.zIndex="39";
+  tab.style.background="#fff";tab.style.paddingTop="6px";
   function set(el,tampil){if(el)el.style.display=tampil?"":"none";}
   function tampil(mana){
    var umum=mana==="umum";
@@ -6495,47 +6493,120 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
   tab.querySelector("#p36-umum").onclick=function(){tampil("umum");};
   tab.querySelector("#p36-premium").onclick=function(){tampil("premium");};
   tampil("umum");
+  if(!document.getElementById("p36-tutup")){
+   var x=document.createElement("button");
+   x.id="p36-tutup";x.textContent="✕ Tutup";
+   x.style.cssText="position:fixed;right:12px;top:118px;z-index:99999;border:0;border-radius:999px;background:#17131a;color:#fff;font-weight:800;padding:11px 18px;box-shadow:0 6px 20px rgba(0,0,0,.35)";
+   x.onclick=function(){
+    var asli=header.querySelector('button[aria-label="Tutup"]');
+    if(asli)asli.click();x.remove();
+   };
+   document.body.appendChild(x);
+  }
  }
- setInterval(proses,500);
+ setInterval(function(){
+  proses();
+  var x=document.getElementById("p36-tutup");
+  var ada=false;
+  document.querySelectorAll("h2").forEach(function(h){if(h.textContent.trim()==="Pengaturan & Privasi")ada=true;});
+  if(x&&!ada)x.remove();
+ },500);
+})();
+</script>
+
+</body>
+</html>setInterval(prosesSheet,700);
 })();
 </script>
 
 <script>
-// pagi37: judul + tab Pengaturan nempel di atas, tombol tutup selalu kelihatan
+// pagi36: Pengaturan 2 tab, disisipkan ke sheet yang benar
 (function(){
+ function baris(judul,ket,ikon){
+  return '<div style="display:flex;gap:12px;align-items:center;background:#fff5f7;border:1px solid #fbe3ea;border-radius:18px;padding:14px 16px;margin-top:10px">'
+   +'<div style="font-size:20px">'+ikon+'</div><div><div style="font-weight:800;font-size:15px">'+judul+'</div>'
+   +'<div style="font-size:12.5px;color:#6b7280">'+ket+'</div></div></div>';
+ }
  function proses(){
   var h2=null;
   document.querySelectorAll("h2").forEach(function(h){
    if(h.textContent.trim()==="Pengaturan & Privasi")h2=h;
   });
-  var tutup=document.getElementById("p37-tutup");
-  if(!h2){if(tutup)tutup.remove();return;}
-  var header=h2.parentElement,sheet=header.parentElement;
-  if(sheet&&!sheet.dataset.p37){
-   sheet.dataset.p37="1";
-   sheet.style.maxHeight="calc(100dvh - 6px)";
-   header.style.position="sticky";header.style.top="0";header.style.zIndex="40";
-   var tab=document.getElementById("p36-umum");
-   if(tab){
-    var wrap=tab.parentElement.parentElement;
-    wrap.style.position="sticky";wrap.style.top="58px";wrap.style.zIndex="39";
-    wrap.style.background="#fff";wrap.style.paddingTop="6px";wrap.style.paddingBottom="6px";
-   }
+  if(!h2)return;
+  var header=h2.parentElement;
+  var sheet=header.parentElement;
+  if(!sheet||sheet.dataset.p36)return;
+  sheet.dataset.p36="1";
+  var anak=Array.prototype.slice.call(sheet.children);
+  var labelChat=null,email=null;
+  anak.forEach(function(el){
+   var t=el.textContent||"";
+   if(t.indexOf("Siapa yang boleh chat")>=0)labelChat=el;
+   if(t.indexOf("Email profesional")>=0)email=el;
+  });
+  var tombolChat=labelChat?labelChat.nextElementSibling:null;
+  var btnOnline=sheet.querySelector('button[aria-label="Tampil online"]');
+  var btnNotif=sheet.querySelector('button[aria-label="Notifikasi"]');
+  var btnJarak=sheet.querySelector('button[aria-label="Sembunyikan jarak saya"]');
+  var tab=document.createElement("div");
+  tab.innerHTML='<div style="display:flex;gap:8px;margin:4px 0 14px">'
+   +'<button id="p36-umum" style="flex:1;border:0;border-radius:999px;padding:13px;font-weight:800">👤 Umum</button>'
+   +'<button id="p36-premium" style="flex:1;border:0;border-radius:999px;padding:13px;font-weight:800">👑 Premium</button></div>'
+   +'<div id="p36-list-umum">'
+   +baris("Chat & sapa member","Chat umum, saling suka, sapa duluan","💬")
+   +baris("Posting & video","Posting teks/foto, upload video Cerita Hari Ini","📝")
+   +baris("Gift & koin","Kirim gift, kumpulkan koin, claim bonus","🎁")
+   +baris("Ajak teman","Link referral, bonus Rp10.000 per teman Premium","👥")
+   +'</div>'
+   +'<div id="p36-list-premium">'
+   +baris("Sembunyikan lokasi & jarak saya","Tidak muncul di Terdekat orang lain","📍")
+   +baris("Sembunyikan status online","Orang tidak tahu kamu lagi online","🟢")
+   +baris("Tanda dibaca & sedang mengetik","Lihat ✓✓ Dibaca dan siapa lagi mengetik","✓✓")
+   +baris("Lihat siapa menyukai kamu","Foto tidak blur, tahu siapa yang suka","💗")
+   +baris("Chat tanpa saling suka","Sapa siapa saja, tanpa batas chat bot","👑")
+   +baris("Profil tampil di atas","Lebih sering muncul di Cari Jodoh & Terdekat","⬆️")
+   +'</div>';
+  sheet.insertBefore(tab,header.nextElementSibling);
+  sheet.style.maxHeight="calc(100dvh - 6px)";
+  header.style.position="sticky";header.style.top="0";header.style.zIndex="40";
+  tab.style.position="sticky";tab.style.top="58px";tab.style.zIndex="39";
+  tab.style.background="#fff";tab.style.paddingTop="6px";
+  function set(el,tampil){if(el)el.style.display=tampil?"":"none";}
+  function tampil(mana){
+   var umum=mana==="umum";
+   set(labelChat,umum);set(tombolChat,umum);set(email,umum);set(btnNotif,umum);
+   set(btnOnline,!umum);set(btnJarak,!umum);
+   tab.querySelector("#p36-list-umum").style.display=umum?"":"none";
+   tab.querySelector("#p36-list-premium").style.display=umum?"none":"";
+   var bu=tab.querySelector("#p36-umum"),bp=tab.querySelector("#p36-premium");
+   bu.style.background=umum?"#0d9488":"#eef2f7";bu.style.color=umum?"#fff":"#64748b";
+   bp.style.background=umum?"#fef3c7":"linear-gradient(135deg,#f59e0b,#fbbf24)";
+   bp.style.color=umum?"#92400e":"#451a03";
+   sheet.scrollTop=0;
   }
-  if(!tutup){
+  tab.querySelector("#p36-umum").onclick=function(){tampil("umum");};
+  tab.querySelector("#p36-premium").onclick=function(){tampil("premium");};
+  tampil("umum");
+  if(!document.getElementById("p36-tutup")){
    var x=document.createElement("button");
-   x.id="p37-tutup";x.textContent="✕ Tutup";
+   x.id="p36-tutup";x.textContent="✕ Tutup";
    x.style.cssText="position:fixed;right:12px;top:118px;z-index:99999;border:0;border-radius:999px;background:#17131a;color:#fff;font-weight:800;padding:11px 18px;box-shadow:0 6px 20px rgba(0,0,0,.35)";
    x.onclick=function(){
     var asli=header.querySelector('button[aria-label="Tutup"]');
-    if(asli)asli.click();
-    x.remove();
+    if(asli)asli.click();x.remove();
    };
    document.body.appendChild(x);
   }
  }
- setInterval(proses,500);
+ setInterval(function(){
+  proses();
+  var x=document.getElementById("p36-tutup");
+  var ada=false;
+  document.querySelectorAll("h2").forEach(function(h){if(h.textContent.trim()==="Pengaturan & Privasi")ada=true;});
+  if(x&&!ada)x.remove();
+ },500);
 })();
 </script>
+
 </body>
 </html>
