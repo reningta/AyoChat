@@ -6780,7 +6780,7 @@ main[ class ] p {
   var css = document.createElement('style');
   css.id = 'ayochat-ui-fix-v2-style';
   css.textContent = `
-    #ayochat-search-filter{margin:12px 0 14px;padding:0 2px;font-family:inherit;color:#241d24}
+    html,body{background:#fff7f8 !important} #ayochat-search-filter{margin:12px 0 14px;padding:0 2px;font-family:inherit;color:#241d24}
     #ayochat-search-filter .af-card{overflow:hidden;border:1px solid #f1dce3;border-radius:20px;background:#fff;box-shadow:0 5px 18px rgba(80,20,45,.07)}
     #ayochat-search-filter .af-head{display:flex;align-items:center;gap:10px;width:100%;padding:14px 15px;border:0;background:#fff;text-align:left;font-weight:800;font-size:15px;color:#29232a}
     #ayochat-search-filter .af-head .af-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ffe8ef;color:#e91e4d;font-size:18px}
@@ -7140,7 +7140,7 @@ main[ class ] p {
   function clean(x) { return String(x || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(); }
   /* Normalisasi bahasa chat Indonesia; teks asli tetap disimpan. */
   function normalizeChat(x) {
-    var SINGKAT={hlo:'halo',hallo:'halo',helo:'halo',gi:'lagi',aj:'saja',dimn:'di mana',dmna:'di mana',km:'kamu',kmu:'kamu',aq:'aku',q:'aku',sy:'saya',sya:'saya',gw:'aku',gue:'aku',gua:'aku',lg:'lagi',lgi:'lagi',gi:'lagi',dmn:'dimana',dmna:'dimana',dimn:'dimana',knp:'kenapa',knapa:'kenapa',gmn:'gimana',gmna:'gimana',udh:'sudah',udah:'sudah',dah:'sudah',sdh:'sudah',blm:'belum',lom:'belum',gak:'nggak',ga:'nggak',gk:'nggak',engga:'nggak',ngga:'nggak',dr:'dari',dri:'dari',yg:'yang',utk:'untuk',dgn:'dengan',sm:'sama',jg:'juga',bgt:'banget',bgtt:'banget',klo:'kalau',kalo:'kalau',gt:'gitu',emg:'emang',krn:'karena',tp:'tapi',jd:'jadi',bs:'bisa',mw:'mau',pngn:'pengen',tmn:'teman',sndr:'sendiri',rmh:'rumah',krj:'kerja',mkn:'makan',tdr:'tidur',skrg:'sekarang',skarang:'sekarang',bsk:'besok',kmrn:'kemarin',nnti:'nanti',dlu:'dulu',aj:'aja',dng:'dong',tau:'tahu',gatau:'nggak tahu',gpp:'nggak apa-apa',iy:'iya',mksh:'makasih',mks:'makasih',slm:'salam',knl:'kenal',asl:'asal',umr:'umur',thn:'tahun',brp:'berapa',sp:'siapa',nm:'nama',nmku:'namaku',nmnya:'namanya',cape:'capek',cpk:'capek',ngntk:'ngantuk',lpr:'lapar',mlm:'malam',pgi:'pagi',kbr:'kabar',kbrny:'kabarnya',gmn2:'gimana'};
+    var SINGKAT={hlo:'halo',hallo:'halo',helo:'halo',aj:'saja',km:'kamu',kmu:'kamu',aq:'aku',q:'aku',sy:'saya',sya:'saya',gw:'aku',gue:'aku',gua:'aku',lg:'lagi',lgi:'lagi',gi:'lagi',dmn:'dimana',dmna:'dimana',dimn:'dimana',knp:'kenapa',knapa:'kenapa',gmn:'gimana',gmna:'gimana',udh:'sudah',udah:'sudah',dah:'sudah',sdh:'sudah',blm:'belum',lom:'belum',gak:'nggak',ga:'nggak',gk:'nggak',engga:'nggak',ngga:'nggak',dr:'dari',dri:'dari',yg:'yang',utk:'untuk',dgn:'dengan',sm:'sama',jg:'juga',bgt:'banget',bgtt:'banget',klo:'kalau',kalo:'kalau',gt:'gitu',emg:'emang',krn:'karena',tp:'tapi',jd:'jadi',bs:'bisa',mw:'mau',pngn:'pengen',tmn:'teman',sndr:'sendiri',rmh:'rumah',krj:'kerja',mkn:'makan',tdr:'tidur',skrg:'sekarang',skarang:'sekarang',bsk:'besok',kmrn:'kemarin',nnti:'nanti',dlu:'dulu',aj:'aja',dng:'dong',tau:'tahu',gatau:'nggak tahu',gpp:'nggak apa-apa',iy:'iya',mksh:'makasih',mks:'makasih',slm:'salam',knl:'kenal',asl:'asal',umr:'umur',thn:'tahun',brp:'berapa',sp:'siapa',nm:'nama',nmku:'namaku',nmnya:'namanya',cape:'capek',cpk:'capek',ngntk:'ngantuk',lpr:'lapar',mlm:'malam',pgi:'pagi',kbr:'kabar',kbrny:'kabarnya',gmn2:'gimana'};
     return clean(x).toLowerCase().replace(/[a-z0-9]+/g,function(w){return SINGKAT[w]||w;}).replace(/\s+/g,' ').trim();
   }
   function pick(a, seed) { return a[Math.abs(seed) % a.length]; }
@@ -7224,7 +7224,7 @@ main[ class ] p {
     } else if (/\b(bosan|gabut|bingung mau|nggak ada kerjaan|gak ada kerjaan)\b/.test(lower)) {
       intent = 'bored'; answer = pick(['Hehe, kita cari topik seru yuk. Kamu lebih suka musik, film, atau jalan-jalan?','Kalau lagi gabut biasanya kamu ngapain?','Mau cerita hal random juga boleh 😄'], seed);
     } else if (/\b(kamu|kamu sendiri)\s+(lagi|sedang)\s+(ngapain|apa)\b/.test(lower) || /\bkamu\s+ngapain\b/.test(lower)) {
-      intent = 'bot_activity'; answer = pick(['Lagi nemenin kamu ngobrol nih 😊', 'Lagi santai sambil ngobrol sama kamu.', 'Sekarang lagi fokus ngobrol sama kamu hehe.'], seed) + (m.nama ? ' ' + m.nama + '.' : '') + ' Kamu sendiri lagi apa?';
+      intent = 'bot_activity'; answer = pick(['Lagi nemenin kamu ngobrol nih 😊', 'Lagi santai sambil ngobrol sama kamu.', 'Sekarang lagi fokus ngobrol sama kamu hehe.'], seed) + (m.nama ? ' ' + m.nama + '.' : '') + (/\b(gak|nggak|tidak|lagi santai|santai|rebahan|duduk|di rumah|nganggur)\b/.test(lower) ? ' Enak ya santai-santai gitu, sambil ngobrol sama aku aja hehe.' : ' Kamu sendiri lagi apa?');
     } else if (/\b(kabar|kabarnya|sehat)\b/.test(lower)) {
       intent = 'kabar'; answer = 'Kabar baik' + name + personality.emoji + ' Kamu gimana, sehat? Hari ini ngapain aja?';
     } else if (/\b(dimana|di mana)\b/.test(lower) && /\b(kamu|lagi|sekarang)\b/.test(lower)) {
@@ -7266,9 +7266,9 @@ main[ class ] p {
   window.AyoChatBrain = { version: '2.1.0-local', reply: respond, clearMemory: function (bot) { try { localStorage.removeItem(storageKey(bot || {})); localStorage.removeItem('ayobrain_' + String(bot && bot.id || '')); return true; } catch (e) { return false; } }, personalityCount: PERSONALITIES.length };
 })();
 
-</script><script>(function(){var d=document.createElement('div');d.textContent='version6';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+</script><script>(function(){var d=document.createElement('div');d.textContent='version7';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
-/* version6: foto kecil bot (header chat dll) yang alt-nya kosong */
+/* version7: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
 function scan(){
  var cells=window.__BOTCELLS||{};
