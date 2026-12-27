@@ -5618,7 +5618,7 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi26 klik nama profil</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi27 profil kelihatan</div>
 <style>
 section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
 section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
@@ -5961,7 +5961,7 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
   var disukai=[];try{disukai=JSON.parse(localStorage.getItem("ayochat_disukai")||"[]");}catch(e){}
   var sudah=disukai.indexOf(nama)>=0;
   var ov=document.createElement("div");ov.id="profil-orang";
-  ov.style.cssText="position:fixed;inset:0;z-index:99999;background:#fff8fb;overflow-y:auto;font-family:system-ui";
+  ov.style.cssText="position:fixed;inset:0;z-index:99999;background:#fff8fb;color:#111827;overflow-y:auto;font-family:system-ui";
   ov.innerHTML=
    '<div style="height:150px;background:linear-gradient(135deg,#e91e4d,#0d9488);position:relative">'
    +'<button id="po-tutup" style="position:absolute;top:14px;left:14px;width:40px;height:40px;border-radius:999px;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;font-weight:800">←</button></div>'
@@ -6018,6 +6018,38 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
      +'</article>';}).join("");
   }).catch(function(){});
  }
+})();
+</script>
+
+<script>
+// pagi27: pastikan isi profil orang kelihatan + postingan dari simpanan tampil duluan
+(function(){
+ var st=document.createElement("style");
+ st.textContent="#profil-orang{color:#111827!important}#profil-orang article{color:#111827!important;background:#fff!important}";
+ document.head.appendChild(st);
+ // isi postingan dari simpanan begitu overlay terbuka, sebelum data online datang
+ var obs=new MutationObserver(function(){
+  var ov=document.getElementById("profil-orang"); if(!ov||ov.dataset.isiCache)return;
+  var box=ov.querySelector("#po-postingan"); if(!box)return;
+  ov.dataset.isiCache="1";
+  var judul=ov.querySelectorAll("div");
+  var nama="";
+  judul.forEach(function(d){if(d.style&&d.style.fontSize==="22px")nama=d.textContent.trim();});
+  if(!nama)return;
+  var cache=[];try{cache=JSON.parse(localStorage.getItem("ayochat_postingan_cache")||"[]");}catch(e){}
+  var lokal=[];try{lokal=JSON.parse(localStorage.getItem("ayochat_postingan_lokal")||"[]");}catch(e){}
+  var list=cache.concat(lokal).filter(function(p){return p.nama&&p.nama.toLowerCase()===nama.toLowerCase();});
+  if(!list.length)return;
+  function esc(x){return String(x||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  box.innerHTML=list.map(function(p){
+   var tgl="";try{tgl=new Date(p.waktu).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}catch(e){}
+   return '<article style="background:#fff;color:#111827;border:1px solid #f3e8ee;border-radius:20px;padding:14px;margin:12px 0">'
+    +'<div style="font-size:12px;color:#6b7280;font-weight:600">🌐 Publik · '+esc(tgl)+'</div>'
+    +(p.teks?'<div style="margin-top:8px;font-size:14.5px;line-height:1.5;white-space:pre-wrap">'+esc(p.teks)+'</div>':"")
+    +(p.foto&&p.foto.indexOf("http")===0?'<img src="'+esc(p.foto)+'" loading="lazy" style="width:100%;border-radius:16px;margin-top:10px;display:block;max-height:420px;object-fit:cover">':"")
+    +'</article>';}).join("");
+ });
+ obs.observe(document.body,{childList:true});
 })();
 </script>
 </body>
