@@ -5645,7 +5645,7 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi34 pengaturan bisa digeser</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi35 pengaturan rapi</div>
 <style>
 section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
 section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
@@ -6432,77 +6432,75 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
 </script>
 
 <script>
-// pagi34: sheet Pengaturan bisa digeser, judul+tab+tombol tutup selalu kelihatan
+// pagi35: sheet Pengaturan bisa digeser + baris Umum/Premium tepat sasaran
 (function(){
- function kartuDari(el){
+ function kartu(el){
   var n=el;
-  for(var i=0;i<5&&n;i++){
+  for(var i=0;i<7&&n&&n.parentElement;i++){
    var r=n.getBoundingClientRect();
-   if(r.width>window.innerWidth*0.7&&r.height>40&&r.height<220)return n;
+   var saudara=n.parentElement.children.length;
+   if(saudara>=3&&r.width>window.innerWidth*0.65&&r.height>=36&&r.height<=230)return n;
    n=n.parentElement;
   }
-  return el;
+  return null;
  }
- function aturBaris(mana){
-  var peta={
-   "Tampil online":"premium","Sembunyikan jarak saya":"premium",
-   "Notifikasi":"umum","EMAIL PROFESIONAL":"umum","SIAPA YANG BOLEH CHAT SAYA":"umum"
-  };
+ function atur(mana){
+  var peta={"Tampil online":"premium","Sembunyikan jarak saya":"premium",
+   "Notifikasi":"umum","EMAIL PROFESIONAL":"umum","SIAPA YANG BOLEH CHAT SAYA":"umum",
+   "Semua orang":"umum","Saling suka saja":"umum"};
   document.querySelectorAll("*").forEach(function(el){
    if(el.children.length)return;
    var t=(el.textContent||"").trim();
    if(!peta[t])return;
-   var k=kartuDari(el);
+   var k=kartu(el);
    if(k)k.style.display=peta[t]===mana?"":"none";
+  });
+  document.querySelectorAll("input").forEach(function(inp){
+   var ph=(inp.placeholder||"")+" "+(inp.value||"");
+   if(ph.indexOf("@")<0&&ph.toLowerCase().indexOf("email")<0)return;
+   var k=kartu(inp);
+   if(k)k.style.display=mana==="umum"?"":"none";
   });
  }
  function proses(){
   var tabU=document.getElementById("p33-tab-umum");
-  if(!tabU||tabU.dataset.p34)return;
+  if(!tabU||tabU.dataset.p35)return;
   var tabWrap=tabU.parentElement.parentElement;
-  // cari sheet: naik sampai wadah yang memuat Keluar Akun
   var sheet=tabWrap;
   for(var i=0;i<8&&sheet;i++){
    if((sheet.textContent||"").indexOf("Keluar Akun")>=0&&sheet.getBoundingClientRect().width>window.innerWidth*0.8)break;
    sheet=sheet.parentElement;
   }
   if(!sheet)return;
-  tabU.dataset.p34="1";
+  tabU.dataset.p35="1";
   sheet.style.maxHeight="92dvh";
   sheet.style.overflowY="auto";
   sheet.style.webkitOverflowScrolling="touch";
   sheet.style.overscrollBehavior="contain";
-  sheet.style.paddingBottom="90px";
-  // tab nempel di atas saat digeser
-  tabWrap.style.position="sticky";
-  tabWrap.style.top="0";
-  tabWrap.style.zIndex="60";
-  tabWrap.style.background="#fff";
-  tabWrap.style.paddingTop="10px";
-  tabWrap.style.paddingBottom="8px";
-  // tombol tutup melayang, selalu kelihatan
-  if(!document.getElementById("p34-tutup")){
+  tabWrap.style.position="sticky";tabWrap.style.top="0";tabWrap.style.zIndex="60";
+  tabWrap.style.background="#fff";tabWrap.style.paddingTop="10px";tabWrap.style.paddingBottom="8px";
+  if(!document.getElementById("p35-tutup")){
    var x=document.createElement("button");
-   x.id="p34-tutup";x.textContent="✕ Tutup";
+   x.id="p35-tutup";x.textContent="✕ Tutup";
    x.style.cssText="position:fixed;right:14px;bottom:96px;z-index:99999;border:0;border-radius:999px;background:#17131a;color:#fff;font-weight:800;padding:13px 20px;box-shadow:0 6px 20px rgba(0,0,0,.35)";
    x.onclick=function(){
     var asli=null;
     document.querySelectorAll("button").forEach(function(b){
-     if(b.id!=="p34-tutup"&&(b.textContent.trim()==="✕"||b.textContent.trim()==="×"))asli=b;
+     if(b.id!=="p35-tutup"&&(b.textContent.trim()==="✕"||b.textContent.trim()==="×"))asli=b;
     });
     if(asli)asli.click();
     x.remove();
    };
    document.body.appendChild(x);
   }
-  tabU.addEventListener("click",function(){setTimeout(function(){aturBaris("umum");sheet.scrollTop=0;},60);});
+  tabU.addEventListener("click",function(){setTimeout(function(){atur("umum");sheet.scrollTop=0;},80);});
   var tabP=document.getElementById("p33-tab-premium");
-  if(tabP)tabP.addEventListener("click",function(){setTimeout(function(){aturBaris("premium");sheet.scrollTop=0;},60);});
-  aturBaris("umum");
+  if(tabP)tabP.addEventListener("click",function(){setTimeout(function(){atur("premium");sheet.scrollTop=0;},80);});
+  setTimeout(function(){atur("umum");},80);
  }
  setInterval(function(){
   proses();
-  var x=document.getElementById("p34-tutup");
+  var x=document.getElementById("p35-tutup");
   if(x&&!document.getElementById("p33-tab-umum"))x.remove();
  },600);
 })();
