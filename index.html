@@ -6772,5 +6772,158 @@ main[ class ] p {
 })();
 </script>
 
+
+<script>
+(function(){
+  if (window.__AYOCHAT_UI_FIX_V2__) return;
+  window.__AYOCHAT_UI_FIX_V2__ = true;
+  var css = document.createElement('style');
+  css.id = 'ayochat-ui-fix-v2-style';
+  css.textContent = `
+    #ayochat-search-filter{margin:12px 0 14px;padding:0 2px;font-family:inherit;color:#241d24}
+    #ayochat-search-filter .af-card{overflow:hidden;border:1px solid #f1dce3;border-radius:20px;background:#fff;box-shadow:0 5px 18px rgba(80,20,45,.07)}
+    #ayochat-search-filter .af-head{display:flex;align-items:center;gap:10px;width:100%;padding:14px 15px;border:0;background:#fff;text-align:left;font-weight:800;font-size:15px;color:#29232a}
+    #ayochat-search-filter .af-head .af-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ffe8ef;color:#e91e4d;font-size:18px}
+    #ayochat-search-filter .af-head .af-chevron{margin-left:auto;color:#e91e4d;font-size:18px}
+    #ayochat-search-filter .af-body{padding:2px 14px 14px;border-top:1px solid #f5e7eb}
+    #ayochat-search-filter .af-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;padding-top:12px}
+    #ayochat-search-filter label{display:block;font-size:12px;font-weight:800;color:#6b5963;margin-bottom:6px}
+    #ayochat-search-filter select{width:100%;min-width:0;min-height:42px;border:1px solid #ead9e0;border-radius:13px;background:#fff;padding:8px 10px;color:#302630;font-size:13px;outline:none}
+    #ayochat-search-filter .af-actions{display:flex;gap:9px;margin-top:13px}
+    #ayochat-search-filter .af-apply{flex:1;border:0;border-radius:999px;background:linear-gradient(110deg,#e91e63,#f43f75);color:#fff;font-weight:800;padding:12px 10px;font-size:13px}
+    #ayochat-search-filter .af-reset{border:1px solid #ead9e0;border-radius:999px;background:#fff;color:#665565;font-weight:800;padding:12px 16px;font-size:13px}
+    #ayochat-search-filter .af-summary{display:none;padding:0 15px 13px;color:#766873;font-size:11.5px;line-height:1.45}
+    #ayochat-search-filter.af-collapsed .af-body{display:none}
+    #ayochat-search-filter.af-collapsed .af-summary{display:block}
+    #ayochat-search-filter.af-collapsed .af-chevron{transform:rotate(180deg)}
+    @media(max-width:360px){#ayochat-search-filter .af-grid{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(css);
+
+  function leafWithText(root, phrase, exclude){
+    var found = null;
+    Array.prototype.some.call(root.querySelectorAll('*'), function(el){
+      if(exclude && el.closest(exclude)) return false;
+      if(el.children.length === 0 && (el.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase().indexOf(phrase.toLowerCase()) >= 0){found=el;return true;}
+      return false;
+    });
+    return found;
+  }
+  function directRow(el, sheet){
+    if(!el) return null;
+    while(el && el.parentElement && el.parentElement !== sheet) el=el.parentElement;
+    return el && el.parentElement === sheet ? el : null;
+  }
+  function fixSettings(){
+    var title = Array.prototype.find.call(document.querySelectorAll('h2,h3,[role="heading"]'), function(el){return (el.textContent||'').trim()==='Pengaturan & Privasi';});
+    if(!title) return;
+    var header=title.parentElement, sheet=header && header.parentElement;
+    if(!sheet) return;
+    sheet.style.maxHeight='calc(100dvh - 12px)';
+    sheet.style.height='auto';
+    sheet.style.overflowY='auto';
+    sheet.style.overscrollBehavior='contain';
+    sheet.style.webkitOverflowScrolling='touch';
+    sheet.style.boxSizing='border-box';
+    sheet.style.paddingBottom='max(28px, env(safe-area-inset-bottom))';
+    var onlineLeaf=leafWithText(sheet,'Tampil online','#p36-tabs');
+    var distanceLeaf=leafWithText(sheet,'Sembunyikan lokasi & jarak saya','#p36-tabs');
+    var chatLeaf=leafWithText(sheet,'Siapa yang boleh chat saya?','#p36-tabs');
+    var onlineRow=directRow(onlineLeaf,sheet), distanceRow=directRow(distanceLeaf,sheet), chatRow=directRow(chatLeaf,sheet);
+    // Urutan yang diminta: Tampil online -> sembunyikan lokasi/jarak -> siapa boleh chat.
+    if(!sheet.dataset.ayochatOrderFix){
+      sheet.dataset.ayochatOrderFix='1';
+      [onlineRow,distanceRow,chatRow].forEach(function(row){if(row && row.parentElement===sheet) sheet.appendChild(row);});
+    }
+    if(chatRow){
+      chatRow.style.display='';chatRow.style.visibility='visible';chatRow.style.order='';
+      if(chatLeaf) chatLeaf.style.display='';
+      chatRow.querySelectorAll('button,[role="switch"],input').forEach(function(control){control.style.display='';control.style.visibility='visible';});
+    }
+    if(onlineRow) onlineRow.style.display='';
+    if(distanceRow) distanceRow.style.display='';
+    if(!sheet.dataset.ayochatScrollFix){sheet.dataset.ayochatScrollFix='1';}
+  }
+
+  function makeFilter(){
+    if(document.getElementById('ayochat-search-filter')) return;
+    var heading=leafWithText(document.body,'Cari Jodoh');
+    if(!heading) return;
+    var head=heading;
+    while(head.parentElement && head.parentElement!==document.body && head.parentElement.children.length<2) head=head.parentElement;
+    var anchor=head.parentElement || head;
+    var panel=document.createElement('section');
+    panel.id='ayochat-search-filter';
+    panel.innerHTML=`<div class="af-card">
+      <button type="button" class="af-head" aria-expanded="true"><span class="af-icon">☷</span><span>Filter Pencarian</span><span class="af-chevron">⌃</span></button>
+      <div class="af-summary" id="af-summary">Semua jenis kelamin · Semua usia · Semua jarak · Semua akun</div>
+      <div class="af-body">
+        <div class="af-grid">
+          <div><label for="af-gender">Jenis kelamin</label><select id="af-gender"><option value="all">Semua</option><option value="female">Perempuan</option><option value="male">Laki-laki</option></select></div>
+          <div><label for="af-distance">Jarak maksimal</label><select id="af-distance"><option value="all">Semua jarak</option><option value="2">2 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
+          <div><label for="af-age-min">Usia minimum</label><select id="af-age-min"><option>18</option><option>20</option><option>23</option><option>25</option><option>30</option><option>35</option><option>40</option></select></div>
+          <div><label for="af-age-max">Usia maksimum</label><select id="af-age-max"><option>25</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>60</option><option>70</option></select></div>
+          <div><label for="af-account">Status akun</label><select id="af-account"><option value="all">Semua akun</option><option value="premium">Premium saja</option><option value="nonpremium">Bukan Premium</option></select></div>
+          <div><label for="af-activity">Aktivitas</label><select id="af-activity"><option value="all">Semua</option><option value="online">Sedang online</option><option value="new">Baru bergabung</option><option value="near">Terdekat</option></select></div>
+        </div>
+        <div class="af-actions"><button type="button" class="af-apply">⌕ Terapkan Filter</button><button type="button" class="af-reset">Reset</button></div>
+      </div>
+    </div>`;
+    // Place directly below the Cari Jodoh title block and before the profile card/swipe counter.
+    var titleBlock=heading;
+    while(titleBlock.parentElement && titleBlock.parentElement!==document.body){
+      var parent=titleBlock.parentElement;
+      if(parent.querySelector && parent.querySelector('[aria-label="Menu utama"]')) break;
+      if(parent.children.length>1 || parent.tagName==='HEADER' || parent.tagName==='SECTION') break;
+      titleBlock=parent;
+    }
+    var insertParent=titleBlock.parentElement || anchor;
+    if(titleBlock.nextSibling) insertParent.insertBefore(panel,titleBlock.nextSibling);
+    else insertParent.appendChild(panel);
+
+    var headBtn=panel.querySelector('.af-head');
+    headBtn.addEventListener('click',function(){
+      panel.classList.toggle('af-collapsed');
+      headBtn.setAttribute('aria-expanded',panel.classList.contains('af-collapsed')?'false':'true');
+    });
+    function values(){return {
+      gender:panel.querySelector('#af-gender').value,
+      maxDistance:panel.querySelector('#af-distance').value,
+      minAge:Number(panel.querySelector('#af-age-min').value),
+      maxAge:Number(panel.querySelector('#af-age-max').value),
+      account:panel.querySelector('#af-account').value,
+      activity:panel.querySelector('#af-activity').value
+    };}
+    panel.querySelector('.af-apply').addEventListener('click',function(){
+      var f=values();
+      var gender={all:'Semua jenis kelamin',female:'Perempuan',male:'Laki-laki'}[f.gender];
+      var distance=f.maxDistance==='all'?'Semua jarak':f.maxDistance+' km';
+      var account={all:'Semua akun',premium:'Premium saja',nonpremium:'Bukan Premium'}[f.account];
+      var activity={all:'Semua aktivitas',online:'Online',new:'Baru',near:'Terdekat'}[f.activity];
+      panel.querySelector('#af-summary').textContent=gender+' · '+f.minAge+'–'+f.maxAge+' tahun · '+distance+' · '+account+' · '+activity;
+      window.__AYOCHAT_SEARCH_FILTER__=f;
+      window.dispatchEvent(new CustomEvent('ayochat:search-filter',{detail:f}));
+      panel.classList.add('af-collapsed');
+      headBtn.setAttribute('aria-expanded','false');
+    });
+    panel.querySelector('.af-reset').addEventListener('click',function(){
+      panel.querySelector('#af-gender').value='all';panel.querySelector('#af-distance').value='all';
+      panel.querySelector('#af-age-min').value='18';panel.querySelector('#af-age-max').value='30';
+      panel.querySelector('#af-account').value='all';panel.querySelector('#af-activity').value='all';
+      panel.querySelector('#af-summary').textContent='Semua jenis kelamin · 18–30 tahun · Semua jarak · Semua akun';
+      window.__AYOCHAT_SEARCH_FILTER__=null;
+      window.dispatchEvent(new CustomEvent('ayochat:search-filter',{detail:null}));
+    });
+  }
+  function run(){fixSettings();makeFilter();}
+  run();
+  if(window.MutationObserver){
+    var mo=new MutationObserver(function(){run();});
+    mo.observe(document.body,{childList:true,subtree:true});
+  }
+  setInterval(run,1200);
+})();
+
+</script>
 </body>
 </html>
