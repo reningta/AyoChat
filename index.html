@@ -6364,61 +6364,7 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
       p.textContent="Atau ketuk foto di bawah untuk jadi sampul, ketuk lagi untuk melepas.";
     });
    }
-   // Pengaturan: 2 tab Umum / Premium
-   if(false){
-    var judulEl=null;
-    d.querySelectorAll("*").forEach(function(x){if(!judulEl&&x.children.length===0&&x.textContent.trim()==="Pengaturan & Privasi")judulEl=x;});
-    if(!judulEl)return;
-    // naik ke wadah sheet yang memuat semua baris
-    var sheet=d;
-    if(sheet.querySelectorAll(":scope > *").length<3)return;
-    d.dataset.p33="1";
-    var anak=Array.prototype.slice.call(sheet.children);
-    function golongan(el){
-     var t=el.textContent||"";
-     if(t.indexOf("Pengaturan & Privasi")>=0)return "atas";
-     if(t.indexOf("Keluar Akun")>=0)return "bawah";
-     if(t.indexOf("Tampil online")>=0||t.indexOf("Sembunyikan jarak")>=0)return "premium";
-     return "umum";
-    }
-    var tab=document.createElement("div");
-    tab.innerHTML='<div style="display:flex;gap:8px;margin:14px 0 4px">'
-     +'<button id="p33-tab-umum" style="flex:1;border:0;border-radius:999px;padding:13px;font-weight:800;background:#0d9488;color:#fff">👤 Umum</button>'
-     +'<button id="p33-tab-premium" style="flex:1;border:0;border-radius:999px;padding:13px;font-weight:800;background:#fef3c7;color:#92400e">👑 Premium</button></div>'
-     +'<div id="p33-isi-umum">'
-     +baris("Chat & sapa member","Chat umum, saling suka, sapa duluan","💬")
-     +baris("Posting & video","Posting teks/foto, upload video Cerita Hari Ini","📝")
-     +baris("Gift & koin","Kirim gift, kumpulkan koin, claim bonus","🎁")
-     +baris("Ajak teman","Link referral, bonus Rp10.000 per teman Premium","👥")
-     +'</div>'
-     +'<div id="p33-isi-premium" style="display:none">'
-     +baris("Sembunyikan lokasi & jarak saya","Tidak muncul di Terdekat orang lain","📍")
-     +baris("Sembunyikan status online","Orang tidak tahu kamu lagi online","🟢")
-     +baris("Tanda dibaca & sedang mengetik","Lihat ✓✓ Dibaca dan siapa lagi mengetik","✓✓")
-     +baris("Lihat siapa menyukai kamu","Foto tidak blur, tahu siapa yang suka","💗")
-     +baris("Chat tanpa saling suka","Sapa siapa saja, tanpa batas chat bot","👑")
-     +baris("Profil tampil di atas","Lebih sering muncul di Cari Jodoh & Terdekat","⬆️")
-     +'</div>';
-    // sisipkan tab sesudah baris judul
-    var barisJudul=anak.filter(function(el){return golongan(el)==="atas";})[0];
-    if(barisJudul&&barisJudul.nextSibling)sheet.insertBefore(tab,barisJudul.nextSibling);
-    else sheet.insertBefore(tab,sheet.firstChild);
-    function tampil(mana){
-     anak.forEach(function(el){
-      var g=golongan(el);
-      el.style.display=(g==="atas"||g==="bawah"||g===mana)?"":"none";
-     });
-     tab.querySelector("#p33-isi-umum").style.display=mana==="umum"?"":"none";
-     tab.querySelector("#p33-isi-premium").style.display=mana==="premium"?"":"none";
-     var bu=tab.querySelector("#p33-tab-umum"),bp=tab.querySelector("#p33-tab-premium");
-     bu.style.background=mana==="umum"?"#0d9488":"#eef2f7";bu.style.color=mana==="umum"?"#fff":"#64748b";
-     bp.style.background=mana==="premium"?"linear-gradient(135deg,#f59e0b,#fbbf24)":"#fef3c7";
-     bp.style.color=mana==="premium"?"#451a03":"#92400e";
-    }
-    tab.querySelector("#p33-tab-umum").onclick=function(){tampil("umum");};
-    tab.querySelector("#p33-tab-premium").onclick=function(){tampil("premium");};
-    tampil("umum");
-   }
+
   });
  }
   prosesSheet();
@@ -6924,6 +6870,12 @@ main[ class ] p {
   setInterval(run,1200);
 })();
 
+</script>
+<script>
+// tanda versi acuan
+(function(){var d=document.createElement("div");d.textContent="versi 27.12 acuan2 sisa pagi33 bersih";
+d.style.cssText="position:fixed;left:8px;bottom:4px;z-index:99998;font-size:10px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none";
+document.body.appendChild(d);})();
 </script>
 </body>
 </html>
