@@ -6638,5 +6638,125 @@ main[ class ] p {
 }
 </style>
 
+
+<script id="ayochat-chat-access-setting">
+(function(){
+  "use strict";
+  var API = "https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+  var KEY = "ayochat_chat_access";
+  var mounted = false;
+  var busy = false;
+
+  function getFB(){
+    try { return JSON.parse(localStorage.getItem("ayochat_fb") || "null"); }
+    catch(e){ return null; }
+  }
+  function getSaved(){
+    try { return localStorage.getItem(KEY) === "premium"; }
+    catch(e){ return false; }
+  }
+  function saveLocal(onlyPremium){
+    try { localStorage.setItem(KEY, onlyPremium ? "premium" : "semua"); }
+    catch(e){}
+  }
+  function setStatus(el, text, bad){
+    var s = el.querySelector("[data-chat-access-status]");
+    if(s){ s.textContent = text; s.style.color = bad ? "#be123c" : "#64748b"; }
+  }
+  function paint(btn, onlyPremium){
+    var track = btn.querySelector("[data-track]");
+    var knob = btn.querySelector("[data-knob]");
+    if(!track || !knob) return;
+    track.style.background = onlyPremium ? "#e91e4d" : "#cbd5e1";
+    knob.style.left = onlyPremium ? "25px" : "3px";
+    btn.setAttribute("aria-checked", onlyPremium ? "true" : "false");
+    btn.setAttribute("aria-label", onlyPremium ? "Hanya member Premium yang boleh chat" : "Semua member boleh chat");
+  }
+  function getProfile(f){
+    if(!f || !f.idToken || !f.uid) return Promise.resolve(null);
+    return fetch(API + "/profil/" + encodeURIComponent(f.uid), {
+      headers: {Authorization:"Bearer " + f.idToken}
+    }).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
+  }
+  function persist(f, onlyPremium){
+    saveLocal(onlyPremium);
+    if(!f || !f.idToken || !f.uid) return Promise.reject(new Error("Masuk ke akun online untuk menyimpan pengaturan ke server."));
+    return fetch(API + "/profil/" + encodeURIComponent(f.uid) +
+      "?updateMask.fieldPaths=chatPremiumOnly", {
+        method:"PATCH",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer " + f.idToken
+        },
+        body:JSON.stringify({fields:{chatPremiumOnly:{booleanValue:!!onlyPremium}}})
+      }).then(function(r){
+        if(!r.ok) return r.text().then(function(t){ throw new Error(t || "Gagal menyimpan pengaturan."); });
+        return true;
+      });
+  }
+  function mount(){
+    var list = document.getElementById("p36-list-premium");
+    if(!list || list.querySelector("[data-ayochat-chat-access]")) return;
+    var card = document.createElement("section");
+    card.setAttribute("data-ayochat-chat-access","1");
+    card.style.cssText = "display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:13px 14px;border:1px solid #f4d8e1;border-radius:16px;background:#fff7f9;box-sizing:border-box";
+    card.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#ffe4ec;font-size:18px">💬</div>' +
+      '<div style="min-width:0;flex:1">' +
+        '<div style="font-size:13px;font-weight:800;color:#29232a;line-height:1.35">Siapa yang boleh chat saya?</div>' +
+        '<div data-chat-access-status style="font-size:11.5px;color:#64748b;line-height:1.4;margin-top:3px">Memuat pengaturan…</div>' +
+      '</div>' +
+      '<button type="button" role="switch" aria-checked="false" data-chat-access-switch style="position:relative;width:50px;height:30px;flex:0 0 50px;border:0;padding:0;border-radius:999px;background:#cbd5e1;cursor:pointer">' +
+        '<span data-track style="position:absolute;inset:0;border-radius:999px"></span>' +
+        '<span data-knob style="position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:left .18s"></span>' +
+      '</button>';
+    list.appendChild(card);
+
+    var btn = card.querySelector("[data-chat-access-switch]");
+    var f = getFB();
+    var current = getSaved();
+    paint(btn, current);
+    setStatus(card, current ? "Premium saja — member non-Premium tidak bisa memulai chat." : "Semua member — Premium dan non-Premium boleh memulai chat.", false);
+
+    getProfile(f).then(function(doc){
+      if(!doc || !doc.fields || !doc.fields.chatPremiumOnly) return;
+      current = !!doc.fields.chatPremiumOnly.booleanValue;
+      saveLocal(current);
+      paint(btn,current);
+      setStatus(card,current ? "Premium saja — member non-Premium tidak bisa memulai chat." : "Semua member — Premium dan non-Premium boleh memulai chat.",false);
+    });
+
+    btn.addEventListener("click",function(){
+      if(busy) return;
+      var next = !current;
+      busy = true;
+      btn.disabled = true;
+      paint(btn,next);
+      setStatus(card,"Menyimpan pengaturan…",false);
+      persist(f,next).then(function(){
+        current = next;
+        setStatus(card,next ? "Aktif: hanya member Premium yang boleh chat." : "Aktif: semua member boleh chat.",false);
+      }).catch(function(err){
+        paint(btn,current);
+        setStatus(card,err.message || "Pengaturan gagal disimpan. Coba lagi.",true);
+      }).finally(function(){
+        busy = false;
+        btn.disabled = false;
+      });
+    });
+    mounted = true;
+  }
+  function boot(){
+    mount();
+    if(window.MutationObserver && document.body){
+      var ob = new MutationObserver(mount);
+      ob.observe(document.body,{childList:true,subtree:true});
+    }
+  }
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded",boot);
+  else boot();
+})();
+</script>
+
 </body>
 </html>
