@@ -7154,6 +7154,7 @@ window.__AYOBRAIN=function(bot,pesan){
  // --- belajar dari pesan lawan ---
  var mm;
  if(mm=t.match(/(?:nama(?:ku| saya)?|aku| saya) ([A-Z][a-z]{2,15})\b/) && /nama|aku [A-Z]|saya [A-Z]/.test(t)) m.nama=mm[1];
+ var KOTA=['medan','jakarta','surabaya','bandung','semarang','palembang','makassar','batam','pekanbaru','padang','denpasar','yogyakarta','balikpapan','manado','banjarmasin','binjai','aceh','lampung','pontianak','samarinda','kupang','ambon','jayapura','mataram','serang','bogor','depok','bekasi','tangerang','malang','solo','cirebon','jambi','bengkulu','palu','kendari','gorontalo']; for(var ki=0;ki<KOTA.length;ki++){if(new RegExp('\\b'+KOTA[ki]+'\\b').test(o)){m.kota=KOTA[ki];break;}}
  if(mm=o.match(/(?:dari|tinggal di|di kota) ([a-z ]{3,20})/)) {var k=mm[1].replace(/\b(nih|kak|bang|ya|dong)\b/g,'').trim(); if(k && k.length<20) m.kota=k;}
  if(mm=o.match(/(?:kerja(?:ku| saya)?|profesi(?:ku)?) (?:sebagai |jadi )?([a-z ]{3,25})/)) m.kerja=mm[1].trim();
  if(mm=o.match(/(?:hobi(?:ku| saya)?|suka) ([a-z ]{3,25})/)) m.hobi=mm[1].trim();
@@ -7198,6 +7199,8 @@ window.__AYOBRAIN=function(bot,pesan){
      : pilih(['Terus gimana?','Oh gitu'+sifat.emoji+' Terus?','Iya kan. Kamu lagi di mana sekarang?'],seed);
  } else if(/^(nggak|gak|tidak|belum|engga)\b/.test(o)){
    jawab=pilih(['Oh belum ya. Kenapa?','Nggak apa-apa'+sifat.emoji+' Lagi santai berarti?','Oh gitu. Terus rencananya apa?'],seed);
+ } else if(/kalau kamu|kamu sendiri|kamu gimana|kamu dari mana/.test(o)){
+   jawab=(m.kota?('Oh kamu di '+m.kota+' ya'+sifat.emoji+' '):'')+'Kalau aku di '+kotaBot+'. Jauh juga ya kita, tapi ngobrol di sini dekat'+sifat.emoji+' Di '+(m.kota||'sana')+' lagi apa sekarang?';
  } else if(t.indexOf('?')>=0){
    jawab=pilih(['Hmm, menurutku sih iya'+sifat.emoji+' Kamu sendiri gimana?','Wah, pertanyaan bagus. Kamu maunya gimana?','Kalau aku sih santai aja'+sifat.emoji+' Kamu gimana?'],seed);
  } else {
@@ -7214,5 +7217,35 @@ window.__AYOBRAIN=function(bot,pesan){
  return jawab;
 };
 })();
-</script><script>(function(){var d=document.createElement('div');d.textContent='version2';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script></body>
+</script><script>(function(){var d=document.createElement('div');d.textContent='version3';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>
+/* version3: foto kecil bot (header chat dll) yang alt-nya kosong */
+(function(){
+function scan(){
+ var cells=window.__BOTCELLS||{};
+ document.querySelectorAll('img').forEach(function(im){
+  var alt=im.getAttribute('alt')||'';
+  var nama=alt.split(' di ')[0].split(/[ ,]/)[0].trim();
+  if(cells[nama])return; /* sudah ditangani pemotong utama */
+  var src=im.getAttribute('src')||'';
+  if(src.indexOf('data:image')===0)return;
+  /* cari nama bot di teks sekitar gambar */
+  var el=im, teks='';
+  for(var i=0;i<4&&el;i++){el=el.parentElement; if(el)teks=el.textContent||''; if(teks.length>3&&teks.length<200)break;}
+  var ketemu=null;
+  Object.keys(cells).forEach(function(n){ if(!ketemu && new RegExp('\\b'+n+'\\b').test(teks) && cells[n][0].split('/').pop()===src.split('/').pop()) ketemu=n; });
+  if(!ketemu)return;
+  var cell=cells[ketemu];
+  im.style.backgroundImage='url("'+cell[0]+'")';
+  im.style.backgroundSize=(cell[1]*100)+'% '+(cell[2]*100)+'%';
+  im.style.backgroundPosition=(cell[1]>1?cell[3]/(cell[1]-1)*100:0)+'% '+(cell[2]>1?cell[4]/(cell[2]-1)*100:0)+'%';
+  im.style.backgroundRepeat='no-repeat';
+  im.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+ });
+}
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+scan();setInterval(scan,1000);
+})();
+</script>
+</body>
 </html>
