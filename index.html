@@ -5645,7 +5645,7 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi31 bot jujur</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi32 tanda jabatan</div>
 <style>
 section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
 section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
@@ -6223,6 +6223,51 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
    }
   });
  },1500);
+})();
+</script>
+
+<script>
+// pagi32: tanda jabatan di profil orang, di bawah nama di atas tombol Suka
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function gayaAdmin(el){
+  el.innerHTML='<div style="display:inline-block;background:#0b1220;color:#fbbf24;font-weight:800;font-size:13px;letter-spacing:1.5px;border-radius:999px;padding:6px 16px">ADMIN - SRA</div>'
+   +'<div style="font-size:17px;letter-spacing:3px;margin-top:4px">⭐⭐⭐⭐</div>';
+ }
+ function gayaPremium(el){
+  el.innerHTML='<div style="display:inline-block;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#451a03;font-weight:800;font-size:13px;letter-spacing:1px;border-radius:999px;padding:6px 16px">👑 PREMIUM</div>';
+ }
+ function gayaUmum(el){
+  el.innerHTML='<div style="display:inline-block;background:#eef2f7;color:#64748b;font-weight:800;font-size:13px;letter-spacing:1px;border-radius:999px;padding:6px 16px">👤 MEMBER UMUM</div>';
+ }
+ var obs=new MutationObserver(function(){
+  var ov=document.getElementById("profil-orang"); if(!ov||ov.dataset.jabatan)return;
+  var btn=ov.querySelector("#po-suka"); if(!btn)return;
+  var nama="";
+  ov.querySelectorAll("div").forEach(function(d){if(d.style&&d.style.fontSize==="22px")nama=d.textContent.trim();});
+  if(!nama)return;
+  ov.dataset.jabatan="1";
+  var el=document.createElement("div");
+  el.id="po-jabatan";
+  el.style.cssText="margin:10px 0 2px";
+  btn.parentNode.insertBefore(el,btn);
+  if(nama.toLowerCase()==="st3v33n"){gayaAdmin(el);return;}
+  gayaUmum(el);
+  var f=fb();var h=f&&f.idToken?{"Authorization":"Bearer "+f.idToken}:{};
+  fetch(API+"/profil?pageSize=50",{headers:h}).then(function(r){return r.json();})
+  .then(function(j){
+   (j.documents||[]).forEach(function(d){
+    var fl=d.fields||{};
+    var n=(fl.nama||{}).stringValue||"";
+    if(n.toLowerCase()!==nama.toLowerCase())return;
+    var p=fl.premium||{};
+    var premium=p.booleanValue===true||p.stringValue==="true"||p.stringValue==="Premium"||p.stringValue==="premium";
+    if(premium&&document.getElementById("po-jabatan"))gayaPremium(el);
+   });
+  }).catch(function(){});
+ });
+ obs.observe(document.body,{childList:true});
 })();
 </script>
 </body>
