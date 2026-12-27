@@ -5618,7 +5618,7 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi22 beranda rapi</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi23 foto daftar</div>
 <style>
 section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
 section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
@@ -5661,6 +5661,125 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
     el=el.nextElementSibling; }
  }
  setInterval(tata,700); tata();
+})();
+</script>
+
+<script>
+// pagi23: 1) tombol foto saat daftar berfungsi 2) token diperbarui 3) postingan & video member diambil ulang
+(function(){
+ var KEY="AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M";
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ var CLOUD="jjbl2v4m",PRESET="ayochat_video";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function esc(x){return String(x||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ // --- token segar ---
+ function segarkanToken(cb){
+  var f=fb(); if(!f||!f.refreshToken){if(cb)cb(f);return;}
+  fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",
+   headers:{"Content-Type":"application/x-www-form-urlencoded"},
+   body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(f.refreshToken)})
+  .then(function(r){return r.json();}).then(function(j){
+   if(j.id_token){f.idToken=j.id_token;f.refreshToken=j.refresh_token;localStorage.setItem("ayochat_fb",JSON.stringify(f));}
+   if(cb)cb(f);
+  }).catch(function(){if(cb)cb(f);});
+ }
+ segarkanToken(); setInterval(segarkanToken,20*60*1000);
+ // --- foto saat daftar ---
+ document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button"):null; if(!b)return;
+  if((b.getAttribute("aria-label")||"").indexOf("Upload foto profil")!==0)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.style.display="none";
+  document.body.appendChild(inp);
+  inp.addEventListener("change",function(){
+   var file=inp.files&&inp.files[0]; if(!file)return;
+   var url=URL.createObjectURL(file),img=new Image();
+   img.onload=function(){
+    var skala=Math.min(1,800/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");c.width=Math.round(img.width*skala);c.height=Math.round(img.height*skala);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    var dataUrl=c.toDataURL("image/jpeg",0.8);
+    try{localStorage.setItem("ayochat_foto_saya",dataUrl);}catch(x){}
+    var span=b.querySelector("span");
+    if(span)span.innerHTML='<img src="'+dataUrl+'" style="width:52px;height:52px;border-radius:999px;object-fit:cover;display:block">';
+    c.toBlob(function(blob){
+     if(!blob)return;
+     var fd=new FormData();fd.append("file",blob,"foto-profil.jpg");fd.append("upload_preset",PRESET);
+     fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/image/upload",{method:"POST",body:fd})
+     .then(function(r){return r.json();}).then(function(j){
+      if(j&&j.secure_url){try{localStorage.setItem("ayochat_foto_saya",j.secure_url);}catch(x){} simpanFotoProfil();}
+     }).catch(function(){});
+    },"image/jpeg",0.85);
+   };
+   img.src=url;
+  });
+  inp.click();
+ },true);
+ function simpanFotoProfil(){
+  var f=fb(),foto="";try{foto=localStorage.getItem("ayochat_foto_saya")||"";}catch(e){}
+  if(!f||!f.idToken||foto.indexOf("http")!==0)return;
+  segarkanToken(function(f2){
+   fetch(API+"/profil/"+f2.uid+"?updateMask.fieldPaths=foto",{method:"PATCH",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+f2.idToken},
+    body:JSON.stringify({fields:{foto:{stringValue:foto}}})}).catch(function(){});
+  });
+ }
+ setInterval(simpanFotoProfil,30000);
+ // --- ambil postingan & video (token segar, kalau gagal coba tanpa token) ---
+ function ambilKoleksi(nama,cb){
+  segarkanToken(function(f){
+   var h=f&&f.idToken?{"Authorization":"Bearer "+f.idToken}:{};
+   fetch(API+"/"+nama+"?pageSize=30&orderBy=waktu%20desc",{headers:h})
+   .then(function(r){return r.json();}).then(function(j){
+    if(j.documents){cb(j.documents);return;}
+    fetch(API+"/"+nama+"?pageSize=30&orderBy=waktu%20desc")
+    .then(function(r){return r.json();}).then(function(j2){if(j2.documents)cb(j2.documents);}).catch(function(){});
+   }).catch(function(){});
+  });
+ }
+ function tampilPostingan(){
+  if(document.getElementById("feed-beranda"))return;
+  var sec=document.querySelector('section[aria-label="Cerita Hari Ini"]'); if(!sec)return;
+  ambilKoleksi("postingan",function(docs){
+   if(document.getElementById("feed-beranda")||!docs.length)return;
+   var html='<h2 style="font-size:17px;font-weight:800;margin:10px 0 0">⭐ Postingan Sorotan</h2>';
+   docs.slice(0,20).forEach(function(d){var fl=d.fields||{};
+    function g(k){return (fl[k]||{}).stringValue||"";}
+    var tgl="";try{tgl=new Date((fl.waktu||{}).timestampValue).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}catch(e){}
+    html+='<article style="background:#fff;border:1px solid #f3e8ee;border-radius:20px;padding:14px;margin:12px 0">'
+     +'<div style="font-weight:800;font-size:14.5px">'+esc(g("nama"))+'</div>'
+     +'<div style="font-size:12px;color:#6b7280;font-weight:600">🌐 Publik · '+esc(tgl)+'</div>'
+     +(g("teks")?'<div style="margin-top:9px;font-size:14.5px;white-space:pre-wrap">'+esc(g("teks"))+'</div>':"")
+     +(g("foto")?'<img src="'+esc(g("foto"))+'" loading="lazy" style="width:100%;border-radius:16px;margin-top:10px;display:block;max-height:520px;object-fit:cover">':"")
+     +'</article>';});
+   var bintang=document.querySelector('section[aria-label="Bintang Kita Minggu Ini"]');
+   var d=document.createElement("section");d.id="feed-beranda";d.style.cssText="padding:6px 16px 0";d.innerHTML=html;
+   var patokan=bintang||sec; patokan.parentNode.insertBefore(d,patokan.nextSibling);
+  });
+ }
+ function tampilVideo(){
+  if(!window.__setReels)return;
+  ambilKoleksi("video",function(docs){
+   if(!docs.length)return;
+   window.__videoMember=window.__videoMember||{};
+   var items=docs.map(function(d,i){var fl=d.fields||{};
+    var url=(fl.url||{}).stringValue; if(!url)return null;
+    var nama=(fl.nama||{}).stringValue||"Member";
+    window.__videoMember[nama]=url.replace("/video/upload/","/video/upload/f_mp4,vc_h264,q_auto/");
+    return {id:"online-"+i+"-"+nama,name:nama,age:0,city:"",gender:"perempuan",
+     img:url.replace("/video/upload/","/video/upload/so_1/").replace(/\.(mp4|mov|webm)(\?.*)?$/i,".jpg"),
+     views:"0",likes:0,caption:"Video dari "+nama,story:"",online:true,videoUrl:url,distKm:0};
+   }).filter(Boolean);
+   if(!items.length)return;
+   window.__setReels(function(prev){
+    var bot=(prev||[]).filter(function(x){return String(x.id).indexOf("online-")!==0;});
+    return items.concat(bot).slice(0,12);
+   });
+  });
+ }
+ setTimeout(function(){tampilPostingan();tampilVideo();},2500);
+ setInterval(function(){tampilPostingan();},20000);
+ setInterval(tampilVideo,45000);
 })();
 </script>
 </body>
