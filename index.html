@@ -7948,10 +7948,10 @@ window.__AYOSUKU=function(bot){
     if (document.getElementById('ayo-ai-v60-status')) return;
     var badge = document.createElement('div');
     badge.id = 'ayo-ai-v60-status';
-    badge.textContent = '✦ AI 8.0 • Natural Conversation';
-    badge.setAttribute('aria-label', 'AyoChat AI Brain 8.0 Natural Conversation aktif');
+    badge.textContent = '';
+    badge.setAttribute('aria-label', '');
     badge.style.cssText = 'position:fixed;right:12px;bottom:86px;z-index:9998;border-radius:22px;padding:9px 13px;background:#e91e4d;color:white;font:700 12px system-ui;box-shadow:0 3px 14px #0004;pointer-events:none';
-    document.body.appendChild(badge);
+    /* lencana AI dibuang di version11 */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addStatus, { once: true }); else addStatus();
   window.__AYO_BRAIN_60__ = { version: VERSION, reply: brain60, status: function () { return window.AyoChatAI && window.AyoChatAI.status ? window.AyoChatAI.status() : { version: VERSION, mode: 'AI lokal 6.0 aktif', localReady: true }; } };
@@ -8207,7 +8207,7 @@ window.__AYOAI=function(bot,pesan){
  }catch(e){return Promise.resolve(null);}
 };
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version10';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version11';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
 /* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
