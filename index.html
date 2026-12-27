@@ -8407,7 +8407,7 @@ document.addEventListener("click",function(e){
   var hari=new Date().toDateString(), key="ayochat_pengintip_bot";
   try{var lama=JSON.parse(localStorage.getItem(key)||"null");if(lama&&lama.hari===hari)return lama.daftar;}catch(e){}
   var acak=BOT.slice().sort(function(){return Math.random()-.5;}).slice(0,3);
-  var daftar=acak.map(function(b,i){return{nama:b[0],kota:b[1],jenis:i===0?"suka":"lihat",jam:(8+Math.floor(Math.random()*12))+":"+(10+Math.floor(Math.random()*49))};});
+  var daftar=acak.map(function(b,i){var t=new Date(Date.now()-(15+Math.floor(Math.random()*600))*60000);return{nama:b[0],kota:b[1],jenis:i===0?"suka":"lihat",jam:t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")};});
   try{localStorage.setItem(key,JSON.stringify({hari:hari,daftar:daftar}));}catch(e){}
   return daftar;
  }
@@ -8497,7 +8497,7 @@ document.addEventListener("click",function(e){
  },6000);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version22';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version23';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
 /* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
