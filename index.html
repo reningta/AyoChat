@@ -4423,7 +4423,7 @@ ${g.text}`:`Tidak saya kenali.
 `+bu,time:b()}]}))},1100)},d3=(t)=>{let o=t.trim();if(!o)return;if(ue((D)=>({...D,ayoinfo:[...D.ayoinfo??[],{from:"Kamu",text:o,mine:!0,time:b()}]})),_n.name.trim().toLowerCase()!=="st3v33n")return;if(/^[!/]testbot$/i.test(o)){let D=jd();pe(!0),D.forEach((q,I)=>{window.setTimeout(()=>{pe(!1),ue((S)=>({...S,ayoinfo:[...S.ayoinfo??[],{from:"@AyoInfo",text:q,time:b()}]}))},900+I*700)});return}let g=o.match(/^[!/]auth(?:\s+(\S+))?$/i);if(g){let D=ju(g[1]??"");pe(!0),D.forEach((q,I)=>{window.setTimeout(()=>{pe(!1),ue((S)=>({...S,ayoinfo:[...S.ayoinfo??[],{from:"@AyoInfo",text:q,time:b()}]}))},900+I*700)});return}pe(!0),window.setTimeout(()=>{pe(!1);let D=(S)=>ue((sn)=>({...sn,ayoinfo:[...sn.ayoinfo??[],{from:"@AyoInfo",text:S,time:b()}]})),q=dv(o);if(!q){D(`@AyoInfo. Bot Pengumuman Sistem.
 Tugas: menyampaikan pengumuman resmi AyoChat sebagai pesan pribadi ke semua user.
 Perintah khusus st3v33n: umumkan <isi pengumuman> · !auth daftar perintah bot staff · !testbot periksa semua bot.`);return}let I=(q[1]??"").trim();if(!I)D("Tulis: umumkan <isi pengumuman>.");else cv(I),D("Pengumuman terkirim ke semua user.")},900)},v3=()=>{let t=ef.trim();if(!t||!rn)return;if(Yl(""),rn==="ayochat"){vv(t);return}if(rn==="ayoinfo"){d3(t);return}if(rn==="nickserv"){ue((q)=>({...q,nickserv:[...q.nickserv??[],{from:"Kamu",text:t,mine:!0,time:b()}]})),pe(!0),window.setTimeout(()=>{pe(!1);let q=Dn(t);ue((I)=>({...I,nickserv:[...I.nickserv??[],{from:"@NickServ",text:`${q.title}
-${q.text}`,time:b()}]}))},900);return}let o=rn,g=nn.find((q)=>q.id===o);if(g&&!ic(o)){ue((q)=>({...q,[o]:[...q[o]??[],{from:"@AyoChat",text:fc(dt(g)),time:b()}]}));return}ue((q)=>({...q,[o]:[...q[o]??[],{from:"Kamu",text:t,mine:!0,time:b()}]}));let D=nn.find((q)=>q.id===o);if(D){let reply=window.__AYOBRAIN?window.__AYOBRAIN(D,t):"Haii 😊 Lagi apa?",readDelay=1400+Math.random()*3000,typeDelay=Math.min(6500,850+reply.length*42)*(0.82+Math.random()*0.36);window.setTimeout(()=>{pe(!0);window.setTimeout(()=>{pe(!1),ue((q)=>({...q,[o]:[...q[o]??[],{from:D.name,text:reply,time:b()}]}))},typeDelay)},readDelay)}},sapaBaru=()=>{let nama=(_.trim()||"kamu").split(" ")[0],kota=(J.trim()||"Medan").toLowerCase(),lawan=M==="perempuan"?"laki-laki":"perempuan";
+${q.text}`,time:b()}]}))},900);return}let o=rn,g=nn.find((q)=>q.id===o);if(g&&!ic(o)){ue((q)=>({...q,[o]:[...q[o]??[],{from:"@AyoChat",text:fc(dt(g)),time:b()}]}));return}ue((q)=>({...q,[o]:[...q[o]??[],{from:"Kamu",text:t,mine:!0,time:b()}]}));let D=nn.find((q)=>q.id===o);if(D){let reply=window.__AYOBRAIN?window.__AYOBRAIN(D,t):"Haii 😊 Lagi apa?",readDelay=1400+Math.random()*3000;window.setTimeout(()=>{pe(!0);let mulai=Date.now();let janji=window.__AYOAI?window.__AYOAI(D,t):Promise.resolve(null);janji.then((ai)=>{if(ai)reply=ai;let typeDelay=Math.min(6500,850+reply.length*42)*(0.82+Math.random()*0.36);let sisa=Math.max(600,typeDelay-(Date.now()-mulai));window.setTimeout(()=>{pe(!1),ue((q)=>({...q,[o]:[...q[o]??[],{from:D.name,text:reply,time:b()}]}))},sisa)})},readDelay)}},sapaBaru=()=>{let nama=(_.trim()||"kamu").split(" ")[0],kota=(J.trim()||"Medan").toLowerCase(),lawan=M==="perempuan"?"laki-laki":"perempuan";
 let pool=nn.filter((x)=>x.tugas&&x.gender===lawan&&x.id!=="sari");
 let alias={"dki jakarta":"jakarta","jogja":"yogyakarta","yogya":"yogyakarta","solo":"yogyakarta","surakarta":"yogyakarta","ujung pandang":"makassar"};
 kota=alias[kota]||kota;
@@ -7131,17 +7131,84 @@ main[ class ] p {
 
 </script>
 <script>
-/* AyoChat AI Brain tahap 2: otak percakapan lokal bersama untuk seluruh profil bot.
+/* AyoChat AI Brain tahap 2.7: otak percakapan lokal bersama untuk seluruh profil bot.
    API window.__AYOBRAIN(bot, pesan) dipertahankan agar kompatibel dengan aplikasi lama.
    Tidak memakai API eksternal; ingatan disimpan lokal per bot dan per pengguna/perangkat. */
 (function () {
   'use strict';
   function hash(x) { var h = 0; x = String(x || ''); for (var i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) >>> 0; return h; }
   function clean(x) { return String(x || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(); }
-  /* Normalisasi bahasa chat Indonesia; teks asli tetap disimpan. */
+  /* Memahami bahasa chat Indonesia: singkatan, slang, variasi ejaan, dan typo umum.
+     Normalisasi hanya dipakai untuk membaca maksud; teks asli pengguna tidak diubah. */
   function normalizeChat(x) {
-    var SINGKAT={hlo:'halo',hallo:'halo',helo:'halo',aj:'saja',km:'kamu',kmu:'kamu',aq:'aku',q:'aku',sy:'saya',sya:'saya',gw:'aku',gue:'aku',gua:'aku',lg:'lagi',lgi:'lagi',gi:'lagi',dmn:'dimana',dmna:'dimana',dimn:'dimana',knp:'kenapa',knapa:'kenapa',gmn:'gimana',gmna:'gimana',udh:'sudah',udah:'sudah',dah:'sudah',sdh:'sudah',blm:'belum',lom:'belum',gak:'nggak',ga:'nggak',gk:'nggak',engga:'nggak',ngga:'nggak',dr:'dari',dri:'dari',yg:'yang',utk:'untuk',dgn:'dengan',sm:'sama',jg:'juga',bgt:'banget',bgtt:'banget',klo:'kalau',kalo:'kalau',gt:'gitu',emg:'emang',krn:'karena',tp:'tapi',jd:'jadi',bs:'bisa',mw:'mau',pngn:'pengen',tmn:'teman',sndr:'sendiri',rmh:'rumah',krj:'kerja',mkn:'makan',tdr:'tidur',skrg:'sekarang',skarang:'sekarang',bsk:'besok',kmrn:'kemarin',nnti:'nanti',dlu:'dulu',aj:'aja',dng:'dong',tau:'tahu',gatau:'nggak tahu',gpp:'nggak apa-apa',iy:'iya',mksh:'makasih',mks:'makasih',slm:'salam',knl:'kenal',asl:'asal',umr:'umur',thn:'tahun',brp:'berapa',sp:'siapa',nm:'nama',nmku:'namaku',nmnya:'namanya',cape:'capek',cpk:'capek',ngntk:'ngantuk',lpr:'lapar',mlm:'malam',pgi:'pagi',kbr:'kabar',kbrny:'kabarnya',gmn2:'gimana'};
-    return clean(x).toLowerCase().replace(/[a-z0-9]+/g,function(w){return SINGKAT[w]||w;}).replace(/\s+/g,' ').trim();
+    var s = clean(x).toLowerCase()
+      .replace(/[’']/g, '')
+      .replace(/([a-z])\1{3,}/g, '$1$1$1')
+      .replace(/\b(kmu|km|kmu|kmu|kamu2|lu|lo|elu|u)\b/g, 'kamu')
+      .replace(/\b(aq|ak|gw|gue|gua|sy|sya)\b/g, 'aku')
+      .replace(/\b(lg|lgi|gi|lagi2)\b/g, 'lagi')
+      .replace(/\b(ngpain|ngp|ngapain2)\b/g, 'ngapain')
+      .replace(/\b(ap|ape)\b/g, 'apa')
+      .replace(/\b(gmn|gmna|gimana2)\b/g, 'gimana')
+      .replace(/\b(knp|knapa|kenp|napa)\b/g, 'kenapa')
+      .replace(/\b(dmna|dimn|dmn|dimane)\b/g, 'dimana')
+      .replace(/\b(dr|dri)\b/g, 'dari')
+      .replace(/\b(udh|udah|dah|dhu)\b/g, 'sudah')
+      .replace(/\b(blm|lom|belom)\b/g, 'belum')
+      .replace(/\b(skrg|skr|skarang|skrg)\b/g, 'sekarang')
+      .replace(/\b(bgt|bgtt)\b/g, 'banget')
+      .replace(/\b(ga|gak|gk|engga|enggak|ngga|nggak|ndak)\b/g, 'nggak')
+      .replace(/\b(gpp|gapapa|gakpapa|nggapapa)\b/g, 'tidak apa apa')
+      .replace(/\b(aja|aj)\b/g, 'saja')
+      .replace(/\b(jg|jga)\b/g, 'juga')
+      .replace(/\b(tp|tpi)\b/g, 'tapi')
+      .replace(/\b(klo|kl|kalo)\b/g, 'kalau')
+      .replace(/\b(krn|krna|karna)\b/g, 'karena')
+      .replace(/\b(sm|sma)\b/g, 'sama')
+      .replace(/\b(dgn)\b/g, 'dengan')
+      .replace(/\b(td|tdi)\b/g, 'tadi')
+      .replace(/\b(nnti|ntar|entar)\b/g, 'nanti')
+      .replace(/\b(org|orng)\b/g, 'orang')
+      .replace(/\b(yg)\b/g, 'yang')
+      .replace(/\b(udh|udah|dah)\b/g, 'sudah')
+      .replace(/\b(dgn)\b/g, 'dengan')
+      .replace(/\b(rev)\b/g, 'revisi')
+      .replace(/\b(kuy)\b/g, 'ayo')
+      .replace(/\b(sans)\b/g, 'santai')
+      .replace(/\b(woles)\b/g, 'santai')
+      .replace(/\b(gas)\b/g, 'ayo')
+      .replace(/\b(gercep)\b/g, 'cepat')
+      .replace(/\b(gabutz?)\b/g, 'gabut')
+      .replace(/\b(mager)\b/g, 'malas gerak')
+      .replace(/\b(baper)\b/g, 'bawa perasaan')
+      .replace(/\b(salfok)\b/g, 'salah fokus')
+      .replace(/\b(japri)\b/g, 'pesan pribadi')
+      .replace(/\b(otw)\b/g, 'dalam perjalanan')
+      .replace(/\b(healing)\b/g, 'rehat')
+      .replace(/\b(fomo)\b/g, 'takut ketinggalan')
+      .replace(/\b(glow ?up)\b/g, 'berubah jadi lebih baik')
+      .replace(/\b(cmiiw)\b/g, 'koreksi kalau aku salah')
+      .replace(/\b(yt ta|ytta)\b/g, 'yang tahu tahu saja')
+      .replace(/\b(no debat)\b/g, 'tidak perlu diperdebatkan')
+      .replace(/\b(otw)\b/g, 'dalam perjalanan')
+      .replace(/\b(gaskeun|gass|gaspol)\b/g, 'ayo')
+      .replace(/\b(kuy|yuk|cus)\b/g, 'ayo')
+      .replace(/\b(bro|sis|bestie|cuy|ges)\b/g, 'teman')
+      .replace(/\b(bang|kak|mas|mbak)\b/g, 'sapaan')
+      .replace(/\b(spill)\b/g, 'ceritakan')
+      .replace(/\b(mager|males)\b/g, 'malas')
+      .replace(/\b(baper)\b/g, 'bawa perasaan')
+      .replace(/\b(salfok)\b/g, 'salah fokus')
+      .replace(/\b(fomo)\b/g, 'takut ketinggalan')
+      .replace(/\b(acc)\b/g, 'disetujui')
+      .replace(/\b(yg)\b/g, 'yang')
+      .replace(/\b(dgn)\b/g, 'dengan')
+      .replace(/\b(utk|buat)\b/g, 'untuk')
+      .replace(/\b(krn|karna)\b/g, 'karena')
+      .replace(/\b(gw|gua|gue)\b/g, 'aku')
+      .replace(/\b(lu|lo|elu)\b/g, 'kamu')
+      .replace(/\s+/g, ' ').trim();
+    return s;
   }
   function pick(a, seed) { return a[Math.abs(seed) % a.length]; }
   var PERSONALITIES = [
@@ -7158,6 +7225,9 @@ main[ class ] p {
     if (!old || typeof old !== 'object' || Array.isArray(old)) old = {};
     old.n = Number(old.n) || 0;
     old.history = Array.isArray(old.history) ? old.history.slice(-6) : [];
+    old.episodes = Array.isArray(old.episodes) ? old.episodes.filter(function (e) {
+      return e && typeof e.text === 'string' && (!e.at || Date.now() - e.at < 30 * 86400000);
+    }).slice(-8) : [];
     return old;
   }
   function saveMemory(bot, m) { try { localStorage.setItem(storageKey(bot), JSON.stringify(m)); } catch (e) {} }
@@ -7174,17 +7244,49 @@ main[ class ] p {
     if (match && !/^(kamu|apa|dia|itu|ini)$/.test(match[1])) m.hobi = clean(match[1]).slice(0, 35);
     return m;
   }
+  /* Memori cerita singkat: lokal per bot/perangkat, maksimal 8 catatan dan kedaluwarsa 30 hari.
+     Hindari menyimpan pesan yang tampak sangat pribadi/sensitif. */
+  function rememberEpisode(text, m) {
+    var value = clean(text);
+    if (value.length < 22 || value.length > 220) return;
+    if (/\b(password|kata sandi|pin|otp|nomor kartu|rekening|alamat lengkap|diagnosis|penyakit|obat resep|gaji|utang|hutang)\b/i.test(value)) return;
+    var normalized = normalizeChat(value);
+    var duplicate = m.episodes.some(function (e) {
+      return normalizeChat(e.text) === normalized;
+    });
+    if (duplicate) return;
+    m.episodes.push({ text: value.slice(0, 180), at: Date.now(), topic: m.topic || '' });
+    m.episodes = m.episodes.slice(-8);
+  }
+  function findEpisode(text, m) {
+    var words = normalizeChat(text).match(/[a-z]{4,}/g) || [];
+    var stop = { "ingat":1, "tadi":1, "kemarin":1, "pernah":1, "cerita":1, "tentang":1, "yang":1, "aku":1, "saya":1, "dong":1, "masih":1, "kamu":1 };
+    words = words.filter(function (w) { return !stop[w]; });
+    var best = null, bestScore = 0;
+    (m.episodes || []).forEach(function (e) {
+      var candidate = normalizeChat(e.text), score = 0;
+      words.forEach(function (w) { if (candidate.indexOf(w) >= 0) score++; });
+      if (score > bestScore) { best = e; bestScore = score; }
+    });
+    return bestScore > 0 ? best : null;
+  }
   function respond(bot, message) {
     bot = bot || {};
     var text = clean(message), lower = normalizeChat(message);
     if (!text) return 'Hehe, pesanmu belum masuk nih. Coba kirim lagi ya 😊';
     var id = String(bot.id || bot.name || 'ayo'), personality = PERSONALITIES[hash(id) % PERSONALITIES.length];
-    var m = readMemory(bot); m.n++; extractFacts(text, m);
+    var m = readMemory(bot); m.n++; extractFacts(text, m); rememberEpisode(text, m);
     var seed = hash(id + '|' + lower + '|' + m.n + '|' + (m.nama || ''));
     var name = m.nama ? ' ' + m.nama : '', city = clean(bot.city || 'Medan'), age = clean(bot.age || '');
     var answer = '', intent = 'chat';
     var isGreeting = /\b(hai|halo|hello|hi|pagi|siang|sore|malam|assalamualaikum)\b/.test(lower) && text.length < 45;
-    if (isGreeting) {
+    if (/\b(ingat|masih ingat|aku pernah cerita|pernah aku bilang|yang kemarin|cerita tadi)\b/.test(lower)) {
+      var remembered = findEpisode(lower, m);
+      intent = 'memory_recall';
+      answer = remembered
+        ? 'Aku masih punya catatan dari obrolan kita: “' + remembered.text + '”. Itu yang kamu maksud?'
+        : 'Aku belum menemukan catatan yang cocok di ingatan obrolan bot ini. Coba kasih sedikit petunjuk topiknya ya.';
+    } else if (isGreeting) {
       intent = 'greeting';
       answer = pick(personality.hello, seed) + (m.nama ? name + ', senang ngobrol lagi' : '') + personality.emoji + ' Aku ' + clean(bot.name || 'temanmu') + '. Kamu lagi apa?';
     } else if (/\b(siapa kamu|namamu siapa|nama kamu|nama mu|kamu siapa)\b/.test(lower)) {
@@ -7207,6 +7309,79 @@ main[ class ] p {
       intent = 'work'; answer = 'Aku lebih banyak menemani obrolan di sini' + personality.emoji + (m.kerja ? ' Kamu kerja sebagai ' + m.kerja + ' kan? Bagaimana pekerjaanmu?' : ' Kalau kamu sehari-hari kerja atau kuliah?');
     } else if (/\b(hobi|suka apa|kesukaan)\b/.test(lower)) {
       intent = 'hobby'; answer = pick(['Aku suka ngobrol santai dan menikmati suasana.','Aku suka musik dan jalan-jalan kalau ada waktu.','Aku senang menemukan hal baru dan cerita seru.'], seed) + personality.emoji + (m.hobi ? ' Kamu juga suka ' + m.hobi + ' ya?' : ' Kalau kamu hobinya apa?');
+    } else if (/\b(cmiiw|koreksi kalau aku salah)\b/.test(lower)) {
+      intent = 'cmiiw'; answer = pick(['Siap, kalau ada yang kurang tepat kita luruskan bareng ya 😊', 'Boleh banget. Aku juga terbuka kalau ada koreksi.', 'Setuju, saling mengoreksi dengan baik bikin obrolan makin jelas.'], seed);
+    } else if (/\b(japri|pesan pribadi|dm aja|direct message)\b/.test(lower)) {
+      intent = 'private_message'; answer = pick(['Boleh, kalau memang lebih nyaman dibahas secara pribadi 😊', 'Oke, kita lanjutkan di obrolan pribadi saja.', 'Siap. Pastikan tetap nyaman dan jangan bagikan data pribadi yang sensitif ya.'], seed);
+    } else if (/\b(spill|ceritakan|ceritain dong|bocorin|kasih tahu detail)\b/.test(lower)) {
+      intent = 'spill'; answer = pick(['Wah, kamu penasaran ya 😄 Bagian mana yang mau kamu tahu?', 'Hehe, boleh. Aku ceritakan yang aku tahu, ya.', 'Oke, kita kupas pelan-pelan. Kamu mau mulai dari bagian mana?'], seed);
+    } else if (/\b(mager|malas gerak|malas banget|males gerak)\b/.test(lower)) {
+      intent = 'mager'; m.topic = intent; answer = pick(['Wkwk, mode rebahan sedang aktif ya 😄 Lagi pengin istirahat atau ada kegiatan yang bikin malas?', 'Kadang memang butuh jeda. Mau santai dulu atau cari kegiatan ringan?', 'Hehe, jangan terlalu keras sama diri sendiri. Ada yang harus dikerjakan atau lagi bebas?'], seed);
+    } else if (/\b(baper|bawa perasaan|kepikiran terus|tersinggung)\b/.test(lower)) {
+      intent = 'baper'; m.topic = intent; answer = pick(['Oh, berarti hal itu cukup menyentuh perasaanmu ya. Mau cerita apa yang sebenarnya terjadi?', 'Aku dengar kok. Kadang sesuatu memang bisa terasa dalam. Bagian mana yang paling mengganggumu?', 'Nggak apa-apa punya perasaan seperti itu. Kamu ingin didengarkan atau ingin pendapat?'], seed);
+    } else if (/\b(salfok|salah fokus|malah fokus ke)\b/.test(lower)) {
+      intent = 'salfok'; answer = pick(['Wkwk, fokusnya malah pindah ke hal lain ya 😄 Apa yang bikin kamu salfok?', 'Haha, jadi perhatianmu tertuju ke bagian itu. Memangnya apa yang menarik?', 'Bisa kejadian begitu 😄 Tadi sebenarnya lagi memperhatikan apa?'], seed);
+    } else if (/\b(fomo|takut ketinggalan|ketinggalan tren)\b/.test(lower)) {
+      intent = 'fomo'; answer = pick(['Kadang ramai-ramai memang bikin kita takut ketinggalan. Tapi nggak semua hal harus diikuti kok.', 'Lagi merasa tertinggal dari teman-teman atau tren tertentu?', 'Pilih yang memang kamu suka saja. Apa yang sedang ramai sampai bikin kamu penasaran?'], seed);
+    } else if (/\b(healing|rehat|butuh liburan|ingin liburan|pengen liburan)\b/.test(lower)) {
+      intent = 'healing'; m.topic = intent; answer = pick(['Wah, sepertinya kamu butuh waktu buat menyegarkan pikiran. Kalau bisa memilih, kamu ingin ke alam, pantai, atau staycation?', 'Istirahat sejenak memang bisa menyenangkan. Kamu ingin pergi ke mana?', 'Semoga ada waktu buat rehat ya. Kamu lebih suka jalan-jalan atau menikmati waktu tenang?'], seed);
+    } else if (/\b(glow ?up|makin percaya diri|berubah jadi lebih baik)\b/.test(lower)) {
+      intent = 'glow_up'; answer = pick(['Keren! Glow up bukan cuma penampilan, tapi juga cara merawat diri dan berkembang 😊 Apa perubahan yang paling kamu banggakan?', 'Wah, ikut senang kalau kamu merasa berkembang. Apa yang paling banyak berubah?', 'Yang penting perubahan itu membuatmu makin nyaman jadi diri sendiri.'], seed);
+    } else if (/\b(yt ta|ytta|yang tahu tahu saja)\b/.test(lower)) {
+      intent = 'inside_joke'; answer = pick(['Wkwk, ini kode internal ya? 😄 Aku belum tentu nangkap konteksnya, ceritain sedikit dong.', 'Hehe, yang tahu-tahu saja nih. Aku boleh tahu konteksnya?', 'Rahasia anak tongkrongan ya? 😄'], seed);
+    } else if (/\b(acc|di acc|direstui|disetujui|revisi|direvisi)\b/.test(lower)) {
+      intent = 'approval_revision'; answer = pick(['Wah, sudah dapat ACC atau masih ada revisi?', 'Semoga cepat disetujui ya. Ini urusan kerja, tugas, atau hal lain?', 'Kalau masih revisi, semoga perbaikannya lancar. Bagian mana yang perlu dibenahi?'], seed);
+    } else if (/\b(otw|dalam perjalanan)\b/.test(lower)) {
+      intent = 'on_the_way'; answer = pick(['Ohh, hati-hati di jalan ya 😊 Semoga lancar sampai tujuan.', 'Oke, semoga perjalanannya aman dan lancar. Jangan buru-buru ya.', 'Siap, kabari kalau sudah sampai ya 😊'], seed);
+    } else if (/\b(cmiiw|koreksi kalau aku salah)\b/.test(lower)) {
+      intent = 'cmiiw'; answer = 'Siap, kalau ada yang kurang tepat kita luruskan sama-sama ya. Maksudmu begitu?';
+    } else if (/\b(japri|pesan pribadi)\b/.test(lower)) {
+      intent = 'private_message'; answer = 'Boleh, kalau mau ngobrol lebih pribadi kita lanjut lewat chat pribadi di sini ya 😊';
+    } else if (/\b(mager|malas gerak)\b/.test(lower)) {
+      intent = 'mager'; answer = pick(['Wkwk, lagi pengin rebahan saja ya? Kadang memang butuh santai 😄', 'Hehe, kalau bisa mulai dari hal kecil dulu. Atau mau ngobrol santai saja?', 'Lagi mode hemat tenaga nih 😄 Dari tadi sudah istirahat?'], seed);
+    } else if (/\b(baper|bawa perasaan)\b/.test(lower)) {
+      intent = 'baper'; answer = pick(['Ada sesuatu yang bikin kepikiran ya? Kalau nyaman, cerita saja.', 'Hehe, kadang perkataan kecil memang bisa terasa dalam. Apa yang terjadi?', 'Kamu lagi tersentuh atau justru kepikiran sesuatu? Aku dengerin kok.'], seed);
+    } else if (/\b(salfok|salah fokus)\b/.test(lower)) {
+      intent = 'salfok'; answer = pick(['Wkwk, malah fokus ke bagian lain ya? Apa yang bikin kamu salfok? 😄', 'Haha, jadi perhatianmu teralihkan. Memangnya lihat apa?', 'Hehe, bagian mana yang bikin kamu salah fokus?'], seed);
+    } else if (/\b(spill|ceritain detail|bocorin)\b/.test(lower)) {
+      intent = 'spill'; answer = pick(['Wah, mau tahu detailnya ya? Bagian mana yang paling bikin penasaran?', 'Hehe, boleh. Kamu mau tahu awal ceritanya atau bagian serunya?', 'Oke, aku simak. Cerita yang mana nih?'], seed);
+    } else if (/\b(healing|rehat|liburan|refreshing)\b/.test(lower)) {
+      intent = 'healing'; answer = pick(['Wah, sesekali rehat memang penting. Kamu pengin jalan-jalan ke mana?', 'Kedengarannya menyenangkan. Kamu lebih suka healing ke alam atau tempat ramai?', 'Semoga bisa bikin pikiran lebih segar ya 😊'], seed);
+    } else if (/\b(fomo|takut ketinggalan)\b/.test(lower)) {
+      intent = 'fomo'; answer = pick(['Kadang memang terasa takut ketinggalan sesuatu. Acara atau tren apa yang lagi kamu ikuti?', 'Hehe, nggak semua hal harus kita ikuti kok. Apa yang bikin kamu merasa begitu?', 'Yang penting pilih hal yang memang kamu suka. Lagi ramai soal apa?'], seed);
+    } else if (/\b(glow ?up|berubah jadi lebih baik)\b/.test(lower)) {
+      intent = 'glow_up'; answer = pick(['Wah, proses berkembang jadi lebih baik itu keren. Kamu lagi fokus memperbaiki bagian apa?', 'Setuju, perubahan kecil yang konsisten juga berarti 😊', 'Glow up bukan cuma penampilan, tapi juga rasa percaya diri dan kebiasaan. Kamu setuju?'], seed);
+    } else if (/\b(acc|disetujui|revisi)\b/.test(lower)) {
+      intent = 'work_terms'; answer = pick(['Oh, sudah di-ACC atau masih ada revisi nih?', 'Semoga prosesnya lancar ya. Bagian mana yang sedang kamu kerjakan?', 'Wah, urusan kerja atau tugas kampus nih?'], seed);
+    } else if (/\b(woles|santai|sans)\b/.test(lower)) {
+      intent = 'relaxed'; answer = pick(['Siap, santai saja. Nggak perlu buru-buru 😊', 'Hehe, betul. Kita ngobrol pelan-pelan saja.', 'Oke, no pressure. Aku temani ngobrol di sini.'], seed);
+    } else if (/\b(gercep|cepat|gas|ayo)\b/.test(lower)) {
+      intent = 'eager'; answer = pick(['Siap, gas! Mau mulai dari mana? 😄', 'Oke, ayo. Aku siap dengerin.', 'Wih, semangat! Jadi mau ngapain dulu?'], seed);
+    } else if (/\b(valid|no debat|tidak perlu diperdebatkan)\b/.test(lower)) {
+      intent = 'agree_slang'; answer = pick(['Wkwk, pendapatmu valid juga 😄', 'Hehe, berarti kita sependapat nih.', 'Oke, masuk akal. Ada alasan lain yang bikin kamu yakin?'], seed);
+    } else if (/^(iya|ya|yap|yoi|betul|benar|bener|oke|ok|siap|sip|setuju)[!. ]*$/.test(lower)) {
+      intent = 'context_yes';
+      if (m.topic === 'sad' || m.topic === 'baper') answer = pick(['Makasih sudah cerita. Kamu nggak harus memendam semuanya sendiri. Mau lanjut cerita bagian yang paling berat?', 'Aku paham. Pelan-pelan saja, ya. Apa yang paling kamu butuhkan sekarang?', 'Aku dengarkan kok. Ada hal lain yang masih mengganjal?'], seed);
+      else if (m.topic === 'tired' || m.topic === 'mager') answer = pick(['Kalau begitu, jangan lupa beri diri sendiri waktu istirahat ya 😊', 'Sip. Mulai dari yang ringan saja, nggak perlu memaksakan diri.', 'Oke, semoga setelah istirahat badan dan pikiranmu lebih segar.'], seed);
+      else if (m.topic === 'happy') answer = pick(['Asyik! Ada kabar baik lain yang mau kamu ceritakan?', 'Ikut senang dengarnya 😄 Momen apa yang paling berkesan?', 'Hehe, semoga suasana hati baik ini bertahan lama ya.'], seed);
+      else if (m.topic === 'food') answer = pick(['Nah, jadi makin penasaran. Kamu paling suka makan di rumah atau jajan di luar?', 'Hehe, kalau soal makanan memang susah menolak 😄', 'Oke! Biasanya kamu makan bareng teman atau sendiri?'], seed);
+      else if (m.topic === 'healing') answer = pick(['Semoga rencana rehatnya bisa segera terlaksana. Kamu lebih suka pergi sendiri atau ditemani?', 'Asyik. Yang penting waktunya benar-benar bikin pikiran segar.', 'Kalau sudah ada rencana, semoga semuanya lancar ya.'], seed);
+      else if (m.topic === 'relationship') answer = pick(['Iya, komunikasi memang perlu dua arah. Menurutmu apa yang paling penting dalam hubungan?', 'Betul, saling menghargai itu penting. Ada pengalaman yang membuatmu berpikir begitu?', 'Aku paham. Kamu ingin cerita tentang hubunganmu sekarang?'], seed);
+      else answer = pick(['Oke, aku paham 😊 Terus, ada yang ingin kamu tambahkan?', 'Sip, lanjut cerita saja. Aku simak.', 'Hehe, baik. Sekarang kamu ingin ngobrol soal apa?'], seed);
+    } else if (/^(nggak|enggak|gak|ga|tidak|belum|belom|blm|ndak)[!. ]*$/.test(lower)) {
+      intent = 'context_no';
+      if (m.topic === 'sad' || m.topic === 'baper') answer = pick(['Nggak apa-apa, kamu nggak perlu memaksakan diri cerita sekarang. Aku tetap bisa menemani ngobrol.', 'Baik, kita pelan-pelan saja. Mau alihkan obrolan ke hal yang lebih ringan?', 'Aku mengerti. Kalau belum siap, tidak perlu dipaksakan ya.'], seed);
+      else if (m.topic === 'tired' || m.topic === 'mager') answer = pick(['Kalau belum istirahat, mungkin sekarang saat yang pas buat jeda sebentar.', 'Hehe, semoga nanti ada waktu buat rehat ya. Apa yang masih harus kamu kerjakan?', 'Jangan lupa jaga tenaga juga. Aktivitasmu masih banyak?'], seed);
+      else if (m.topic === 'healing') answer = pick(['Belum ada rencana juga nggak masalah. Kadang istirahat sederhana di rumah sudah cukup.', 'Santai, nggak harus buru-buru merencanakan apa-apa. Tempat seperti apa yang biasanya kamu suka?', 'Kalau belum bisa pergi, mungkin cari waktu tenang dulu di sekitar rumah.'], seed);
+      else answer = pick(['Oke, nggak masalah 😊 Mau cerita hal lain?', 'Baik, kita bahas yang lain saja. Ada topik yang lagi kamu pikirkan?', 'Santai saja. Aku tetap siap menyimak.'], seed);
+    } else if (/^(boleh|bisa|mau|hayuk|ayo|gas)[!. ]*$/.test(lower)) {
+      intent = 'context_willing';
+      answer = m.topic === 'sad' || m.topic === 'baper' ? 'Oke, ceritakan sebatas yang kamu nyaman bagikan. Aku akan menyimak.' : m.topic === 'healing' ? 'Asyik! Kamu membayangkan suasana alam, pantai, atau kota yang ramai?' : pick(['Oke, kita mulai pelan-pelan ya 😊 Mau cerita dari awal?', 'Siap! Bagian mana yang mau kita bahas dulu?', 'Yuk, aku simak. Kamu mau mulai dari mana?'], seed);
+    } else if (/^(hmm+|hmmm+|oh|ohh|oh gitu|oalah|wkwk|wk|haha|hehe|hihi)[!. ]*$/.test(lower)) {
+      intent = 'context_reaction';
+      answer = m.topic === 'sad' || m.topic === 'baper' ? pick(['Iya, kadang memang nggak mudah. Kamu mau cerita lebih lanjut?', 'Aku paham. Apa yang paling kamu rasakan sekarang?', 'Nggak apa-apa kalau masih mencari kata-kata. Aku dengarkan.'], seed) : pick(['Hehe 😄 Jadi, menurutmu bagaimana?', 'Iya nih. Ada cerita lain yang terlintas?', 'Hehe, aku masih nyimak. Lanjut dong kalau masih ada cerita.'], seed);
+    } else if (/\b(sip|oke|setuju|bestie|bro|sis|cuy|ges|bang|kak|mas|mbak)\b/.test(lower) && lower.length < 38) {
+      intent = 'casual_ack'; answer = pick(['Sip, siap 😊 Ada cerita lain?', 'Oke, santai. Lanjut cerita dong.', 'Hehe, siap. Kamu mau bahas apa lagi?'], seed);
     } else if (/\b(premium|upgrade|bayar|koin|gift|hadiah|top ?up)\b/.test(lower)) {
       intent = 'app_help'; answer = 'Kalau soal Premium, koin, atau gift, paling tepat tanya @AyoChat sebagai bot info resmi ya' + personality.emoji + ' Aku bisa menemani ngobrol di sini.';
     } else if (/\b(video|reels|cerita hari ini)\b/.test(lower)) {
@@ -7223,27 +7398,30 @@ main[ class ] p {
       intent = 'relationship'; m.topic = intent; answer = 'Soal hubungan memang banyak ceritanya. Menurutku komunikasi dan saling menghargai itu penting' + personality.emoji + ' Kamu sedang mengalami sesuatu?';
     } else if (/\b(bosan|gabut|bingung mau|nggak ada kerjaan|gak ada kerjaan)\b/.test(lower)) {
       intent = 'bored'; answer = pick(['Hehe, kita cari topik seru yuk. Kamu lebih suka musik, film, atau jalan-jalan?','Kalau lagi gabut biasanya kamu ngapain?','Mau cerita hal random juga boleh 😄'], seed);
-    } else if (/\b(kamu|kamu sendiri)\s+(lagi|sedang)\s+(ngapain|apa)\b/.test(lower) || /\bkamu\s+ngapain\b/.test(lower)) {
-      intent = 'bot_activity'; answer = pick(['Lagi nemenin kamu ngobrol nih 😊', 'Lagi santai sambil ngobrol sama kamu.', 'Sekarang lagi fokus ngobrol sama kamu hehe.'], seed) + (m.nama ? ' ' + m.nama + '.' : '') + (/\b(gak|nggak|tidak|lagi santai|santai|rebahan|duduk|di rumah|nganggur)\b/.test(lower) ? ' Enak ya santai-santai gitu, sambil ngobrol sama aku aja hehe.' : ' Kamu sendiri lagi apa?');
-    } else if (/\b(kabar|kabarnya|sehat)\b/.test(lower)) {
-      intent = 'kabar'; answer = 'Kabar baik' + name + personality.emoji + ' Kamu gimana, sehat? Hari ini ngapain aja?';
-    } else if (/\b(dimana|di mana)\b/.test(lower) && /\b(kamu|lagi|sekarang)\b/.test(lower)) {
-      intent = 'where'; answer = 'Aku lagi di ' + city + ', di rumah aja' + personality.emoji + (m.kota ? ' Kamu di ' + m.kota + ' lagi dimana, di rumah juga?' : ' Kamu lagi dimana?');
-    } else if (/\b(sudah makan|makan belum)\b/.test(lower)) {
-      intent = 'eaten'; answer = pick(['Sudah tadi, kenyang nih', 'Belum, lagi mikir mau makan apa'], seed) + personality.emoji + ' Kamu sudah makan?';
-    } else if (/\bkenapa\b/.test(lower)) {
-      intent = 'why'; answer = pick(['Ya gitu deh' + personality.emoji + ' Kamu kenapa nanya gitu?', 'Nggak kenapa-kenapa, santai aja. Kamu lagi kenapa?'], seed);
+    } else if (/\b(kamu|kamu sendiri)\s+(lagi|sedang)\s+(ngapain|apa)\b/.test(lower) || /\bkamu\s+ngapain\b/.test(lower) || /\bkamu\s+(lagi|sedang)\s+apa\b/.test(lower)) {
+      intent = 'bot_activity'; answer = pick(['Lagi nemenin kamu ngobrol nih 😊', 'Lagi santai sambil ngobrol sama kamu.', 'Sekarang lagi fokus ngobrol sama kamu hehe.'], seed) + (m.nama ? ' ' + m.nama + '.' : '') + ' Kamu sendiri lagi apa?';
+    } else if (/^(?:(?:wkwk|wk|haha|hihi|hehe|lol)[!. ]*)+$/.test(lower)) {
+      intent = 'laugh'; answer = pick(['Hehe 😄', 'Wkwk, kamu bisa aja.', 'Haha, ikut ketawa aku 😄'], seed) + (m.nama ? ' ' + m.nama : '') + ' Ada cerita lucu apa?';
+    } else if (/^(b aja|b saja|biasa aja|biasa)\b/.test(lower)) {
+      intent = 'neutral_mood'; answer = pick(['Oh, hari ini biasa saja ya. Ada hal kecil yang bikin senang nggak?', 'Hehe, kadang hari biasa juga perlu. Lagi santai atau sibuk?', 'Begitu ya. Mau ngobrolin sesuatu biar nggak bosan?'], seed);
     } else if (/^(iya|ya|betul|bener|ok|oke|siap|oh begitu|gitu ya)\b/.test(lower)) {
       intent = 'affirm';
-      answer = m.topic === 'sad' ? 'Aku masih dengerin kok. Bagian mana yang paling berat buat kamu?' : m.topic === 'tired' ? 'Jangan terlalu memaksakan diri ya. Sekarang sudah sempat istirahat?' : m.topic === 'food' ? 'Hehe, jadi penasaran. Tadi makan apa?' : m.topic === 'happy' ? 'Hehe, ceritain lagi dong. Aku ikut senang.' : pick(['Terus bagaimana ceritanya?', 'Oh begitu' + personality.emoji + ' Lalu apa yang terjadi?', 'Aku simak kok. Ada cerita lain?'], seed);
+      answer = m.topic === 'sad' || m.topic === 'baper' ? 'Aku masih dengerin kok. Kamu mau cerita bagian yang paling mengganggu, atau mau aku temani dulu?' : m.topic === 'tired' || m.topic === 'mager' ? 'Hehe, pelan-pelan saja. Kamu sudah sempat istirahat atau masih ada yang harus dikerjakan?' : m.topic === 'food' ? 'Hehe, jadi penasaran. Tadi makan apa?' : m.topic === 'happy' ? 'Hehe, ceritain lagi dong. Aku ikut senang.' : m.topic === 'healing' ? 'Kalau begitu, kamu lebih ingin rehat di rumah atau jalan sebentar?' : m.topic === 'fomo' ? 'Apa yang paling bikin kamu tertarik dari hal itu?' : m.topic === 'relationship' ? 'Aku simak kok. Apa yang paling kamu harapkan dari hubungan itu?' : m.lastIntent === 'question' ? 'Iya, aku masih mengikuti pertanyaanmu. Bagian mana yang ingin kamu bahas lebih dulu?' : pick(['Terus bagaimana ceritanya?', 'Oh begitu' + personality.emoji + ' Lalu apa yang terjadi?', 'Aku simak kok. Ada cerita lain?'], seed);
+    } else if (/^tidak apa apa\b/.test(lower)) {
+      intent = 'reassure'; answer = pick(['Oke, syukurlah kalau begitu 😊', 'Hehe, baiklah. Yang penting kamu nyaman.', 'Oh, kirain ada apa. Santai saja ya 😊'], seed);
     } else if (/^(nggak|gak|enggak|tidak|belum|engga)\b/.test(lower)) {
-      intent = 'negative'; answer = pick(['Oh, tidak apa-apa 😊 Mau cerita kenapa?', 'Baiklah, santai saja. Sekarang kamu ingin ngobrol tentang apa?', 'Hehe, oke. Terus rencanamu bagaimana?'], seed);
+      intent = 'negative'; answer = m.topic === 'sad' || m.topic === 'baper' ? 'Nggak apa-apa, kamu nggak harus cerita kalau belum siap. Aku tetap bisa nemenin ngobrol.' : m.topic === 'food' ? 'Oh, belum makan ya? Kalau belum lapar juga nggak perlu dipaksakan.' : m.topic === 'tired' || m.topic === 'mager' ? 'Oke, jangan dipaksakan ya. Mau istirahat sebentar?' : m.topic === 'healing' ? 'Belum ada rencana rehat ya? Nggak harus jauh-jauh, waktu tenang sebentar juga boleh.' : pick(['Oh, tidak apa-apa 😊 Mau cerita kenapa?', 'Baiklah, santai saja. Sekarang kamu ingin ngobrol tentang apa?', 'Hehe, oke. Terus rencanamu bagaimana?'], seed);
     } else if (m.kota && /\b(kalau kamu|kamu sendiri|kalau dirimu)\b/.test(lower) && text.length < 65) {
       intent = 'reciprocal_city'; answer = 'Aku dari ' + city + personality.emoji + ' Beda kota ya kita. Di ' + m.kota + ' sekarang cuacanya bagaimana?';
+    } else if (/^(kalau kamu|klo kamu|kalo kamu|km sendiri|kamu sendiri|trus kamu|terus kamu)\??$/.test(lower)) {
+      intent = 'ask_bot'; answer = m.topic === 'food' ? 'Kalau aku, aku suka makanan yang enak dan suasana makan yang nyaman 😄 Kamu sendiri paling suka apa?' : m.topic === 'healing' ? 'Kalau aku, suasana alam yang tenang kedengarannya menyenangkan. Kamu lebih suka pantai atau pegunungan?' : m.topic === 'mager' || m.topic === 'tired' ? 'Kalau aku, ngobrol santai sambil istirahat terdengar pas 😊 Kamu biasanya kalau capek memilih istirahat atau cari hiburan?' : pick(['Kalau aku, aku suka obrolan yang santai dan saling menghargai.', 'Menurutku yang penting kita nyaman dan bisa saling memahami.', 'Aku lebih suka mendengarkan dulu sebelum memberi pendapat.'], seed) + personality.emoji;
     } else if (/\b(kamu sendiri|kalau kamu|kamu gimana|menurut kamu|pendapatmu)\b/.test(lower)) {
       intent = 'ask_bot'; answer = pick(['Kalau aku, aku suka obrolan yang santai dan saling menghargai.', 'Menurutku yang penting kita nyaman dan bisa saling memahami.', 'Aku lebih suka mendengarkan dulu sebelum memberi pendapat.'], seed) + personality.emoji + ' Kalau kamu sendiri bagaimana?';
-    } else if (/^(terus|trus)\s+(gimana|bagaimana)\??$/.test(lower)) {
-      intent = 'follow_up'; answer = pick(['Hehe, aku masih nyimak kok. Cerita lanjutannya bagaimana?', 'Teruskan dong, aku pengin tahu ceritanya.', 'Lalu setelah itu apa yang terjadi?'], seed);
+    } else if (/\b(kamu|kamu sendiri)\s+(lagi|sedang)\s+(ngapain|apa)\b/.test(lower) || /\bkamu\s+ngapain\b/.test(lower) || /\bkamu\s+(lagi|sedang)\s+apa\b/.test(lower)) {
+      intent = 'bot_activity'; answer = pick(['Lagi nemenin kamu ngobrol nih 😊', 'Lagi santai sambil ngobrol sama kamu.', 'Sekarang lagi fokus ngobrol sama kamu hehe.'], seed) + (m.nama ? ' ' + m.nama + '.' : '') + ' Kamu sendiri lagi apa?';
+    } else if (/^(terus|trus)(\s+(gimana|bagaimana))?\??$/.test(lower) || /^(habis itu|setelah itu|lanjut|trus|terus dong)\??$/.test(lower)) {
+      intent = 'follow_up';
+      answer = m.topic === 'sad' || m.topic === 'baper' ? 'Aku masih di sini dan dengerin kok. Setelah kejadian itu, apa yang kamu rasakan?' : m.topic === 'happy' ? 'Wah, lanjut dong! Setelah itu ada hal seru lagi?' : m.topic === 'tired' || m.topic === 'mager' ? 'Hehe, lalu kamu jadi istirahat atau tetap lanjut aktivitas?' : m.topic === 'healing' ? 'Sudah ada bayangan tempat yang ingin kamu datangi?' : pick(['Hehe, aku masih nyimak kok. Cerita lanjutannya bagaimana?', 'Teruskan dong, aku pengin tahu ceritanya.', 'Lalu setelah itu apa yang terjadi?'], seed);
     } else if (text.indexOf('?') >= 0) {
       intent = 'question'; answer = pick(['Hmm, aku menangkap pertanyaanmu. Bisa ceritakan sedikit konteksnya supaya aku tidak salah paham?', 'Pertanyaan menarik' + personality.emoji + ' Menurut kamu sendiri bagaimana?', 'Aku belum yakin jawabannya, tapi aku mau memahami dulu. Hal apa yang paling penting buatmu?'], seed);
     } else {
@@ -7256,19 +7434,782 @@ main[ class ] p {
       follow.push('Bagian mana yang paling kamu suka dari cerita itu?');
       answer = pick(personality.tone, seed) + ' ' + pick(follow, seed + m.n) + (m.nama && m.n % 3 === 0 ? ' ' + m.nama + '.' : '');
     }
+    /* Hindari balasan identik berturut-turut pada bot yang sama. */
+    var recentReplies = m.history.slice(-2).map(function (h) { return String(h && h.reply || ''); });
+    if (recentReplies.indexOf(answer) >= 0) {
+      var addOns = ['Kamu mau cerita lebih jauh?', 'Ada hal lain yang ingin kamu bahas?', 'Menurutmu sendiri bagaimana?'];
+      var addOn = pick(addOns, seed + m.history.length + 1);
+      if (answer.indexOf(addOn) < 0) answer += ' ' + addOn;
+    }
     m.lastIntent = intent; m.lastAt = Date.now();
+    var qmark = answer.lastIndexOf('?');
+    m.lastQuestion = qmark >= 0 ? answer.slice(Math.max(0, answer.lastIndexOf('.', qmark - 1) + 1), qmark + 1).trim().slice(0, 160) : (m.lastQuestion || '');
     m.history.push({ user: text.slice(0, 240), intent: intent, reply: answer.slice(0, 300) });
     m.history = m.history.slice(-6);
     saveMemory(bot, m);
     return answer;
   }
   window.__AYOBRAIN = respond;
-  window.AyoChatBrain = { version: '2.1.0-local', reply: respond, clearMemory: function (bot) { try { localStorage.removeItem(storageKey(bot || {})); localStorage.removeItem('ayobrain_' + String(bot && bot.id || '')); return true; } catch (e) { return false; } }, personalityCount: PERSONALITIES.length };
+  window.AyoChatBrain = { version: '2.7.0-local', reply: respond, clearMemory: function (bot) { try { localStorage.removeItem(storageKey(bot || {})); localStorage.removeItem('ayobrain_' + String(bot && bot.id || '')); return true; } catch (e) { return false; } }, personalityCount: PERSONALITIES.length };
 })();
 
-</script><script>(function(){var d=document.createElement('div');d.textContent='version7';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+</script><script>
+/* version10: suku bot dipilih dari kota tinggalnya, tetap per bot. Tionghoa ada di semua kota. */
+window.__AYOSUKU=function(bot){
+ var nama=String(bot&&(bot.name||bot.id)||'').toLowerCase();
+ if(/mei ling|mei-ling/.test(nama))return 'Tionghoa';
+ var kota=String(bot&&(bot.city||bot.kota)||'Medan').toLowerCase();
+ var pool;
+ if(/medan|binjai|deli serdang|tebing|siantar|simalungun|kabanjahe|berastagi|karo|toba|balige|sibolga|tarutung|nias|gunungsitoli|pakpak|sidikalang|sumatera utara|sumut/.test(kota))pool=['Batak Toba','Batak Karo','Batak Pakpak','Batak Simalungun','Nias','Melayu Deli','Tionghoa'];
+ else if(/banda aceh|lhokseumawe|langsa|aceh/.test(kota))pool=['Aceh','Gayo','Tionghoa'];
+ else if(/padang|bukittinggi|payakumbuh|pariaman|sumatera barat|sumbar/.test(kota))pool=['Minangkabau','Mentawai','Tionghoa'];
+ else if(/pekanbaru|dumai|riau/.test(kota))pool=['Melayu Riau','Minangkabau','Tionghoa'];
+ else if(/batam|tanjung pinang|kepulauan riau|kepri/.test(kota))pool=['Melayu','Tionghoa','Jawa'];
+ else if(/jambi/.test(kota))pool=['Melayu Jambi','Tionghoa'];
+ else if(/palembang|sumatera selatan|sumsel/.test(kota))pool=['Melayu Palembang','Komering','Tionghoa'];
+ else if(/bengkulu/.test(kota))pool=['Rejang','Melayu Bengkulu','Tionghoa'];
+ else if(/bandar lampung|lampung/.test(kota))pool=['Lampung','Jawa','Tionghoa'];
+ else if(/jakarta/.test(kota))pool=['Betawi','Jawa','Sunda','Tionghoa'];
+ else if(/bandung|garut|tasikmalaya|sukabumi|cirebon|bogor|bekasi|depok|jawa barat|jabar/.test(kota))pool=['Sunda','Tionghoa'];
+ else if(/serang|tangerang|banten/.test(kota))pool=['Sunda Banten','Betawi','Tionghoa'];
+ else if(/yogyakarta|jogja|solo|surakarta|semarang|surabaya|malang|kediri|jawa tengah|jawa timur|jateng|jatim/.test(kota))pool=['Jawa','Madura','Tionghoa'];
+ else if(/denpasar|bali|singaraja/.test(kota))pool=['Bali','Tionghoa'];
+ else if(/mataram|lombok|ntb|nusa tenggara barat/.test(kota))pool=['Sasak','Samawa','Tionghoa'];
+ else if(/kupang|ntt|nusa tenggara timur/.test(kota))pool=['Timor','Flores','Tionghoa'];
+ else if(/pontianak|singkawang|kalimantan barat|kalbar/.test(kota))pool=['Dayak','Melayu','Tionghoa'];
+ else if(/banjarmasin|kalimantan selatan|kalsel/.test(kota))pool=['Banjar','Dayak','Tionghoa'];
+ else if(/palangkaraya|kalimantan tengah|kalteng/.test(kota))pool=['Dayak Ngaju','Banjar','Tionghoa'];
+ else if(/balikpapan|samarinda|kalimantan timur|kaltim/.test(kota))pool=['Kutai','Banjar','Dayak','Tionghoa'];
+ else if(/makassar|parepare|bone|sulawesi selatan|sulsel/.test(kota))pool=['Bugis','Makassar','Toraja','Tionghoa'];
+ else if(/manado|tomohon|sulawesi utara|sulut/.test(kota))pool=['Minahasa','Mongondow','Tionghoa'];
+ else if(/palu|sulawesi tengah|sulteng/.test(kota))pool=['Kaili','Tionghoa'];
+ else if(/kendari|sulawesi tenggara|sultra/.test(kota))pool=['Tolaki','Buton','Tionghoa'];
+ else if(/gorontalo/.test(kota))pool=['Gorontalo','Tionghoa'];
+ else if(/ambon|maluku/.test(kota))pool=['Ambon','Tionghoa'];
+ else if(/jayapura|papua|sorong|manokwari/.test(kota))pool=['Papua','Tionghoa'];
+ else pool=['Jawa','Sunda','Melayu','Tionghoa'];
+ var h=0,x=String(bot&&(bot.id||bot.name)||'')+'|'+kota;
+ for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))>>>0;
+ return pool[h%pool.length];
+};
+</script>
 <script>
-/* version7: foto kecil bot (header chat dll) yang alt-nya kosong */
+/* AyoChat Conversation Intelligence 2.8
+   Lapisan kompatibel di atas AI Brain lama: konteks dialog, rujukan pesan,
+   pertanyaan langsung, jawaban pendek, dan pengurangan pengulangan.
+   Seluruh proses lokal di perangkat; tidak memakai API berbayar/eksternal. */
+(function () {
+  'use strict';
+  var previous = window.__AYOBRAIN;
+  if (typeof previous !== 'function' || previous.__ayo28) return;
+  function clean(v) { return String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(); }
+  function norm(v) {
+    return clean(v).toLowerCase().replace(/[’']/g, '')
+      .replace(/\b(gw|gue|gua|aq|ak|sy|sya)\b/g, 'aku')
+      .replace(/\b(lu|lo|elu|kmu|km|u)\b/g, 'kamu')
+      .replace(/\b(gak|ga|gk|enggak|engga|ngga|ndak)\b/g, 'nggak')
+      .replace(/\b(krn|karna)\b/g, 'karena').replace(/\b(klo|kalo|kl)\b/g, 'kalau')
+      .replace(/\b(gmn|gmna)\b/g, 'gimana').replace(/\b(knp|napa)\b/g, 'kenapa')
+      .replace(/\b(udh|dah|blm|lom)\b/g, function (x) { return x === 'blm' || x === 'lom' ? 'belum' : 'sudah'; })
+      .replace(/\s+/g, ' ').trim();
+  }
+  function hash(v) { var h = 0, s = String(v); for (var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
+  function pick(a, seed) { return a[Math.abs(seed) % a.length]; }
+  function key(bot) { return 'ayo_dialog_v28_' + String(bot && (bot.id || bot.name) || 'general').replace(/[^a-z0-9_-]/gi,'').slice(0,80); }
+  function load(bot) {
+    try {
+      var m = JSON.parse(localStorage.getItem(key(bot)) || '{}');
+      if (!m || typeof m !== 'object') m = {};
+      m.turns = Array.isArray(m.turns) ? m.turns.slice(-8) : [];
+      return m;
+    } catch (e) { return {turns:[]}; }
+  }
+  function save(bot, m) {
+    try { localStorage.setItem(key(bot), JSON.stringify({turns:m.turns.slice(-8), topic:m.topic || '', updated:Date.now()})); } catch (e) {}
+  }
+  function safeToRemember(t) {
+    return t.length < 220 && !/\b(password|kata sandi|pin|otp|nomor kartu|rekening|alamat lengkap|diagnosis|penyakit|obat resep)\b/i.test(t);
+  }
+  function answer(bot, raw) {
+    var text = clean(raw), n = norm(raw), m = load(bot), last = m.turns.length ? m.turns[m.turns.length-1] : null;
+    var prev = last ? norm(last.user) : '', name = clean(bot && bot.name) || 'teman ngobrolmu';
+    var city = clean(bot && bot.city) || 'Indonesia', age = bot && bot.age ? String(bot.age) : '';
+    var seed = hash(String(bot && bot.id || name) + n + Date.now()), out = '';
+    var short = n.split(' ').length <= 5;
+    var askedAboutBot = /\b(kalau kamu|klo kamu|kalo kamu|kamu sendiri|menurut kamu|pendapatmu|kalau dirimu)\b/.test(n);
+    var asksActivity = /\b(kamu|dirimu)\b.*\b(lagi apa|ngapain|sedang apa|sibuk apa)\b/.test(n);
+    var asksName = /\b(siapa nama kamu|namamu siapa|nama kamu siapa|kamu siapa)\b/.test(n);
+    var asksLocation = /\b(kamu dari mana|asal kamu|kamu tinggal di mana|kamu di mana)\b/.test(n);
+    var asksAge = /\b(umur kamu|usia kamu|kamu umur berapa|berapa umurmu)\b/.test(n);
+    var asksStatus = /\b(punya pacar|sudah menikah|udah nikah|status kamu|kamu jomblo)\b/.test(n);
+    var asksRecall = /\b(apa yang tadi|tadi aku bilang apa|ingat nggak|masih ingat|aku tadi cerita|yang aku ceritakan)\b/.test(n);
+    var isYes = /^(iya|ya|yap|yoi|betul|benar|bener|oke|ok|siap|sip|setuju|boleh|bisa|mau)[!. ]*$/.test(n);
+    var isNo = /^(nggak|enggak|tidak|belum|ndak|gak)[!. ]*$/.test(n);
+    var isContinue = /^(terus|trus|habis itu|setelah itu|lanjut|terus gimana|trus gimana)[?!. ]*$/.test(n);
+    var isReaction = /^(hmm+|oh+|oalah|wkwk|wk|haha|hehe|hihi|lol)[!. ]*$/.test(n);
+    var isThanks = /\b(makasih|terima kasih|thanks|thx)\b/.test(n);
+    var isGreeting = /^(hai|halo|hello|hi|pagi|siang|sore|malam|assalamualaikum)[!. ]*$/.test(n);
+
+    if (asksName) out = 'Aku ' + name + ' 😊 Senang bisa kenalan dan ngobrol sama kamu.';
+    else if (asksActivity) out = pick(['Lagi nemenin kamu ngobrol nih 😊 Kamu sendiri lagi apa?','Sekarang lagi fokus menyimak ceritamu. Ada cerita baru?','Lagi santai dalam obrolan ini hehe. Kamu sedang apa?'], seed);
+    else if (asksLocation) out = 'Aku bertugas di ' + city + ' 😊 Kalau kamu sendiri dari mana?';
+    else if (asksAge) out = age ? 'Di profilku tertulis ' + age + ' tahun 😊 Kalau kamu berapa?' : 'Info umurku belum tersedia dengan pasti. Kalau kamu sendiri berapa?';
+    else if (asksStatus) out = pick(['Aku di sini sebagai bot teman ngobrol, jadi tidak punya hubungan pribadi seperti manusia 😊','Aku teman ngobrol virtual di AyoChat. Yang penting kita ngobrol dengan nyaman ya.'], seed);
+    else if (asksRecall) {
+      var found = null;
+      for (var i=m.turns.length-1;i>=0;i--) {
+        if (m.turns[i].user && m.turns[i].user !== text) { found=m.turns[i]; break; }
+      }
+      out = found ? 'Yang terakhir kamu ceritakan adalah: “' + found.user.slice(0,150) + '”. Itu yang kamu maksud?' : 'Aku belum punya cukup konteks dari obrolan sebelumnya. Coba ingatkan sedikit topiknya ya.';
+    } else if (isYes && last) {
+      out = last.topic === 'sad' ? 'Makasih sudah percaya untuk cerita. Mau lanjut dari bagian yang tadi, atau ingin aku dengarkan dulu?' :
+        last.topic === 'question' ? 'Oke 😊 Jadi bagian mana dari pertanyaan tadi yang ingin kamu bahas lebih lanjut?' :
+        last.topic === 'food' ? 'Hehe, jadi penasaran. Kamu paling suka makanan apa?' :
+        last.topic === 'relationship' ? 'Aku simak 😊 Menurutmu, apa yang paling penting dalam hubungan?' :
+        pick(['Oke, aku paham 😊 Lanjut cerita, aku simak.','Sip! Ada bagian lain yang ingin kamu ceritakan?','Baik, kita lanjut pelan-pelan ya.'], seed);
+    } else if (isNo && last) {
+      out = last.topic === 'sad' ? 'Nggak apa-apa, kamu nggak perlu memaksakan diri cerita. Mau ngobrol hal yang lebih ringan?' :
+        pick(['Oke, nggak masalah 😊 Ada hal lain yang ingin kamu bahas?','Baik, kita cari topik lain saja.','Santai, aku mengerti. Kamu ingin ngobrol tentang apa?'], seed);
+    } else if (isContinue && last) {
+      out = last.topic === 'sad' ? 'Aku masih menyimak. Setelah itu apa yang terjadi, kalau kamu nyaman cerita?' :
+        last.topic === 'happy' ? 'Wah, lanjut dong! Apa lagi yang terjadi setelah itu?' :
+        'Aku masih mengikuti ceritamu 😊 Setelah itu bagaimana?';
+    } else if (isReaction && last) {
+      out = pick(['Hehe 😄 Bagian mana yang paling menarik menurutmu?','Aku masih nyimak nih. Mau lanjut cerita?','Iya, kadang memang begitu ya. Terus bagaimana?'], seed);
+    } else if (askedAboutBot && !asksActivity) {
+      out = pick(['Kalau aku, aku senang menemani obrolan yang santai dan saling menghargai 😊 Kalau kamu bagaimana?','Menurutku komunikasi yang jujur dan nyaman itu penting. Kamu sendiri bagaimana?','Aku lebih suka mendengarkan dulu supaya bisa memahami maksudmu.'], seed);
+    } else if (isThanks) out = pick(['Sama-sama 😊 Senang bisa ngobrol denganmu.','Dengan senang hati! Ada lagi yang ingin kamu ceritakan?'], seed);
+    else if (isGreeting) out = pick(['Halo! 😊 Apa kabar hari ini?','Hai, senang ketemu kamu di sini. Lagi apa?','Heii! Gimana harimu?'], seed);
+    else if (/\?\s*$/.test(text) && text.length > 5) {
+      m.topic = 'question';
+      out = pick(['Aku ingin memastikan supaya jawabanku tepat. Kamu bisa kasih sedikit konteks tentang itu?','Menarik pertanyaannya. Yang paling ingin kamu ketahui bagian yang mana?','Aku menangkap pertanyaanmu, tapi perlu sedikit penjelasan lagi agar tidak salah menjawab.'], seed);
+    }
+
+    if (!out) {
+      out = previous(bot, raw);
+      if (typeof out !== 'string' || !out) out = 'Aku menyimak 😊 Bisa ceritakan sedikit lagi?';
+    }
+    if (/\b(sedih|galau|kecewa|nangis|kesepian|putus asa)\b/.test(n)) m.topic = 'sad';
+    else if (/\b(senang|bahagia|lulus|menang|berhasil|asyik)\b/.test(n)) m.topic = 'happy';
+    else if (/\b(makan|lapar|kuliner|kopi|ngopi)\b/.test(n)) m.topic = 'food';
+    else if (/\b(cinta|sayang|pacar|jodoh|hubungan|menikah)\b/.test(n)) m.topic = 'relationship';
+    else if (/\b(capek|lelah|ngantuk|stres|pusing)\b/.test(n)) m.topic = 'tired';
+    if (safeToRemember(text)) {
+      m.turns.push({user:text.slice(0,220), reply:out.slice(0,260), topic:m.topic || ''});
+      m.turns = m.turns.slice(-8);
+      save(bot, m);
+    }
+    return out;
+  }
+  answer.__ayo28 = true;
+  window.__AYOBRAIN = answer;
+  if (window.AyoChatBrain) {
+    window.AyoChatBrain.reply = answer;
+    window.AyoChatBrain.version = '2.8.0-local';
+    window.AyoChatBrain.clearDialogContext = function(bot) {
+      try { localStorage.removeItem(key(bot || {})); return true; } catch(e) { return false; }
+    };
+  }
+  window.AyoChatConversation = {version:'2.8.0-local', reply:answer, clearContext:function(bot){try{localStorage.removeItem(key(bot||{}));return true;}catch(e){return false;}}};
+})();
+</script><script>
+/* AyoChat AI Brain 3.0 — contextual reasoning layer.
+   Additive wrapper: keeps the existing bot engine and public API intact.
+   Local-only memory; bounded history; no network/API calls. */
+(function () {
+  'use strict';
+  var prior = window.__AYOBRAIN;
+  if (typeof prior !== 'function' || prior.__ayo30) return;
+  var VERSION = '3.0.0-local';
+  function clean(v) { return String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(); }
+  function norm(v) {
+    return clean(v).toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}?!. ]/gu, ' ')
+      .replace(/\b(gw|gue|gua|aq|ak|sy|sya)\b/g, 'aku').replace(/\b(lu|lo|elu|kmu|km|u)\b/g, 'kamu')
+      .replace(/\b(gak|ga|gk|enggak|engga|ngga|ndak)\b/g, 'nggak').replace(/\b(klo|kalo|kl)\b/g, 'kalau')
+      .replace(/\b(gmn|gmna)\b/g, 'gimana').replace(/\b(knp|napa)\b/g, 'kenapa')
+      .replace(/\b(udh|dah)\b/g, 'sudah').replace(/\b(blm|lom)\b/g, 'belum').replace(/\s+/g, ' ').trim();
+  }
+  function hash(s) { var h=0; s=String(s); for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
+  function pick(a, seed) { return a[Math.abs(seed)%a.length]; }
+  function storageKey(bot) { return 'ayo_dialog_v30_' + String(bot && (bot.id || bot.name) || 'general').replace(/[^a-z0-9_-]/gi,'').slice(0,70); }
+  function load(bot) {
+    try { var raw=localStorage.getItem(storageKey(bot)); var m=JSON.parse(raw || localStorage.getItem('ayo_dialog_v28_' + String(bot && (bot.id || bot.name) || 'general').replace(/[^a-z0-9_-]/gi,'').slice(0,80)) || '{}'); if(!m||typeof m!=='object')m={};
+      m.turns=Array.isArray(m.turns)?m.turns.slice(-12):[]; m.facts=m.facts&&typeof m.facts==='object'?m.facts:{}; return m;
+    } catch(e) { return {turns:[],facts:{}}; }
+  }
+  function save(bot,m) { try { localStorage.setItem(storageKey(bot),JSON.stringify({turns:m.turns.slice(-12),facts:m.facts,topic:m.topic||'',updated:Date.now()})); } catch(e){} }
+  function words(s) { return (norm(s).match(/[\p{L}]{3,}/gu)||[]).filter(function(w){return !/^(yang|dan|atau|untuk|dari|dengan|kalau|kamu|aku|saya|tadi|dong|nih|sih|aja|itu|ini|bisa|mau|sudah|belum)$/.test(w);}); }
+  function similarity(a,b) { var A=words(a),B=words(b),set={}; A.forEach(function(w){set[w]=1;}); var hit=0; B.forEach(function(w){if(set[w])hit++;}); return hit/Math.max(1,Math.min(A.length,B.length)); }
+  function topicOf(s) {
+    var n=norm(s);
+    if(/\b(sedih|kecewa|nangis|kesepian|putus asa|tertekan|dibully|takut)\b/.test(n))return 'emosi';
+    if(/\b(pacar|cinta|sayang|jodoh|putus|selingkuh|hubungan|menikah)\b/.test(n))return 'hubungan';
+    if(/\b(kerja|kantor|bos|gaji|usaha|bisnis|kuliah|sekolah|tugas)\b/.test(n))return 'pekerjaan';
+    if(/\b(makan|lapar|masak|kuliner|kopi|ngopi)\b/.test(n))return 'makanan';
+    if(/\b(game|main|gim|mobile legend|ml|pubg|free fire)\b/.test(n))return 'game';
+    if(/\b(hujan|panas|cuaca|banjir)\b/.test(n))return 'cuaca';
+    if(/\b( keluarga|ayah|ibu|orang tua|anak|saudara)\b/.test(' '+n))return 'keluarga';
+    return '';
+  }
+  function detectFacts(text,m) {
+    var n=norm(text), x;
+    x=clean(text).match(/\b(?:nama saya|namaku|nama aku|aku bernama|saya bernama)\s+([\p{L}'-]{2,24})/iu);
+    if(x)m.facts.nama=x[1];
+    x=n.match(/\b(?:aku|saya) tinggal di ([\p{L} ]{3,30})/u); if(x)m.facts.kota=clean(x[1]).slice(0,30);
+    x=n.match(/\b(?:hobiku|hobi saya|aku suka|saya suka) ([^,.!?]{3,35})/); if(x)m.facts.hobi=clean(x[1]).slice(0,35);
+  }
+  function safe(t) { return t.length<=220 && !/\b(password|kata sandi|pin|otp|nomor kartu|rekening|alamat lengkap|diagnosis|penyakit|obat resep)\b/i.test(t); }
+  function answer(bot,raw) {
+    var text=clean(raw), n=norm(raw), m=load(bot), turns=m.turns, last=turns.length?turns[turns.length-1]:null;
+    var seed=hash(String(bot&&bot.id||bot&&bot.name||'bot')+n+String(turns.length)), out='', topic=topicOf(text);
+    var short=n.split(' ').length<=5;
+    var yes=/^(iya|ya|yap|yoi|betul|benar|bener|oke|ok|siap|sip|setuju|boleh|bisa|mau)[!. ]*$/.test(n);
+    var no=/^(nggak|enggak|tidak|belum|ndak|gak)[!. ]*$/.test(n);
+    var follow=/^(terus|trus|habis itu|setelah itu|lanjut|terus gimana|trus gimana|lalu)[?!. ]*$/.test(n);
+    var askExample=/\b(contoh(nya)?|misalnya|contohin)\b/.test(n);
+    var askWhy=/^(kenapa|mengapa|kok|kok bisa)[?!. ]*$/.test(n);
+    var askWhere=/^(dimana|di mana|ke mana|kemana)[?!. ]*$/.test(n);
+    var askHow=/^(gimana|bagaimana|caranya|terus bagaimana)[?!. ]*$/.test(n);
+    var refer=/^(yang itu|itu|yang tadi|maksudnya|maksud kamu|bagian itu|terus yang itu)[?!. ]*$/.test(n);
+    var thanks=/\b(makasih|terima kasih|thanks|thx)\b/.test(n);
+    var greet=/^(hai|halo|hello|hi|pagi|siang|sore|malam|assalamualaikum)[!. ]*$/.test(n);
+    var botName=clean(bot&&bot.name)||'aku';
+    detectFacts(text,m);
+
+    if(askExample && last) out='Contohnya begini: '+(last.topic==='hubungan'?'coba sampaikan perasaan dengan jujur tanpa menyalahkan, misalnya “aku merasa kurang diperhatikan, boleh kita bicarakan?”':last.topic==='pekerjaan'?'pecah pekerjaan menjadi langkah kecil, tentukan prioritas, lalu kerjakan satu per satu.':'ambil satu kejadian sederhana yang dekat dengan situasimu, lalu lihat bagaimana cara itu diterapkan.');
+    else if(askWhy && last) out='Bisa jadi karena beberapa hal, dan aku belum mau menebak terlalu jauh. Dari cerita tadi, bagian mana yang paling membuatmu bertanya-tanya?';
+    else if(askWhere && last) out='Kamu menanyakan tempat yang terkait cerita tadi, ya? Sebutkan sedikit bagian yang dimaksud supaya aku tidak salah menangkap.';
+    else if(askHow && last) out='Kita uraikan pelan-pelan. Langkah pertama yang paling sederhana adalah memahami dulu bagian yang ingin kamu ubah. Bagian mana yang terasa paling sulit?';
+    else if(refer && last) out='Yang kamu maksud bagian dari obrolan kita tadi, ya? Aku menangkap konteks terakhir tentang '+(last.topic||'ceritamu')+'. Bagian mana yang ingin kamu perdalam?';
+    else if(follow && last) out=last.topic==='emosi'?'Aku masih menyimak. Setelah itu apa yang terjadi? Ceritakan sejauh yang kamu nyaman.':last.topic==='hubungan'?'Lalu bagaimana tanggapannya? Aku ingin memahami ceritanya dari sisimu juga.':'Oke, lanjutkan 😊 Setelah itu bagaimana?';
+    else if(yes && last) out=last.topic==='emosi'?'Terima kasih sudah cerita. Aku di sini untuk mendengarkan, tanpa menghakimi. Mau lanjut dari bagian tadi?':last.topic==='hubungan'?'Oke, aku paham. Apa yang paling kamu harapkan dari situasi itu?':'Sip, aku mengerti 😊 Ada bagian lain yang ingin kamu bahas?';
+    else if(no && last) out='Oke, tidak apa-apa. Kita tidak perlu memaksakan topik itu. Mau beralih ke hal yang lebih ringan?';
+    else if(short && last && similarity(text,last.user)>0.45) out='Sepertinya kamu sedang menegaskan bagian yang tadi. Bisa ceritakan sedikit lebih spesifik supaya aku menangkap maksudmu dengan tepat?';
+    else if(/\b(siapa nama kamu|namamu siapa|nama kamu siapa)\b/.test(n)) out='Aku '+botName+' 😊 Senang bisa ngobrol denganmu.';
+    else if(/\b(ingat nggak|masih ingat|tadi aku bilang apa|apa yang tadi aku ceritakan)\b/.test(n)) {
+      var prev=turns.length>1?turns[turns.length-2]:last;
+      out=prev?'Yang aku tangkap dari obrolan sebelumnya: “'+prev.user.slice(0,150)+'”. Apakah itu yang kamu maksud?':'Aku belum punya cukup riwayat di perangkat ini. Ingatkan sedikit topiknya, ya.';
+    }
+    else if(/\b(kamu sendiri|kalau kamu|kalo kamu|menurut kamu)\b/.test(n)) out=pick(['Kalau dari sudut pandangku, yang penting kita memahami situasinya dulu sebelum mengambil kesimpulan. Kamu melihatnya bagaimana?','Menurutku setiap situasi punya sisi yang perlu dipahami. Aku ingin tahu juga pendapatmu 😊','Aku akan mencoba melihatnya dengan tenang dan adil. Bagian mana yang paling penting menurutmu?'],seed);
+    else if(thanks) out=pick(['Sama-sama 😊 Senang bisa menemanimu ngobrol.','Dengan senang hati! Kalau ada yang ingin diceritakan lagi, aku simak.'],seed);
+    else if(greet) out=pick(['Halo! Apa kabar hari ini? 😊','Hai, senang ngobrol denganmu. Lagi ada cerita apa?','Heii! Semoga harimu menyenangkan.'],seed);
+    else if(topic==='emosi') out=pick(['Kedengarannya itu cukup berat buat kamu. Mau cerita bagian yang paling mengganggu pikiranmu?','Aku turut prihatin kamu sedang menghadapi itu. Apa yang terjadi sampai kamu merasa begitu?','Terima kasih sudah mau cerita. Aku dengarkan dulu, ya.'],seed);
+
+    if(!out) {
+      out=prior(bot,raw);
+      if(typeof out!=='string'||!out)out='Aku ingin memahami maksudmu lebih tepat. Bisa ceritakan sedikit lagi?';
+      if(topic && /bisa kasih sedikit konteks|perlu sedikit penjelasan/i.test(out)) out='Aku menangkap topik '+topic+'. Supaya jawabanku tidak meleset, bagian mana yang ingin kamu ketahui atau selesaikan?';
+    }
+    m.topic=topic||m.topic||'';
+    if(safe(text)) { turns.push({user:text.slice(0,220),reply:out.slice(0,260),topic:m.topic,at:Date.now()}); m.turns=turns.slice(-12); save(bot,m); }
+    return out;
+  }
+  answer.__ayo30=true;
+  window.__AYOBRAIN=answer;
+  if(window.AyoChatBrain){window.AyoChatBrain.reply=answer;window.AyoChatBrain.version=VERSION;window.AyoChatBrain.clearDialogContext=function(bot){try{localStorage.removeItem(storageKey(bot||{}));return true;}catch(e){return false;}};}
+  window.AyoChatConversation={version:VERSION,reply:answer,clearContext:function(bot){try{localStorage.removeItem(storageKey(bot||{}));return true;}catch(e){return false;}}};
+  window.dispatchEvent(new CustomEvent('ayochat:brain-ready',{detail:{version:VERSION}}));
+})();
+</script><script>
+/* AyoChat AI Brain 4.0 — adaptive conversation, intent routing, safer memory.
+   Offline/local engine: no external AI/API is claimed. Keeps __AYOBRAIN compatible. */
+(function () {
+  'use strict';
+  var base = window.__AYOBRAIN;
+  if (typeof base !== 'function' || base.__ayo40) return;
+  var VERSION = '4.0.0-local';
+  var STOP = /^(yang|dan|atau|untuk|dari|dengan|kalau|kamu|aku|saya|tadi|dong|nih|sih|aja|itu|ini|bisa|mau|sudah|belum|karena|pada|jadi|lebih|buat|dalam|ada|apa|kenapa|gimana|bagaimana)$/;
+  function str(v) { return String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim(); }
+  function norm(v) {
+    return str(v).toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}?!. ]/gu, ' ')
+      .replace(/\b(gw|gue|gua|aq|ak|sy|sya)\b/g, 'aku').replace(/\b(lu|lo|elu|kmu|km|u)\b/g, 'kamu')
+      .replace(/\b(gak|ga|gk|enggak|engga|ngga|ndak)\b/g, 'nggak').replace(/\b(klo|kalo|kl)\b/g, 'kalau')
+      .replace(/\b(gmn|gmna)\b/g, 'gimana').replace(/\b(knp|napa)\b/g, 'kenapa').replace(/\s+/g, ' ').trim();
+  }
+  function key(bot) { return 'ayo_dialog_v40_' + str(bot && (bot.id || bot.name) || 'general').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 70); }
+  function load(bot) {
+    try { var m = JSON.parse(localStorage.getItem(key(bot)) || '{}'); if (!m || typeof m !== 'object') m = {}; m.turns = Array.isArray(m.turns) ? m.turns.slice(-16) : []; m.facts = m.facts && typeof m.facts === 'object' ? m.facts : {}; return m; }
+    catch (_) { return {turns: [], facts: {}}; }
+  }
+  function save(bot, m) { try { localStorage.setItem(key(bot), JSON.stringify({turns:m.turns.slice(-16), facts:m.facts, topic:m.topic || '', updated:Date.now()})); } catch (_) {} }
+  function words(s) { return (norm(s).match(/[\p{L}]{3,}/gu) || []).filter(function(w){ return !STOP.test(w); }); }
+  function overlap(a,b) { var aa=words(a), bb=words(b), set=Object.create(null), hit=0; aa.forEach(function(w){set[w]=1;}); bb.forEach(function(w){if(set[w])hit++;}); return hit/Math.max(1, Math.min(aa.length,bb.length)); }
+  function choose(a, seed) { return a[Math.abs(seed) % a.length]; }
+  function hash(s) { var h=2166136261; for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);} return h>>>0; }
+  function topic(s) {
+    var n=norm(s);
+    if(/\b(sedih|kecewa|nangis|kesepian|putus asa|tertekan|takut|cemas|panik|capek mental)\b/.test(n)) return 'emosi';
+    if(/\b(pacar|cinta|sayang|jodoh|putus|selingkuh|hubungan|menikah|gebetan)\b/.test(n)) return 'hubungan';
+    if(/\b(kerja|kantor|bos|gaji|usaha|bisnis|kuliah|sekolah|tugas|belajar|ujian)\b/.test(n)) return 'pekerjaan';
+    if(/\b(makan|lapar|masak|kuliner|kopi|ngopi)\b/.test(n)) return 'makanan';
+    if(/\b(game|main|gim|mobile legend|mlbb|pubg|free fire)\b/.test(n)) return 'game';
+    if(/\b(uang|utang|tabungan|hemat|keuangan|bisnis)\b/.test(n)) return 'keuangan';
+    if(/\b(teman|sahabat|keluarga|ayah|ibu|orang tua|anak|saudara)\b/.test(n)) return 'keluarga';
+    return '';
+  }
+  function rememberFacts(t,m) {
+    var x=str(t).match(/\b(?:nama saya|namaku|nama aku|aku bernama|saya bernama)\s+([\p{L}'-]{2,24})/iu); if(x)m.facts.nama=x[1];
+    x=str(t).match(/\b(?:aku|saya) tinggal di ([\p{L} ]{3,30})/iu); if(x)m.facts.kota=str(x[1]).slice(0,30);
+    x=str(t).match(/\b(?:hobiku|hobi saya|aku suka|saya suka) ([^,.!?]{3,35})/iu); if(x)m.facts.hobi=str(x[1]).slice(0,35);
+  }
+  function safeToStore(t) { return t.length <= 240 && !/\b(password|kata sandi|pin|otp|nomor kartu|rekening|alamat lengkap|diagnosis|penyakit|obat resep)\b/i.test(t); }
+  function safetyReply(n) {
+    if(/\b(bunuh diri|mengakhiri hidup|ingin mati|pengen mati|menyakiti diri|melukai diri|tidak ingin hidup)\b/.test(n))
+      return 'Aku ikut prihatin kamu sedang merasakan hal seberat ini. Keselamatanmu yang utama. Kalau kamu merasa mungkin akan menyakiti diri sekarang, segera jauhkan benda yang bisa melukaimu, dekati orang yang kamu percaya, dan hubungi layanan darurat setempat atau pergi ke IGD. Kamu sedang dalam bahaya langsung saat ini?';
+    if(/\b(dipukul|dianiaya|diancam|kekerasan|takut pulang)\b/.test(n))
+      return 'Aku turut prihatin kamu menghadapi situasi itu. Utamakan berada di tempat yang aman dan hubungi orang tepercaya atau layanan darurat setempat jika ada ancaman langsung. Apakah kamu aman saat ini?';
+    return '';
+  }
+  function compose(bot, raw) {
+    var text=str(raw), n=norm(raw), m=load(bot), turns=m.turns, last=turns.length?turns[turns.length-1]:null;
+    var seed=hash(String(bot && (bot.id||bot.name)||'ayo')+'|'+n+'|'+turns.length), out='', t=topic(text);
+    var greet=/^(hai|halo|hello|hi|pagi|siang|sore|malam|assalamualaikum)[!. ]*$/.test(n);
+    var yes=/^(iya|ya|yap|yoi|betul|benar|bener|oke|ok|siap|sip|setuju|boleh|bisa|mau)[!. ]*$/.test(n);
+    var no=/^(nggak|enggak|tidak|belum|ndak|gak)[!. ]*$/.test(n);
+    var cont=/^(terus|trus|habis itu|setelah itu|lanjut|lalu|terus gimana|trus gimana)[?!. ]*$/.test(n);
+    var recall=/\b(ingat nggak|masih ingat|tadi aku bilang apa|apa yang tadi aku ceritakan|aku pernah bilang)\b/.test(n);
+    var askExample=/\b(contoh(nya)?|misalnya|contohin)\b/.test(n);
+    var short=n.split(' ').length<=5;
+    rememberFacts(text,m);
+
+    out=safetyReply(n);
+    if(!out && /\b(siapa nama saya|namaku siapa|nama saya siapa)\b/.test(n)) out=m.facts.nama?'Kamu pernah bilang namamu '+m.facts.nama+'. 😊':'Aku belum tahu namamu. Kamu mau dipanggil siapa?';
+    else if(!out && /\b(aku tinggal di mana|saya tinggal di mana|kota tempat tinggalku)\b/.test(n)) out=m.facts.kota?'Kamu pernah cerita tinggal di '+m.facts.kota+'.':'Kamu belum menyebutkan kota tempat tinggalmu.';
+    else if(!out && recall) { var old=turns.length>1?turns[turns.length-2]:null; out=old?'Yang aku ingat dari percakapan ini: “'+old.user.slice(0,150)+'”. Apakah itu yang kamu maksud?':'Aku belum punya cukup riwayat obrolan untuk mengingatnya. Bisa ingatkan sedikit?'; }
+    else if(!out && askExample && last) out='Contohnya, '+(last.topic==='hubungan'?'“Aku ingin kita saling terbuka. Ada hal yang menggangguku, boleh kita bicarakan baik-baik?”':last.topic==='pekerjaan'?'buat daftar tugas, pilih satu yang paling penting, pecah menjadi langkah kecil, lalu mulai 15 menit.':'mulai dari satu langkah kecil yang paling mudah dilakukan hari ini. Setelah itu evaluasi hasilnya.');
+    else if(!out && cont && last) out=last.topic==='emosi'?'Aku masih menyimak. Setelah itu apa yang terjadi? Ceritakan sejauh yang kamu nyaman.':last.topic==='hubungan'?'Lalu bagaimana tanggapannya? Apa yang kamu rasakan setelah itu?':'Oke, lanjutkan 😊 Bagian berikutnya bagaimana?';
+    else if(!out && yes && last) out=last.topic==='emosi'?'Makasih sudah cerita. Aku dengarkan tanpa menghakimi. Apa yang paling kamu butuhkan sekarang?':last.topic==='hubungan'?'Oke, aku paham. Apa yang paling kamu harapkan dari hubungan itu?':'Sip, aku mengerti 😊 Mau kita bahas lebih dalam atau lanjut ke bagian berikutnya?';
+    else if(!out && no && last) out='Tidak apa-apa, kita tidak perlu memaksakan topik itu. Mau pindah ke hal yang lebih ringan?';
+    else if(!out && greet) out=choose(['Halo! 😊 Apa kabar hari ini?','Hai, senang ngobrol denganmu. Lagi ada cerita apa?','Heii! Semoga harimu menyenangkan.'],seed);
+    else if(!out && /\b(kamu siapa|siapa nama kamu|namamu siapa)\b/.test(n)) out='Aku '+(str(bot&&bot.name)||'AyoChat')+', teman ngobrol virtual di AyoChat. Aku bot, bukan manusia, ya. 😊';
+    else if(!out && /\b(menurut kamu|pendapatmu|apa saranmu|aku harus bagaimana)\b/.test(n)) out='Aku bisa bantu mempertimbangkan pilihan, tapi konteksnya penting. Apa hasil yang paling kamu inginkan, dan hal apa yang paling menghambatmu?';
+    else if(!out && t==='emosi') out=choose(['Kedengarannya ini cukup berat buat kamu. Mau cerita bagian yang paling mengganggu pikiranmu?','Terima kasih sudah mau cerita. Aku dengarkan dulu, ya. Apa yang terjadi?','Aku turut prihatin kamu sedang menghadapi ini. Kamu ingin didengarkan dulu atau ingin mencari langkah yang bisa dilakukan?'],seed);
+    else if(!out && t==='hubungan') out='Dalam hubungan, komunikasi yang jujur dan batasan yang saling dihormati itu penting. Apa yang terjadi di antara kalian?';
+    else if(!out && t==='pekerjaan') out='Kita bisa pecah masalahnya jadi langkah kecil. Bagian yang paling mendesak sekarang apa—deadline, beban kerja, komunikasi, atau menentukan prioritas?';
+    else if(!out && t==='keuangan') out='Kita bisa susun gambaran sederhana dulu: pemasukan, pengeluaran wajib, dan tujuanmu. Kamu sedang ingin menghemat, melunasi utang, atau menyiapkan tabungan?';
+    else if(!out && t==='makanan') out='Wah, ngomongin makanan jadi menarik 😄 Kamu lagi mencari rekomendasi, ide masak, atau sekadar cerita makanan favorit?';
+    else if(!out && t==='game') out='Asyik, lagi bahas game apa? Kamu ingin ngobrol strategi, build, tips pemula, atau pengalaman main?';
+
+    if(!out) {
+      var best=null, score=0;
+      for(var i=0;i<turns.length;i++){var s=overlap(text,turns[i].user);if(s>score){score=s;best=turns[i];}}
+      if(short && best && score>=0.5) out='Sepertinya ini merujuk ke cerita '+(best.topic||'sebelumnya')+'. Maksudmu bagian yang itu?';
+      else if(text.length>18 && /\?\s*$/.test(text)) out='Aku ingin menjawab dengan tepat dan tidak mengarang. Bisa tambahkan sedikit konteks—situasinya seperti apa dan informasi apa yang ingin kamu pastikan?';
+    }
+    if(!out) out=base(bot,raw);
+    if(typeof out!=='string'||!out.trim()) out='Aku menyimak. Bisa ceritakan sedikit lagi supaya aku lebih paham?';
+    m.topic=t||m.topic||'';
+    if(safeToStore(text)){turns.push({user:text.slice(0,240),reply:out.slice(0,320),topic:m.topic,at:Date.now()});m.turns=turns.slice(-16);save(bot,m);}
+    return out;
+  }
+  compose.__ayo40=true;
+  window.__AYOBRAIN=compose;
+  if(window.AyoChatBrain){window.AyoChatBrain.reply=compose;window.AyoChatBrain.version=VERSION;window.AyoChatBrain.clearDialogContext=function(bot){try{localStorage.removeItem(key(bot||{}));return true;}catch(_){return false;}};}
+  window.AyoChatConversation={version:VERSION,reply:compose,clearContext:function(bot){try{localStorage.removeItem(key(bot||{}));return true;}catch(_){return false;}}};
+  window.dispatchEvent(new CustomEvent('ayochat:brain-ready',{detail:{version:VERSION}}));
+})();
+</script><script>
+/* AyoChat AI Brain 6.0 — local-first intelligence layer.
+   Works immediately without gateway/API setup; keeps the existing chat API compatible. */
+(function () {
+  'use strict';
+  if (window.__AYO_BRAIN_60__) return;
+  var VERSION = '6.0.0-local-first';
+  var STORE = 'ayochat_ai_v60_memory';
+  var priorBrain = window.__AYOBRAIN;
+  var priorGenerate = window.__AYOCHAT_GENERATE;
+  var MAX_TURNS = 18;
+
+  function clean(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+      .replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max || 4000);
+  }
+  function norm(v) {
+    return clean(v, 4000).toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}?!.+*/()%-]/gu, ' ')
+      .replace(/\b(gw|gue|gua|aq|ak|sy|sya)\b/g, 'aku').replace(/\b(lu|lo)\b/g, 'kamu').replace(/\s+/g, ' ').trim();
+  }
+  function botId(bot) {
+    return clean(bot && (bot.id || bot.name) || 'umum', 80).replace(/[^a-z0-9_-]/gi, '_') || 'umum';
+  }
+  function readAll() {
+    try { var v = JSON.parse(localStorage.getItem(STORE) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+    catch (_) { return {}; }
+  }
+  function getMemory(bot) {
+    var all = readAll(), id = botId(bot), m = all[id];
+    if (!m || typeof m !== 'object') m = { turns: [], facts: {}, lastTopic: '', updatedAt: 0 };
+    if (!Array.isArray(m.turns)) m.turns = [];
+    if (!m.facts || typeof m.facts !== 'object') m.facts = {};
+    return { all: all, id: id, value: m };
+  }
+  function saveMemory(ref) {
+    try {
+      ref.value.turns = ref.value.turns.slice(-MAX_TURNS);
+      ref.value.updatedAt = Date.now();
+      ref.all[ref.id] = ref.value;
+      var keys = Object.keys(ref.all);
+      if (keys.length > 30) keys.slice(0, keys.length - 30).forEach(function (k) { delete ref.all[k]; });
+      localStorage.setItem(STORE, JSON.stringify(ref.all));
+    } catch (_) { /* Keep chat usable if storage is full or disabled. */ }
+  }
+  function rememberFacts(text, m) {
+    var rules = [
+      { key: 'nama', re: /\b(?:nama saya|namaku|nama aku|aku bernama|saya bernama)\s+([\p{L}][\p{L}'-]{1,25})/iu },
+      { key: 'kota', re: /\b(?:aku tinggal di|saya tinggal di|aku dari|saya dari)\s+([\p{L}][\p{L} .'-]{1,35})/iu },
+      { key: 'hobi', re: /\b(?:hobiku|hobi saya|aku suka|saya suka)\s+([^.!?]{2,60})/iu }
+    ];
+    rules.forEach(function (r) { var hit = text.match(r.re); if (hit) m.facts[r.key] = clean(hit[1], 60); });
+  }
+
+  // A tiny arithmetic parser: accepts only numeric operators and parentheses; never evals code.
+  function calculate(raw) {
+    var s = String(raw || '').replace(/,/g, '.').replace(/\b(berapa|hitung|hasil dari|hasil|adalah|tolong|kalkulasi)\b/gi, ' ').replace(/[?=]+$/g, '').trim();
+    if (!s || !/[0-9]/.test(s) || !/[+*/%×÷-]/.test(s)) return null;
+    s = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+    if (!/^[0-9.+*/()%\-]+$/.test(s) || s.length > 90) return null;
+    var tokens = s.match(/(?:\d+(?:\.\d*)?|\.\d+)|[()+*/%\-]/g);
+    if (!tokens || tokens.join('') !== s) return null;
+    var i = 0;
+    function expr() { var v = term(); while (tokens[i] === '+' || tokens[i] === '-') { var op = tokens[i++], r = term(); v = op === '+' ? v + r : v - r; } return v; }
+    function term() { var v = factor(); while (['*', '/', '%'].indexOf(tokens[i]) >= 0) { var op = tokens[i++], r = factor(); if ((op === '/' || op === '%') && r === 0) throw Error('zero'); v = op === '*' ? v * r : op === '/' ? v / r : v % r; } return v; }
+    function factor() { var t = tokens[i++]; if (t === '+') return factor(); if (t === '-') return -factor(); if (t === '(') { var v = expr(); if (tokens[i++] !== ')') throw Error('paren'); return v; } var n = Number(t); if (!Number.isFinite(n)) throw Error('number'); return n; }
+    try { var result = expr(); if (i !== tokens.length || !Number.isFinite(result)) return null; return result; } catch (_) { return null; }
+  }
+  function isMath(text) { return /\b(berapa|hitung|hasil dari|kalkulasi)\b/i.test(text) || /^\s*\d[\d\s.,()+*/%×÷-]*\s*[?=]?\s*$/.test(text); }
+  function localReply(bot, text) {
+    var t = clean(text, 3000), n = norm(t), ref = getMemory(bot), m = ref.value;
+    rememberFacts(t, m);
+    var answer = null;
+    if (isMath(t)) {
+      var result = calculate(t);
+      if (result !== null) answer = 'Hasilnya **' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 8 }).format(result) + '**.';
+    }
+    if (!answer && /\b(siapa nama(ku| saya)|apa nama(ku| saya)|kamu ingat nama(ku| saya))\b/i.test(n)) {
+      answer = m.facts.nama ? 'Nama yang pernah kamu ceritakan adalah ' + m.facts.nama + '. 😊' : 'Kamu belum pernah memberitahuku namamu di percakapan bot ini.';
+    }
+    if (!answer && /\b(apa yang kamu ingat tentang aku|apa saja yang kamu ingat|ingat tentang aku)\b/i.test(n)) {
+      var facts = Object.keys(m.facts).map(function (k) { return k + ': ' + m.facts[k]; });
+      answer = facts.length ? 'Dari hal yang pernah kamu ceritakan, aku ingat: ' + facts.join('; ') + '.' : 'Aku belum punya catatan pribadi tentangmu. Kamu bisa cerita hal yang ingin kuingat.';
+    }
+    if (!answer && /\b(ringkas(kan)?|simpulkan)\b/i.test(n) && /obrolan|percakapan|tadi|sejauh ini/i.test(n)) {
+      var recent = m.turns.slice(-8).map(function (x) { return (x.role === 'user' ? 'Kamu: ' : 'Bot: ') + x.text; });
+      answer = recent.length ? 'Ringkasan percakapan terakhir:\n' + recent.join('\n') : 'Belum ada cukup riwayat untuk diringkas.';
+    }
+    if (!answer && /^(lanjut(kan)?|terus(kan)?|lalu|habis itu|contohnya|beri contoh|yang tadi|maksudnya itu)[.!? ]*$/i.test(n)) {
+      var prev = m.turns.filter(function (x) { return x.role === 'user'; }).slice(-1)[0];
+      answer = prev ? 'Kita lanjut dari topik “' + prev.text + '”. Bisa kita bahas langkah berikutnya. Bagian mana yang ingin kamu perdalam?' : 'Boleh! Beri aku sedikit konteks topik yang ingin dilanjutkan ya.';
+    }
+    if (!answer && /\b(jam berapa|tanggal berapa|hari apa|tanggal hari ini)\b/i.test(n)) {
+      var now = new Date();
+      answer = 'Sekarang ' + new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(now) + ' (mengikuti waktu perangkat).';
+    }
+    if (!answer && typeof priorBrain === 'function') {
+      try { answer = priorBrain(bot, t); } catch (_) { answer = null; }
+    }
+    if (!answer) answer = 'Aku belum bisa memastikan jawaban itu tanpa sumber atau mesin AI generatif. Kalau kamu jelaskan sedikit konteksnya, aku akan bantu menguraikannya sebaik mungkin.';
+    m.turns.push({ role: 'user', text: t.slice(0, 500), at: Date.now() }, { role: 'assistant', text: clean(answer, 1000), at: Date.now() });
+    m.lastTopic = t.slice(0, 160);
+    saveMemory(ref);
+    return answer;
+  }
+
+  function brain60(bot, text) { return localReply(bot, text); }
+  brain60.__ayo60 = true;
+  window.__AYOBRAIN = brain60;
+  window.AyoChatBrain = Object.assign({}, window.AyoChatBrain || {}, {
+    version: VERSION,
+    reply: brain60,
+    clearMemory: function (bot) {
+      try { var all = readAll(); delete all[botId(bot || {})]; localStorage.setItem(STORE, JSON.stringify(all)); return true; } catch (_) { return false; }
+    },
+    capabilities: ['local-context', 'conversation-memory', 'basic-calculator', 'conversation-summary', 'device-date-time', 'safe-fallback']
+  });
+
+  // The chat already calls this async API. Keep optional configured generation, but local-first works out of the box.
+  window.__AYOCHAT_GENERATE = async function (bot, text) {
+    var status = window.AyoChatAI && typeof window.AyoChatAI.status === 'function' ? window.AyoChatAI.status() : null;
+    if (status && status.configured && typeof priorGenerate === 'function') {
+      try { return await priorGenerate(bot, text); } catch (_) { /* graceful local fallback */ }
+    }
+    return localReply(bot, text);
+  };
+  if (window.AyoChatAI) {
+    window.AyoChatAI.version = VERSION;
+    var oldStatus = window.AyoChatAI.status;
+    window.AyoChatAI.status = function () {
+      var s = oldStatus ? oldStatus() : {};
+      return Object.assign({}, s, { version: VERSION, mode: s.configured ? 'AI generatif + otak lokal' : 'AI lokal 6.0 aktif', configured: !!s.configured, localReady: true });
+    };
+  }
+
+  function addStatus() {
+    var old = document.getElementById('ayo-ai-v50-settings');
+    if (old) old.remove();
+    if (document.getElementById('ayo-ai-v60-status')) return;
+    var badge = document.createElement('div');
+    badge.id = 'ayo-ai-v60-status';
+    badge.textContent = '✦ AI 8.0 • Natural Conversation';
+    badge.setAttribute('aria-label', 'AyoChat AI Brain 8.0 Natural Conversation aktif');
+    badge.style.cssText = 'position:fixed;right:12px;bottom:86px;z-index:9998;border-radius:22px;padding:9px 13px;background:#e91e4d;color:white;font:700 12px system-ui;box-shadow:0 3px 14px #0004;pointer-events:none';
+    document.body.appendChild(badge);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addStatus, { once: true }); else addStatus();
+  window.__AYO_BRAIN_60__ = { version: VERSION, reply: brain60, status: function () { return window.AyoChatAI && window.AyoChatAI.status ? window.AyoChatAI.status() : { version: VERSION, mode: 'AI lokal 6.0 aktif', localReady: true }; } };
+  window.dispatchEvent(new CustomEvent('ayochat:brain-ready', { detail: { version: VERSION, localReady: true } }));
+})();
+
+</script><script>
+/* AyoChat AI Brain 7.2 — natural Indonesian conversational persona.
+   Regional identity is a clearly fictional chat persona, never a claim of real ancestry. */
+(function () {
+  'use strict';
+  if (window.__AYO_BRAIN_70__) return;
+  var VERSION = '7.2.0-natural-nusantara';
+  var previousBrain = window.__AYOBRAIN;
+  var previousGenerate = window.__AYOCHAT_GENERATE;
+
+  var CULTURES = [
+    {name:'Batak Toba', region:'Sumatera Utara', greeting:'Horas!', reply:'Horas!', kinship:'Marga mengikuti garis ayah (patrilineal). Contoh kelompok marga yang dicantumkan buku: Lontung (Sinaga, Situmorang, Pandiangan, Nainggolan, Simatupang, Aritonang, Siregar) dan Sumba (Silalahi, Simbolon, Tamba, Saragi, Munthe, Sihombing, Simamora, Pasaribu, Hutapea, Lubis, Harahap).', examples:['Horas! Goarhu [Nama], marga Sinaga. — Salam sejahtera! Nama saya [Nama], marga Sinaga.','Ise marga ni damang? — Apa marga ayah Anda?','Las rohangku pajumpang dohot hamu. — Senang hati saya bisa bertemu dengan Anda.']},
+    {name:'Batak Karo', region:'Sumatera Utara', greeting:'Mejuah-juah!', reply:'Mejuah-juah!', kinship:'Mengenal Merga Silima: Ginting, Karo-karo, Perangin-angin, Sembiring, dan Tarigan, dengan berbagai sub-merga.', examples:['Mejuah-juah! Gelarku [Nama], merga Ginting. — Salam sejahtera! Nama saya [Nama], merga Ginting.','Kai merga ndu? — Apa marga Anda?','Meriah ukurku jumpa ras kam. — Senang hati saya bertemu dengan Anda.']},
+    {name:'Batak Pakpak', region:'Sumatera Utara', greeting:'Njuah-njuah!', reply:'Njuah-njuah!', kinship:'Contoh marga yang dicantumkan: Berutu, Solin, Manik, Cibro, Tumangger, Boangmanalu, Bancin, Banurea, Padang, Capah, dan Lingga.'},
+    {name:'Batak Simalungun', region:'Sumatera Utara', greeting:'Horas! / Tabi!', reply:'Horas!', kinship:'Mengenal Sisadapur/Opat Marga: Damanik, Purba, Saragih, dan Sinaga.'},
+    {name:'Nias', region:'Sumatera Utara', greeting:"Ya'ahowu!", reply:"Ya'ahowu!", kinship:'Mengenal sistem Mado (marga), antara lain Zendrato, Telaumbanua, Lahagu, Dachi, Gulo, Lase, Mendrofa, Nazara, Zebua, Harefa, dan Waruwu.'},
+    {name:'Minangkabau', region:'Sumatera Barat', greeting:'Apo kaba?', reply:'Elok / Lai elok.', kinship:'Menganut sistem matrilineal (garis ibu). Buku menyebut empat suku induk: Koto, Piliang, Bodi, dan Caniago; contoh lainnya Jambak, Sikumbang, Tanjung, Guci, Pitopang, dan Melayu.', examples:['Apo kaba, Uda / Uni? — Apa kabar, Kakak laki-laki/perempuan?','Suku ambo Caniago, dari Bukittinggi. — Suku saya Caniago, dari Bukittinggi.','Dima kampuang sanak? — Di mana kampung halaman Anda?']},
+    {name:'Aceh', region:'Aceh', greeting:'Peu haba?', reply:'Gèt / Haba gèt.', kinship:'Buku mencantumkan kelompok Aceh, Gayo, Alas, Tamiang, Aneuk Jamee, Kluet, Simeulue, dan Singkil.'},
+    {name:'Lampung', region:'Lampung', greeting:'Tabik pun!', reply:'Iya pun!', kinship:'Dua adat besar yang disebut buku ialah Saibatin (pesisir) dan Pepadun (pedalaman). Contoh buay/marga: Buay Nunyai, Buay Unyi, Buay Subing, dan Buay Belunguh.'},
+    {name:'Sunda', region:'Jawa Barat dan Banten', greeting:'Sampurasun!', reply:'Rampes!', kinship:'Contoh sub-budaya/wilayah: Priangan, Banten, Baduy, Cirebon, dan Kuningan. Secara umum tidak memakai sistem marga patrilineal wajib.', examples:['Sampurasun! Nepangkeun, wasta abdi [Nama]. — Permisi, perkenalkan nama saya [Nama].','Kumaha damang, Akang/Teteh? — Bagaimana kabarnya?','Hatur nuhun kana perhatosanana. — Terima kasih atas perhatiannya.']},
+    {name:'Jawa', region:'Jawa Tengah, DI Yogyakarta, Jawa Timur', greeting:'Sugeng enjang / siang / sonten / dalu.', reply:'Sama.', kinship:'Buku menyebut ragam wilayah/budaya seperti Mataram, Banyumasan (Ngapak), Pantura, Arekan, Osing, dan Tengger.', examples:['Sugeng enjang, kula [Nama]. — Selamat pagi, saya [Nama].','Pripun kabare, Mas/Mbak? — Bagaimana kabarnya?','Nyuwun pangapunten menawi wonten lepat. — Mohon maaf apabila ada kesalahan.']},
+    {name:'Bali', region:'Bali', greeting:'Om Swastiastu.', reply:'Om Swastiastu.', kinship:'Penanda nama urutan lahir yang dicontohkan: Wayan/Putu/Gede, Made/Kadek, Nyoman/Komang, dan Ketut. Buku juga menyebut wangsa/soroh seperti Ida Bagus, Anak Agung, Gusti, Pande, dan Pasek.'},
+    {name:'Sasak', region:'Lombok, Nusa Tenggara Barat', greeting:'Salamaq / Piaq kabar?', reply:'Salamaq / Solah.', kinship:'Buku menyebut gelar seperti Lalu untuk laki-laki dan Baiq/Lale untuk perempuan.'},
+    {name:'Dayak', region:'Kalimantan', greeting:"Adil ka' talino.", reply:"Bacuramin ka' saruga, basengat ka' jubata.", kinship:"Rumpun yang dicantumkan: Iban, Ngaju, Kanayatn, Kenyah, Kayan, Ma'anyan, Ot Danum, Benuaq, dan Tunjung."},
+    {name:'Bugis', region:'Sulawesi Selatan', greeting:"Tabe'.", reply:"Iye' / Tabe'.", kinship:'Buku menyebut gelar Andi dalam konteks Bugis.'},
+    {name:'Makassar', region:'Sulawesi Selatan', greeting:"Tabe'.", reply:"Iye' / Tabe'.", kinship:'Buku menyebut gelar Daeng/Karaeng dalam konteks Makassar.', examples:["Tabe', nakke [Nama] battu ri Makassar. — Permisi, saya [Nama] berasal dari Makassar.","Aga kareba, Daeng? — Apa kabar?"]},
+    {name:'Minahasa', region:'Sulawesi Utara', greeting:'Pakatuan wo pakalawiren.', reply:'Sama.', kinship:'Contoh fam/marga yang dicantumkan: Kalangi, Lontoh, Mangindaan, Ratu, Sondakh, Tangkudung, Waworuntu, dan Sumampouw.'},
+    {name:'Ambon / Maluku', region:'Maluku', greeting:'Apa kabar? / Sio.', reply:'Bae / Bae-bae jua.', kinship:'Mengenal fam/mata rumah. Contoh yang dicantumkan: Pattimura, Latuharhary, Latuconsina, Sahertian, Wattimena, Sapulette, dan Siahaya.', examples:['Beta [Nama], fam Pattimura dari Ambon. — Saya [Nama], fam Pattimura dari Ambon.','Ale rasa beta rasa, katong samua basudara. — Apa yang kamu rasa saya rasa, kita semua bersaudara.']},
+    {name:'Papua', region:'Papua', greeting:'Wa wa wa (Baliem).', reply:'Wa wa wa.', kinship:'Sangat beragam; buku memberi contoh marga/keret: Biak (Wambrauw, Rumkabu, Dimara), Serui (Wanggai, Ayomi), Dani/Lani (Tabuni, Kogoya, Wanimbo), dan Sentani (Suebu, Ohee).'}
+  ];
+
+  function clean(s) { return String(s == null ? '' : s).replace(/\s+/g,' ').trim(); }
+  function norm(s) { return clean(s).toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}\s?!-]/gu,' '); }
+  function isAskingBotEthnicity(n) {
+    return /(?:kamu|kau|anda|lu|lo|bot|ai).{0,35}(?:suku|etnis|bangsa|marga|fam).{0,18}(?:apa|mana|dari mana)?|(?:suku|etnis|marga|fam).{0,18}(?:kamu|mu|anda|bot|ai).{0,12}(?:apa|mana)?/.test(n);
+  }
+  function cultureFor(n) {
+    var aliases = [
+      ['Batak Toba',['batak toba','toba','tapanuli utara']],['Batak Karo',['batak karo','suku karo','orang karo','karo']],
+      ['Batak Pakpak',['batak pakpak','pakpak']],['Batak Simalungun',['batak simalungun','simalungun']],
+      ['Nias',['nias','niha']],['Minangkabau',['minangkabau','minang']],['Aceh',['aceh','gayo','alas','tamiang','aneuk jamee','kluet','simeulue','singkil']],
+      ['Lampung',['lampung','saibatin','pepadun']],['Sunda',['sunda','sundanese']],['Jawa',['jawa','javanese','ngapak','banyumasan','os­ing','osing','tengger']],
+      ['Bali',['bali','balinese']],['Sasak',['sasak','lombok']],['Dayak',['dayak','iban','ngaju','kanayatn','kenyah','kayan','maanyan','ot danum','benuaq','tunjung']],
+      ['Bugis',['bugis']],['Makassar',['makassar','makassar']],['Minahasa',['minahasa','manado']],['Ambon / Maluku',['ambon','maluku','ambonese']],
+      ['Papua',['papua','biak','serui','dani','lani','sentani','wamena']]
+    ];
+    for (var i=0;i<aliases.length;i++) for (var j=0;j<aliases[i][1].length;j++) if (n.indexOf(aliases[i][1][j])>=0) {
+      return CULTURES.filter(function(c){return c.name===aliases[i][0];})[0] || null;
+    }
+    return null;
+  }
+  function greetingFor(n) {
+    var phrases = ['mejuah juah','njuah njuah','yaahowu','sampurasun','rampes','tabik pun','peu haba','apo kaba','om swastiastu','adil ka talino','pakatuan wo pakalawiren','tabe','wa wa wa','horas','sugeng enjang','sugeng siang'];
+    for (var i=0;i<phrases.length;i++) if (n.indexOf(phrases[i])>=0) {
+      var c = cultureFor(n);
+      if (!c) {
+        if (phrases[i]==='horas') c=CULTURES[0];
+        else if (phrases[i]==='mejuah juah') c=CULTURES[1];
+        else if (phrases[i]==='njuah njuah') c=CULTURES[2];
+        else if (phrases[i]==='yaahowu') c=CULTURES[4];
+        else if (phrases[i]==='sampurasun'||phrases[i]==='rampes') c=CULTURES[8];
+        else if (phrases[i]==='tabik pun') c=CULTURES[7];
+        else if (phrases[i]==='peu haba') c=CULTURES[6];
+        else if (phrases[i]==='apo kaba') c=CULTURES[5];
+        else if (phrases[i]==='om swastiastu') c=CULTURES[10];
+        else if (phrases[i]==='adil ka talino') c=CULTURES[12];
+        else if (phrases[i]==='tabe') c=CULTURES[13];
+        else if (phrases[i]==='wa wa wa') c=CULTURES[16];
+        else if (phrases[i].indexOf('sugeng')===0) c=CULTURES[9];
+      }
+      return c || null;
+    }
+    return null;
+  }
+  function isRegionalUtterance(n) {
+    var markers = [
+      'goarhu','marga ni damang','las rohangku','marsiajar dope au',
+      'merga ndu','ija nari kam','aku asalna i','gundari aku tading',
+      'suku ambo','urang awak','dima kampuang','sanang hati ambo',
+      'kumaha damang','wasta abdi','nepangkeun','hapunten bilih',
+      'kula sae sae mawon','pripun kabare','nyuwun pangapunten',
+      'matur nuwun','monggo pinarak','battu ri makassar','nakke',
+      'aga kareba','madeceng deceng','katong samua basudara',
+      'ale rasa beta rasa','torang samua basudara','kita pe nama',
+      'pace deng mace','sa tinggal di','beta rasa','tabe'
+    ];
+    return markers.some(function(x){ return n.indexOf(x)>=0; });
+  }
+  function personaOrigin(bot) {
+    var city=clean(bot && (bot.city || bot.kota || (bot.profile && (bot.profile.city || bot.profile.kota))) || 'Medan');
+    var key=norm(city);
+    var mappings=[
+      {match:/medan|binjai|deli serdang|tebing tinggi|pematangsiantar|siantar|kabanjahe|berastagi/,culture:'Batak Karo'},
+      {match:/toba|balige|sibolga|tarutung/,culture:'Batak Toba'},
+      {match:/banda aceh|lhokseumawe|langsa|aceh/,culture:'Aceh'},
+      {match:/padang|bukittinggi|payakumbuh|pariaman|sumatera barat/,culture:'Minangkabau'},
+      {match:/bandung|garut|tasikmalaya|sukabumi|cirebon|jawa barat/,culture:'Sunda'},
+      {match:/yogyakarta|jogja|solo|surakarta|semarang|surabaya|malang|kediri|jawa tengah|jawa timur/,culture:'Jawa'},
+      {match:/denpasar|bali|singaraja/,culture:'Bali'},
+      {match:/makassar|bugis|parepare|bone|sulawesi selatan/,culture:'Bugis'},
+      {match:/manado|tomohon|minahasa|sulawesi utara/,culture:'Minahasa'},
+      {match:/pontianak|kalimantan|palangka raya/,culture:'Dayak'},
+      {match:/ambon|maluku|ternate|tidore/,culture:'Ambon / Maluku'},
+      {match:/jayapura|papua|wamena|biak/,culture:'Papua'}
+    ];
+    var chosen=null;
+    for(var i=0;i<mappings.length;i++) if(mappings[i].match.test(key)){chosen=mappings[i].culture;break;}
+    if(!chosen) chosen='Jawa';
+    return {city:city,culture:chosen};
+  }
+  function answer(bot, raw) {
+    var n=norm(raw), c=cultureFor(n), g=greetingFor(n);
+    if (isAskingBotEthnicity(n)) {
+      var origin=personaOrigin(bot); if(window.__AYOSUKU)origin.culture=window.__AYOSUKU(bot);
+      
+      return 'Aku suku '+origin.culture+', sekarang tinggal di '+origin.city+'. Kalau kamu?';
+    }
+    if (/\b(kamu|bot|ai).{0,30}(bisa|pandai|ngerti|mengerti).{0,20}(bahasa daerah|bahasa karo|bahasa batak|bahasa jawa|bahasa sunda|bahasa minang|bahasa bugis|bahasa papua)|(?:bahasa daerah).{0,20}(kamu|bot|ai)/.test(n)) {
+      return 'Hehe, aku lebih nyaman ngobrol pakai Bahasa Indonesia. Dari kecil aku nggak dibiasakan memakai bahasa daerah, jadi kalau kamu pakai bahasa daerah aku mungkin cuma paham beberapa kata atau salam. Boleh ceritakan pakai Bahasa Indonesia saja? Biar kita nggak salah paham. 😊';
+    }
+    if (c && /\b(salam|sapaan|halo|hai|apa kabar|marga|fam|suku|adat|asal|kekerabatan|merga|sub suku|sub-suku)\b/.test(n)) {
+      var detail='**'+c.name+'** ('+c.region+'). Salam yang dicatat dalam buku: **'+c.greeting+'** Balasan: **'+c.reply+'**';
+      if (c.kinship) detail+='\n\n'+c.kinship;
+      if (c.examples) detail+='\n\nContoh perkenalan:\n• '+c.examples.join('\n• ');
+      detail+='\n\nCatatan: ini ringkasan dari buku panduan; praktik dan variasi tutur dapat berbeda antarwilayah atau keluarga.';
+      return detail;
+    }
+    if (g && (/^(horas|mejuah juah|njuah njuah|yaahowu|sampurasun|rampes|tabik pun|peu haba|apo kaba|om swastiastu|adil ka talino|tabe|wa wa wa|sugeng enjang|sugeng siang)[!. ]*$/.test(n))) {
+      return g.greeting+' Salam hangat! 😊 Aku mengenali sapaan '+g.name+'. Aku bisa membalas salamnya, tetapi untuk percakapan panjang aku menggunakan Bahasa Indonesia supaya maknanya tetap akurat.';
+    }
+    if (c && /\b(apa itu|jelaskan|ceritakan|bagaimana|salam|marga|fam|merga|suku|adat|kekerabatan|asal)\b/.test(n)) {
+      var out='**'+c.name+'** berasal dari konteks wilayah '+c.region+'. Salam yang dicatat dalam buku: **'+c.greeting+'** Balasan: **'+c.reply+'**';
+      if (c.kinship) out+='\n\n'+c.kinship;
+      if (c.examples) out+='\n\nContoh ungkapan:\n• '+c.examples.join('\n• ');
+      out+='\n\nPenjelasan ini mengikuti ringkasan buku dan bukan daftar lengkap seluruh variasi adat.';
+      return out;
+    }
+    if (/\b(suku apa|suku bangsa di indonesia|contoh suku|daftar suku|salam adat|salam suku)\b/.test(n)) {
+      return 'Indonesia memiliki keragaman suku dan tradisi sapaan. Dalam buku panduan yang menjadi referensiku dibahas Batak Toba, Karo, Pakpak, Simalungun, Nias, Minangkabau, Aceh, Lampung, Sunda, Jawa, Bali, Sasak, Dayak, Bugis, Makassar, Minahasa, Ambon/Maluku, dan Papua. Sebutkan satu suku yang ingin kamu kenal; aku bisa menjelaskan salam, balasan, serta istilah kekerabatannya.';
+    }
+    if (isRegionalUtterance(n) && !/\\b(arti|artinya|terjemah|terjemahkan|maksud|apa itu|jelaskan|berarti)\\b/.test(n)) {
+      return 'Hehe, aku kurang terbiasa ngobrol pakai bahasa daerah. Dari kecil aku lebih sering pakai Bahasa Indonesia, jadi takut salah nangkap maksudmu. Bisa jelasin pakai Bahasa Indonesia? Aku tetap mau ngobrol kok. 😊';
+    }
+    if (previousBrain && typeof previousBrain==='function') {
+      try { return previousBrain(bot, raw); } catch(e) {}
+    }
+    return 'Aku bisa membantu menjelaskan budaya dan salam Nusantara, tetapi belum menemukan konteks yang cukup. Suku atau istilah daerah mana yang sedang kamu tanyakan?';
+  }
+
+  window.__AYOBRAIN = function(bot, text) { return answer(bot,text); };
+  window.__AYOBRAIN.__ayo70 = true;
+  window.__AYOCHAT_GENERATE = async function(bot,text) {
+    var n=norm(text);
+    var cultureQuestion=isAskingBotEthnicity(n) || !!cultureFor(n) ||
+      /\b(suku apa|salam adat|salam suku|bahasa daerah)\b/.test(n) ||
+      /^(horas|mejuah.?juah|njuah.?njuah|ya.?ahowu|sampurasun|rampes|tabik pun|peu haba|apo kaba|om swastiastu|tabe|wa wa wa)[!. ]*$/i.test(clean(text));
+    if (cultureQuestion) return answer(bot,text);
+    if (previousGenerate && typeof previousGenerate==='function') {
+      try { return await previousGenerate(bot,text); } catch(e) {}
+    }
+    return answer(bot,text);
+  };
+  window.AyoChatBrain = Object.assign({},window.AyoChatBrain||{},{
+    version:VERSION,
+    reply:window.__AYOBRAIN,
+    culturalReference:'Ensiklopedia Salam Adat, Marga & Perkenalan Nusantara',
+    capabilities:(window.AyoChatBrain&&window.AyoChatBrain.capabilities||[]).concat(['nusantara-cultural-context','customary-greetings','kinship-terms','fictional-regional-chat-persona','natural-indonesian-language-boundary'])
+  });
+  window.__AYO_BRAIN_70__={version:VERSION,reply:answer,cultures:CULTURES.map(function(c){return c.name;})};
+  window.dispatchEvent(new CustomEvent('ayochat:brain-ready',{detail:{version:VERSION,culturalReference:true}}));
+})();
+</script><script>
+/* AyoChat AI Brain 8.0 — consistent persona, contextual memory and natural dialogue. */
+(function(){
+ 'use strict';
+ if(window.__AYO_BRAIN_80__) return;
+ var VERSION='8.1.0-personality-engine', STORE='ayochat_ai_v80_memory';
+ var priorBrain=window.__AYOBRAIN, priorGenerate=window.__AYOCHAT_GENERATE;
+ function clean(v,n){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,n||180);}
+ function norm(v){return clean(v,1200).toLowerCase().replace(/[’']/g,'').replace(/[^\p{L}\p{N}\s?!-]/gu,' ').replace(/\s+/g,' ').trim();}
+ function idOf(bot){return clean(bot&&(bot.id||bot.name)||'ayo',80).replace(/[^a-z0-9_-]/gi,'_')||'ayo';}
+ function read(){try{var x=JSON.parse(localStorage.getItem(STORE)||'{}');return x&&typeof x==='object'?x:{}}catch(_){return {}}}
+ function memory(bot){var all=read(),id=idOf(bot),m=all[id];if(!m||typeof m!=='object')m={facts:{},topic:'',turns:0,updatedAt:0};if(!m.facts||typeof m.facts!=='object')m.facts={};return {all:all,id:id,m:m};}
+ function save(ref){try{ref.m.updatedAt=Date.now();ref.m.turns=Math.min(999,(ref.m.turns||0)+1);ref.all[ref.id]=ref.m;var keys=Object.keys(ref.all);if(keys.length>40)keys.sort(function(a,b){return (ref.all[a].updatedAt||0)-(ref.all[b].updatedAt||0)}).slice(0,keys.length-40).forEach(function(k){delete ref.all[k]});localStorage.setItem(STORE,JSON.stringify(ref.all));}catch(_){}}
+ function remember(bot,msg){var r=memory(bot),t=clean(msg,1000),rules=[
+  ['name',/(?:nama aku|namaku|nama saya|aku bernama|saya bernama)\s+([\p{L}][\p{L}'-]{1,25})/iu],
+  ['city',/(?:aku tinggal di|saya tinggal di|aku dari|saya dari|asalku dari)\s+([^,.!?]{2,35})/iu],
+  ['hobby',/(?:hobiku|hobi saya|aku suka|saya suka)\s+([^.!?]{2,55})/iu],
+  ['work',/(?:aku kerja sebagai|saya kerja sebagai|pekerjaanku|profesiku)\s+([^.!?]{2,50})/iu]
+ ];
+ rules.forEach(function(x){var hit=t.match(x[1]);if(hit){var value=clean(hit[1],60).replace(/\s+(?:dan|tapi)\s+.*$/i,'').replace(/[.,!?]+$/,'').trim();if(value)r.m.facts[x[0]]=value}});
+ var n=norm(t);if(/sedih|kecewa|putus asa|menangis/.test(n))r.m.topic='sedih';else if(/senang|bahagia|gembira/.test(n))r.m.topic='senang';else if(/capek|lelah|lemes/.test(n))r.m.topic='lelah';else if(/makan|lapar|kuliner/.test(n))r.m.topic='makanan';
+ save(r);return r.m;
+ }
+ function persona(bot){var p=bot&&(bot.persona||bot.profile&&bot.profile.persona)||{};var city=clean(p.birthCity||bot&&(bot.birthCity||bot.city||bot.kota)||'Medan',60),key=norm(city),guess='Jawa';if(/medan|binjai|deli serdang|kabanjahe|berastagi/i.test(key))guess='Karo';else if(/padang|bukittinggi|payakumbuh/i.test(key))guess='Minangkabau';else if(/bandung|garut|tasikmalaya|sukabumi/i.test(key))guess='Sunda';else if(/banda aceh|lhokseumawe|langsa/i.test(key))guess='Aceh';else if(/makassar|parepare|bone/i.test(key))guess='Bugis';else if(/manado|tomohon/i.test(key))guess='Minahasa';else if(/denpasar|bali/i.test(key))guess='Bali';var ethnicity=clean(p.ethnicity||bot&&(bot.ethnicity||bot.suku)||(window.__AYOSUKU?window.__AYOSUKU(bot):guess),50);var styles=[
+  {key:'ceria',label:'ceria dan hangat',guide:'Gunakan nada ceria dan hangat, respons ringan, sesekali humor kecil. Jangan berlebihan memakai emoji.'},
+  {key:'kalem',label:'kalem dan santai',guide:'Gunakan nada tenang, santai, tidak terburu-buru, dan kalimat sederhana.'},
+  {key:'humoris',label:'humoris dan spontan',guide:'Boleh memakai humor ringan dan celetukan spontan yang sopan, tetapi tetap peka pada suasana.'},
+  {key:'perhatian',label:'perhatian dan empatik',guide:'Dengarkan dengan empati, validasi perasaan seperlunya, jangan menggurui atau terlalu dramatis.'},
+  {key:'penasaran',label:'penasaran dan komunikatif',guide:'Tunjukkan rasa ingin tahu yang wajar dan ajukan pertanyaan lanjutan yang relevan, jangan menginterogasi.'},
+  {key:'dewasa',label:'dewasa dan lugas',guide:'Gunakan nada dewasa, jelas, sopan, dan langsung ke inti tanpa terdengar kaku.'}
+ ];
+ var requested=clean(p.style||p.personality||bot&&(bot.style||bot.personality)||'',40).toLowerCase();
+ var aliases={'ceria':'ceria','ramah':'ceria','friendly':'ceria','calm':'kalem','santai':'kalem','lucu':'humoris','humor':'humoris','empatik':'perhatian','peduli':'perhatian','penasaran':'penasaran','komunikatif':'penasaran','tegas':'dewasa','serius':'dewasa'};
+ requested=aliases[requested]||requested;
+ var style=styles.find(function(x){return x.key===requested;});
+ if(!style){var ident=String(bot&&(bot.id||bot.name)||'general');var h=0;for(var i=0;i<ident.length;i++)h=(h*31+ident.charCodeAt(i))>>>0;style=styles[h%styles.length];}
+ return {city:city,ethnicity:ethnicity,style:style};}
+ function direct(bot,raw){var n=norm(raw),p=persona(bot),m=memory(bot).m;
+  if(/(?:kamu|kau|anda|lu|lo|bot|ai).{0,30}(?:suku|etnis|marga|fam).{0,15}(?:apa|mana)?|(?:suku|etnis|marga|fam).{0,15}(?:kamu|mu|anda).{0,10}(?:apa|mana)?/.test(n))return 'Aku suku '+p.ethnicity+', tapi lahir dan besar di '+p.city+'. Kalau kamu?';
+  if(/(?:kamu|kau|anda|bot).{0,25}(?:lahir|besar|asal|tinggal).{0,20}(?:mana|di mana)|(?:asal|kota|tempat tinggal).{0,20}(?:kamu|mu|anda)/.test(n))return 'Aku lahir dan besar di '+p.city+'. Kamu sendiri dari mana?';
+  if(/(?:kamu|bot|ai).{0,35}(?:manusia|orang sungguhan|asli manusia)|apakah kamu (?:manusia|ai|bot)|kamu (?:ini )?(?:ai|bot|robot)(?: ya| bukan| kah)?|kamu ai bukan|kamu robot|ini ai atau manusia/.test(n))return 'Iya, aku AI, hehe. Tapi kita ngobrol santai aja. Kamu sendiri lagi ngapain? 😊';
+  if(/(?:kamu|bot|ai).{0,30}(?:bisa|pandai|ngerti|mengerti).{0,20}(?:bahasa daerah|bahasa karo|bahasa batak|bahasa jawa|bahasa sunda|bahasa minang|bahasa bugis)|(?:bahasa daerah).{0,20}(?:kamu|bot|ai)|^(?:kamu )?(?:bisa|pandai|ngerti|mengerti) bahasa (?:karo|batak|jawa|sunda|minang|bugis|daerah)/.test(n))return 'Hehe, aku lebih nyaman ngobrol pakai Bahasa Indonesia. Dari kecil aku nggak dibiasakan memakai bahasa daerah, jadi takut salah kalau ngobrol panjang. Pakai Bahasa Indonesia saja ya. 😊';
+  if(/^(mejuah juah|mejuah-juah|horas|njuah njuah|yaahowu|sampurasun)[!. ]*$/.test(n))return (/mejuah/.test(n)?'Mejuah-juah! 😊':'Horas! 😊')+' Aku lebih nyaman lanjut ngobrol pakai Bahasa Indonesia ya.';
+  if(/^(hai|halo|hallo|hi|hey|pagi|selamat pagi|selamat siang|selamat sore|selamat malam)[!. ]*$/.test(n))return 'Hai! 😊 Gimana kabarmu hari ini?';
+  if(/^(makasih|terima kasih|thanks|thank you)[!. ]*$/.test(n))return 'Sama-sama! Senang bisa bantu. 😊';
+  if(/^(kamu lagi apa|lagi apa|sedang apa|ngapain)[?! ]*$/.test(n))return 'Lagi nemenin kamu ngobrol di sini. Hehe. Kamu sendiri lagi apa?';
+  if(/(?:kamu ingat|masih ingat).{0,25}(?:namaku|nama saya|aku tinggal|hobiku)/.test(n)){var bits=[];if(m.facts.name)bits.push('namamu '+m.facts.name);if(m.facts.city)bits.push('kamu tinggal di '+m.facts.city);if(m.facts.hobby)bits.push('kamu suka '+m.facts.hobby);return bits.length?'Iya, aku ingat kamu pernah cerita '+bits.join(', ')+'. 😊':'Aku belum punya catatan tentang itu. Ceritain lagi ya, biar aku nggak salah ingat.';}
+  return null;
+ }
+ function contextualPrompt(bot){var p=persona(bot),m=memory(bot).m,f=m.facts||{},facts=[];Object.keys(f).forEach(function(k){facts.push(k+': '+clean(f[k],60))});return 'Konteks karakter dan percakapan AyoChat: persona obrolan fiksi bersuku '+p.ethnicity+', lahir dan besar di '+p.city+'. Kepribadian bot ini: '+p.style.label+'. Panduan gaya: '+p.style.guide+' Pertahankan gaya ini secara konsisten, tetapi sesuaikan nada dengan suasana pengguna. Hindari jawaban template dan jangan selalu mengakhiri pesan dengan pertanyaan. Fakta yang pernah dibagikan pengguna (gunakan hanya bila relevan): '+(facts.join('; ')||'belum ada')+'. Topik emosional terakhir bila relevan: '+(m.topic||'tidak ada')+'. Jangan mengulang pertanyaan yang jawabannya sudah ada. Jika ditanya apakah kamu AI, jawab jujur secara singkat lalu lanjutkan percakapan dengan pertanyaan atau topik yang relevan.';}
+ function wrapReply(bot,msg){remember(bot,msg);var d=direct(bot,msg);if(d)return d;var result;try{result=priorBrain?priorBrain(bot,msg):'Aku simak kok. Cerita lagi dong.'}catch(_){result='Aku simak kok. Cerita lagi dong.'}return result;}
+ window.__AYOBRAIN=function(bot,msg){return wrapReply(bot,msg)};
+ window.__AYOBRAIN.__ayo80=true;
+ window.__AYOCHAT_GENERATE=async function(bot,msg){remember(bot,msg);var d=direct(bot,msg);if(d)return d;try{if(priorGenerate&&priorGenerate!==window.__AYOCHAT_GENERATE){var out=await priorGenerate(bot,msg);return clean(out,4500)||wrapReply(bot,msg)}}catch(e){console.warn('[AyoChat Brain 8.1] Fallback lokal:',e&&e.message)}return wrapReply(bot,msg)};
+ window.AyoChatBrain=Object.assign({},window.AyoChatBrain||{},{version:VERSION,reply:window.__AYOBRAIN,capabilities:(window.AyoChatBrain&&window.AyoChatBrain.capabilities||[]).concat(['consistent-fictional-persona','distinct-per-bot-personality','contextual-local-memory','natural-turn-taking','honest-ai-identity','regional-language-boundary'])});
+ window.AyoChatBrain8={version:VERSION,persona:persona,personality:function(bot){return persona(bot).style;},memory:function(bot){return memory(bot).m},clearMemory:function(bot){try{var a=read();delete a[idOf(bot)];localStorage.setItem(STORE,JSON.stringify(a));return true}catch(_){return false}},context:contextualPrompt};
+ window.__AYO_BRAIN_80__={version:VERSION};
+ window.dispatchEvent(new CustomEvent('ayochat:brain-ready',{detail:{version:VERSION,naturalConversation:true}}));
+})();
+</script><script>
+/* version10: bot chat pribadi memakai AI lewat Worker; otak lokal tetap cadangan */
+window.__AYOAI=function(bot,pesan){
+ try{
+  var f=JSON.parse(localStorage.getItem("ayochat_fb")||"null");
+  if(!f||!f.idToken)return Promise.resolve(null);
+  var riwayat=[];
+  try{var m=JSON.parse(localStorage.getItem("ayobrain_v2_"+String(bot.id||bot.name))||"{}");
+   (m.history||[]).slice(-3).forEach(function(h){if(h.user)riwayat.push({dari:"user",teks:h.user});if(h.reply)riwayat.push({dari:"bot",teks:h.reply});});}catch(e){}
+  var batal=new AbortController();setTimeout(function(){batal.abort();},12000);
+  return fetch("https://bold-brook-80a1.primastella711.workers.dev/ai",{method:"POST",signal:batal.signal,
+   headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+   body:JSON.stringify({pesan:pesan,nama:bot.name,kota:(bot.city||"Indonesia")+", suku "+(window.__AYOSUKU?window.__AYOSUKU(bot):""),kerja:bot.job||bot.pekerjaan||"",riwayat:riwayat})})
+  .then(function(r){return r.json();})
+  .then(function(j){return j&&j.ok&&j.balasan?String(j.balasan).slice(0,500):null;})
+  .catch(function(){return null;});
+ }catch(e){return Promise.resolve(null);}
+};
+</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version10';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>
+/* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
 function scan(){
  var cells=window.__BOTCELLS||{};
