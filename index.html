@@ -5618,5 +5618,50 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi21 posting foto</div></body>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi22 beranda rapi</div>
+<style>
+section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
+section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
+</style>
+<script>
+// pagi22: urutan Beranda = Cerita Hari Ini, Bintang Kita (kecil), Postingan Sorotan, footer. Sisanya disembunyikan.
+(function(){
+ var FOOTER='<div><span style="color:#e91e4d;font-weight:800">Ayo</span><span style="color:#0d9488;font-weight:800">Chat</span> · kenalan, cari jodoh &amp; video pendek</div>'
+ +'<div>💡 Video asli wajah sendiri berpeluang dapat gift &amp; iklan</div>'
+ +'<div>📩 Kontak resmi admin: <a href="mailto:admin@ayochat.my.id" style="color:#0d9488;font-weight:800">admin@ayochat.my.id</a> · tanya lewat chat @AyoChat · pengumuman resmi hanya dari @AyoInfo. Admin tidak pernah meminta kata sandi atau kode OTP.</div>'
+ +'<div>© 2026 ayochat.my.id</div>';
+ function tata(){
+  var cerita=document.querySelector('section[aria-label="Cerita Hari Ini"]');
+  var bintang=document.querySelector('section[aria-label="Bintang Kita Minggu Ini"]');
+  if(!cerita||!bintang) return;
+  var main=cerita.parentNode; if(!main) return;
+  // 1 Cerita paling atas (sesudah h1 sr-only), 2 Bintang sesudahnya
+  if(cerita.previousElementSibling && cerita.previousElementSibling.tagName!=='H1') main.insertBefore(cerita, main.children[1]||null);
+  if(bintang.previousElementSibling!==cerita) main.insertBefore(bintang, cerita.nextSibling);
+  // 3 Postingan Sorotan sesudah Bintang
+  var feed=document.getElementById('feed-beranda');
+  var last=bintang;
+  if(feed){
+    var h=feed.querySelector('h2'); if(h&&h.textContent!=='⭐ Postingan Sorotan') h.textContent='⭐ Postingan Sorotan';
+    if(feed.previousElementSibling!==bintang) main.insertBefore(feed, bintang.nextSibling);
+    feed.style.display='';
+    last=feed;
+  }
+  // footer paling bawah
+  var foot=document.getElementById('footer-beranda');
+  if(!foot){foot=document.createElement('footer');foot.id='footer-beranda';
+    foot.style.cssText='margin-top:16px;padding:2px 14px 8px;text-align:center;color:#9ca3af;font-size:11px;font-weight:600;line-height:1.7';
+    foot.innerHTML=FOOTER;}
+  if(foot.previousElementSibling!==last) main.insertBefore(foot, last.nextSibling);
+  // sembunyikan semua sesudah footer (Cerita Video dll) + hentikan videonya biar hemat kuota
+  var el=foot.nextElementSibling;
+  while(el){ el.style.display='none';
+    el.querySelectorAll&&el.querySelectorAll('video').forEach(function(v){try{v.pause();v.removeAttribute('autoplay');v.preload='none';}catch(e){}});
+    if(el.tagName==='VIDEO'){try{el.pause();}catch(e){}}
+    el=el.nextElementSibling; }
+ }
+ setInterval(tata,700); tata();
+})();
+</script>
+</body>
 </html>
