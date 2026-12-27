@@ -5645,7 +5645,7 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi36 pengaturan benar</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi37 atas tidak kepotong</div>
 <style>
 section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
 section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
@@ -6495,6 +6495,44 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
   tab.querySelector("#p36-umum").onclick=function(){tampil("umum");};
   tab.querySelector("#p36-premium").onclick=function(){tampil("premium");};
   tampil("umum");
+ }
+ setInterval(proses,500);
+})();
+</script>
+
+<script>
+// pagi37: judul + tab Pengaturan nempel di atas, tombol tutup selalu kelihatan
+(function(){
+ function proses(){
+  var h2=null;
+  document.querySelectorAll("h2").forEach(function(h){
+   if(h.textContent.trim()==="Pengaturan & Privasi")h2=h;
+  });
+  var tutup=document.getElementById("p37-tutup");
+  if(!h2){if(tutup)tutup.remove();return;}
+  var header=h2.parentElement,sheet=header.parentElement;
+  if(sheet&&!sheet.dataset.p37){
+   sheet.dataset.p37="1";
+   sheet.style.maxHeight="calc(100dvh - 6px)";
+   header.style.position="sticky";header.style.top="0";header.style.zIndex="40";
+   var tab=document.getElementById("p36-umum");
+   if(tab){
+    var wrap=tab.parentElement.parentElement;
+    wrap.style.position="sticky";wrap.style.top="58px";wrap.style.zIndex="39";
+    wrap.style.background="#fff";wrap.style.paddingTop="6px";wrap.style.paddingBottom="6px";
+   }
+  }
+  if(!tutup){
+   var x=document.createElement("button");
+   x.id="p37-tutup";x.textContent="✕ Tutup";
+   x.style.cssText="position:fixed;right:12px;top:118px;z-index:99999;border:0;border-radius:999px;background:#17131a;color:#fff;font-weight:800;padding:11px 18px;box-shadow:0 6px 20px rgba(0,0,0,.35)";
+   x.onclick=function(){
+    var asli=header.querySelector('button[aria-label="Tutup"]');
+    if(asli)asli.click();
+    x.remove();
+   };
+   document.body.appendChild(x);
+  }
  }
  setInterval(proses,500);
 })();
