@@ -5645,7 +5645,7 @@ setInterval(gambar,900);setTimeout(gambar,600);
 setTimeout(ambil,2000);setInterval(ambil,45000);
 })();
 </script>
-<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi32 tanda jabatan</div>
+<div style="position:fixed;left:8px;bottom:8px;z-index:40;pointer-events:none;font:700 11px system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)">versi 27.12 pagi33 umum premium + upload foto</div>
 <style>
 section[aria-label="Bintang Kita Minggu Ini"] button{width:118px !important}
 section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;height:118px !important;object-fit:cover !important}
@@ -6268,6 +6268,166 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
   }).catch(function(){});
  });
  obs.observe(document.body,{childList:true});
+})();
+</script>
+
+<script>
+// pagi33: Pengaturan 2 tab Umum/Premium + upload foto profil & sampul dari galeri HP
+(function(){
+ var CLOUD="jjbl2v4m",PRESET="ayochat_video";
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function namaSaya(){try{return (JSON.parse(localStorage.getItem("ayochat_sesi")||"{}").name)||"";}catch(e){return "";}}
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+
+ // ---------- upload foto ----------
+ function simpanKeServer(field,url){
+  var nama=namaSaya(),f=fb();if(!nama||!f||!f.idToken)return;
+  var h={"Authorization":"Bearer "+f.idToken,"Content-Type":"application/json"};
+  fetch(API+"/profil?pageSize=50",{headers:h}).then(function(r){return r.json();}).then(function(j){
+   (j.documents||[]).forEach(function(d){
+    var n=((d.fields||{}).nama||{}).stringValue||"";
+    if(n.toLowerCase()!==nama.toLowerCase())return;
+    var body={fields:{}};body.fields[field]={stringValue:url};
+    fetch("https://firestore.googleapis.com/v1/"+d.name+"?updateMask.fieldPaths="+field,
+     {method:"PATCH",headers:h,body:JSON.stringify(body)}).catch(function(){});
+   });
+  }).catch(function(){});
+ }
+ function pilihFoto(jenis){
+  var inp=document.createElement("input");
+  inp.type="file";inp.accept="image/*";
+  inp.onchange=function(){
+   var file=inp.files&&inp.files[0];if(!file)return;
+   var fd=new FormData();fd.append("file",file);fd.append("upload_preset",PRESET);
+   fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/image/upload",{method:"POST",body:fd})
+   .then(function(r){return r.json();}).then(function(j){
+    if(!j.secure_url){alert("Upload gagal, coba lagi ya");return;}
+    if(jenis==="profil"){localStorage.setItem("ayochat_foto_saya",j.secure_url);simpanKeServer("foto",j.secure_url);}
+    else{localStorage.setItem("ayochat_sampul_saya",j.secure_url);simpanKeServer("sampul",j.secure_url);}
+    terapkanFoto();alert(jenis==="profil"?"Foto profil terpasang ✓":"Foto sampul terpasang ✓");
+   }).catch(function(){alert("Upload gagal, cek internet lalu coba lagi");});
+  };
+  inp.click();
+ }
+ function terapkanFoto(){
+  var nama=namaSaya();if(!nama)return;
+  var foto=localStorage.getItem("ayochat_foto_saya")||"";
+  var sampul=localStorage.getItem("ayochat_sampul_saya")||"";
+  if(foto)document.querySelectorAll("img").forEach(function(im){
+   var r=im.getBoundingClientRect();
+   if(r.width<90||r.width>190||Math.abs(r.width-r.height)>14)return;
+   var p=im.closest("div");var teks=p&&p.parentElement?p.parentElement.textContent:"";
+   if(teks.indexOf(nama)>=0&&im.src!==foto)im.src=foto;
+  });
+  if(sampul)document.querySelectorAll("div").forEach(function(d){
+   var r=d.getBoundingClientRect();
+   if(r.width>300&&r.height>120&&r.height<260&&r.top<320){
+    var bg=getComputedStyle(d).backgroundImage;
+    if(bg.indexOf("gradient")>=0&&d.dataset.sampul!==sampul){
+     d.dataset.sampul=sampul;
+     d.style.backgroundImage="url("+sampul+")";
+     d.style.backgroundSize="cover";d.style.backgroundPosition="center";
+    }
+   }
+  });
+ }
+ setInterval(terapkanFoto,1200);
+ // tombol kamera di profil: kanan = sampul, dekat foto bulat = profil
+ document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.textContent.trim()!=="📷")return;
+  var r=b.getBoundingClientRect();
+  e.preventDefault();e.stopPropagation();
+  pilihFoto(r.left>window.innerWidth*0.62?"sampul":"profil");
+ },true);
+
+ // ---------- sheet: edit profil + pengaturan ----------
+ function baris(judul,ket,ikon){
+  return '<div style="display:flex;gap:12px;align-items:center;background:#fff5f7;border:1px solid #fbe3ea;border-radius:18px;padding:14px 16px;margin-top:10px">'
+   +'<div style="font-size:20px">'+ikon+'</div><div><div style="font-weight:800;font-size:15px">'+judul+'</div>'
+   +'<div style="font-size:12.5px;color:#6b7280">'+ket+'</div></div></div>';
+ }
+ function prosesSheet(){
+  document.querySelectorAll("div").forEach(function(d){
+   if(d.dataset.p33)return;
+   var teks=d.textContent||"";
+   // Edit Profil: tambah tombol upload
+   if(teks.indexOf("Edit Profil & Sampul")>=0&&teks.indexOf("FOTO SAMPUL")>=0&&d.querySelector("input")){
+    var label=null;
+    d.querySelectorAll("*").forEach(function(x){if(!label&&x.children.length===0&&x.textContent.indexOf("FOTO SAMPUL")===0)label=x;});
+    if(!label)return;
+    d.dataset.p33="1";
+    var wrap=document.createElement("div");
+    wrap.innerHTML='<div style="display:flex;gap:10px;margin:14px 0 4px">'
+     +'<button id="p33-up-profil" style="flex:1;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:800;padding:13px 6px">📷 Upload Foto Profil</button>'
+     +'<button id="p33-up-sampul" style="flex:1;border:0;border-radius:999px;background:#0d9488;color:#fff;font-weight:800;padding:13px 6px">🖼️ Upload Foto Sampul</button></div>'
+     +'<div style="font-size:12px;color:#6b7280">Ambil langsung dari galeri HP kamu.</div>';
+    label.parentNode.insertBefore(wrap,label);
+    wrap.querySelector("#p33-up-profil").onclick=function(){pilihFoto("profil");};
+    wrap.querySelector("#p33-up-sampul").onclick=function(){pilihFoto("sampul");};
+    d.querySelectorAll("p").forEach(function(p){
+     if(p.textContent.indexOf("Upload foto baru belum")>=0)
+      p.textContent="Atau ketuk foto di bawah untuk jadi sampul, ketuk lagi untuk melepas.";
+    });
+   }
+   // Pengaturan: 2 tab Umum / Premium
+   if(teks.indexOf("Pengaturan & Privasi")>=0&&teks.indexOf("Keluar Akun")>=0&&teks.indexOf("Tampil online")>=0){
+    var judulEl=null;
+    d.querySelectorAll("*").forEach(function(x){if(!judulEl&&x.children.length===0&&x.textContent.trim()==="Pengaturan & Privasi")judulEl=x;});
+    if(!judulEl)return;
+    // naik ke wadah sheet yang memuat semua baris
+    var sheet=d;
+    if(sheet.querySelectorAll(":scope > *").length<3)return;
+    d.dataset.p33="1";
+    var anak=Array.prototype.slice.call(sheet.children);
+    function golongan(el){
+     var t=el.textContent||"";
+     if(t.indexOf("Pengaturan & Privasi")>=0)return "atas";
+     if(t.indexOf("Keluar Akun")>=0)return "bawah";
+     if(t.indexOf("Tampil online")>=0||t.indexOf("Sembunyikan jarak")>=0)return "premium";
+     return "umum";
+    }
+    var tab=document.createElement("div");
+    tab.innerHTML='<div style="display:flex;gap:8px;margin:14px 0 4px">'
+     +'<button id="p33-tab-umum" style="flex:1;border:0;border-radius:999px;padding:13px;font-weight:800;background:#0d9488;color:#fff">👤 Umum</button>'
+     +'<button id="p33-tab-premium" style="flex:1;border:0;border-radius:999px;padding:13px;font-weight:800;background:#fef3c7;color:#92400e">👑 Premium</button></div>'
+     +'<div id="p33-isi-umum">'
+     +baris("Chat & sapa member","Chat umum, saling suka, sapa duluan","💬")
+     +baris("Posting & video","Posting teks/foto, upload video Cerita Hari Ini","📝")
+     +baris("Gift & koin","Kirim gift, kumpulkan koin, claim bonus","🎁")
+     +baris("Ajak teman","Link referral, bonus Rp10.000 per teman Premium","👥")
+     +'</div>'
+     +'<div id="p33-isi-premium" style="display:none">'
+     +baris("Sembunyikan lokasi & jarak saya","Tidak muncul di Terdekat orang lain","📍")
+     +baris("Sembunyikan status online","Orang tidak tahu kamu lagi online","🟢")
+     +baris("Tanda dibaca & sedang mengetik","Lihat ✓✓ Dibaca dan siapa lagi mengetik","✓✓")
+     +baris("Lihat siapa menyukai kamu","Foto tidak blur, tahu siapa yang suka","💗")
+     +baris("Chat tanpa saling suka","Sapa siapa saja, tanpa batas chat bot","👑")
+     +baris("Profil tampil di atas","Lebih sering muncul di Cari Jodoh & Terdekat","⬆️")
+     +'</div>';
+    // sisipkan tab sesudah baris judul
+    var barisJudul=anak.filter(function(el){return golongan(el)==="atas";})[0];
+    if(barisJudul&&barisJudul.nextSibling)sheet.insertBefore(tab,barisJudul.nextSibling);
+    else sheet.insertBefore(tab,sheet.firstChild);
+    function tampil(mana){
+     anak.forEach(function(el){
+      var g=golongan(el);
+      el.style.display=(g==="atas"||g==="bawah"||g===mana)?"":"none";
+     });
+     tab.querySelector("#p33-isi-umum").style.display=mana==="umum"?"":"none";
+     tab.querySelector("#p33-isi-premium").style.display=mana==="premium"?"":"none";
+     var bu=tab.querySelector("#p33-tab-umum"),bp=tab.querySelector("#p33-tab-premium");
+     bu.style.background=mana==="umum"?"#0d9488":"#eef2f7";bu.style.color=mana==="umum"?"#fff":"#64748b";
+     bp.style.background=mana==="premium"?"linear-gradient(135deg,#f59e0b,#fbbf24)":"#fef3c7";
+     bp.style.color=mana==="premium"?"#451a03":"#92400e";
+    }
+    tab.querySelector("#p33-tab-umum").onclick=function(){tampil("umum");};
+    tab.querySelector("#p33-tab-premium").onclick=function(){tampil("premium");};
+    tampil("umum");
+   }
+  });
+ }
+ setInterval(prosesSheet,700);
 })();
 </script>
 </body>
