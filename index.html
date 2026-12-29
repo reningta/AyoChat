@@ -5560,6 +5560,14 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
     +(mine.length?mine.slice(0,30).map(kartu).join(""):'<div style="padding:18px 12px;text-align:center;color:#6b7280;background:#f9fafb;border-radius:16px;font-size:13px">Belum ada postingan. Mulai bagikan cerita atau foto pertamamu.</div>');
    kelola.parentNode.insertBefore(d,kelola.nextSibling);
   }
+  var bintang=document.querySelector('section[aria-label="Bintang Kita Minggu Ini"]');
+  if(bintang&&list.length){
+   var feed=document.getElementById("feed-beranda");
+   var html='<h2 style="font-size:17px;font-weight:800;margin:10px 0 0">⭐ Postingan Sorotan</h2>'+list.slice(0,20).map(kartu).join("");
+   if(!feed){feed=document.createElement("section");feed.id="feed-beranda";feed.style.cssText="padding:6px 16px 0";bintang.parentNode.insertBefore(feed,bintang.nextSibling);}
+   if(feed.innerHTML!==html)feed.innerHTML=html;
+   feed.style.display="";
+  }
  }
  function segarkan(){gambar();}
  function ambil(){
@@ -8651,7 +8659,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version56';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version57';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
