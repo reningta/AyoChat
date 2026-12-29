@@ -5517,7 +5517,7 @@ function kartu(p){
  var tgl="";try{tgl=new Date(p.waktu).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}catch(e){}
  var av=p.avatar&&p.avatar.indexOf("http")===0?'<img src="'+esc(p.avatar)+'" style="width:42px;height:42px;border-radius:999px;object-fit:cover">'
   :'<span style="width:42px;height:42px;border-radius:999px;background:linear-gradient(135deg,#e91e4d,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:0 0 auto">'+esc((p.nama||"?").charAt(0).toUpperCase())+'</span>';
- return '<article style="background:#fff;border:1px solid #f3e8ee;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)">'
+ return '<article data-ayo-uid="'+esc(p.uid||"")+'" style="background:#fff;border:1px solid #f3e8ee;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.04)">'
  +'<div style="display:flex;gap:10px;align-items:center">'+av+'<div><div style="font-weight:800;font-size:14.5px">'+esc(p.nama)+'</div>'
  +'<div style="font-size:12px;color:#6b7280;font-weight:600">🌐 Publik · '+esc(tgl)+'</div></div></div>'
  +(p.teks?'<div style="margin-top:9px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(p.teks)+'</div>':'')
@@ -5536,7 +5536,7 @@ function gambar(){
  // Profil: sesudah tombol Kelola postingan, postingan sendiri saja
  var btns=document.querySelectorAll("button"),kelola=null;
  btns.forEach(function(b){if(b.textContent.indexOf("Kelola postingan")>=0)kelola=b;});
- var mine=list.filter(function(p){return p.nama.toLowerCase()===namaSaya().toLowerCase();});
+ var mine=list.filter(function(p){return (fb()&&fb().uid&&p.uid)?p.uid===fb().uid:p.nama.toLowerCase()===namaSaya().toLowerCase();});
  if(kelola&&mine.length&&!document.getElementById("feed-profil")){
   var d2=document.createElement("div");d2.id="feed-profil";
   d2.innerHTML=mine.slice(0,20).map(kartu).join("");
@@ -5550,7 +5550,7 @@ function ambil(){
  .then(function(r){return r.json();}).then(function(j){
   if(!j.documents)return;
   online=j.documents.map(function(d){var fl=d.fields||{};function g(k){return (fl[k]||{}).stringValue||"";}
-   return {nama:g("nama"),teks:g("teks"),foto:g("foto"),avatar:g("avatar"),waktu:(fl.waktu||{}).timestampValue||""};});
+   return {uid:g("uid"),nama:g("nama"),teks:g("teks"),foto:g("foto"),avatar:g("avatar"),waktu:(fl.waktu||{}).timestampValue||""};});
   segarkan();
  }).catch(function(){});
 }
@@ -5610,7 +5610,7 @@ function bukaKotak(avatar){
   if(!isi&&!fotoFile){alert("Tulis sesuatu atau tambahkan foto dulu ya.");return;}
   var btn=ov.querySelector("#kp-kirim");btn.disabled=true;btn.textContent=fotoFile?"Mengunggah foto...":"Memposting...";
   unggahFoto(function(fotoUrl){
-   var p={nama:namaSaya(),teks:isi,foto:fotoUrl,avatar:avatar||"",waktu:new Date().toISOString()};
+   var p={uid:(fb()||{}).uid||"",nama:namaSaya(),teks:isi,foto:fotoUrl,avatar:avatar||"",waktu:new Date().toISOString()};
    lokal.unshift(p);lokal=lokal.slice(0,30);
    try{localStorage.setItem("ayochat_postingan_lokal",JSON.stringify(lokal));}catch(e){}
    ov.remove();segarkan();
@@ -5978,13 +5978,13 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
   });
   if(!nama)return;
   var img=kepala.querySelector("img");
-  bukaProfil(nama,img?img.src:"");
+  bukaProfil(nama,img?img.src:"",(kepala.closest("article")||{}).dataset?.ayoUid||"");
  },true);
- function bukaProfil(nama,avatar){
+ function bukaProfil(nama,avatar,uid){
   var lama=document.getElementById("profil-orang"); if(lama)lama.remove();
   var disukai=[];try{disukai=JSON.parse(localStorage.getItem("ayochat_disukai")||"[]");}catch(e){}
   var sudah=disukai.indexOf(nama)>=0;
-  var ov=document.createElement("div");ov.id="profil-orang";
+  var ov=document.createElement("div");ov.id="profil-orang";ov.dataset.ayoUid=uid||"";
   ov.style.cssText="position:fixed;inset:0;z-index:99999;background:#fff8fb;color:#111827;overflow-y:auto;font-family:system-ui";
   ov.innerHTML=
    '<div style="height:150px;background:linear-gradient(135deg,#e91e4d,#0d9488);position:relative">'
@@ -6014,15 +6014,15 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
   };
   // kota & foto dari koleksi profil
   var f=fb();var h=f&&f.idToken?{"Authorization":"Bearer "+f.idToken}:{};
-  fetch(API+"/profil?pageSize=50",{headers:h}).then(function(r){return r.json();}).then(function(j){
-   (j.documents||[]).forEach(function(d){var fl=d.fields||{};
-    if(((fl.nama||{}).stringValue||"").toLowerCase()!==nama.toLowerCase())return;
+  fetch(API+"/profil"+(uid?"/"+encodeURIComponent(uid):"?pageSize=50"),{headers:h}).then(function(r){return r.json();}).then(function(j){
+   (j.documents||(j.fields?[j]:[])).forEach(function(d){var fl=d.fields||{};
+    if(!uid&&((fl.nama||{}).stringValue||"").toLowerCase()!==nama.toLowerCase())return;
     var kota=(fl.kota||{}).stringValue||"";
     var status=(fl.bio||{}).stringValue||(fl.status||{}).stringValue||"";
     var els=ov.querySelector("#po-status"); if(els&&status)els.textContent=status;
     var el=ov.querySelector("#po-kota"); if(el&&kota)el.textContent="📍 "+kota;
     var foto=(fl.foto||{}).stringValue||"";
-    var av=ov.querySelector("#po-avatar");
+    var av=ov.querySelector("#po-avatar")||ov.querySelector("img");
     if(av&&foto.indexOf("http")===0){var im=document.createElement("img");im.src=foto;
      im.style.cssText="width:92px;height:92px;border-radius:999px;object-fit:cover;border:4px solid #fff;display:block";
      av.parentNode.replaceChild(im,av);}
@@ -6033,8 +6033,8 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
    var box=ov.querySelector("#po-postingan"); if(!box)return;
    var list=(j.documents||[]).map(function(d){var fl=d.fields||{};
     function g(k){return (fl[k]||{}).stringValue||"";}
-    return {nama:g("nama"),teks:g("teks"),foto:g("foto"),waktu:(fl.waktu||{}).timestampValue||""};})
-    .filter(function(p){return p.nama.toLowerCase()===nama.toLowerCase();});
+    return {uid:g("uid"),nama:g("nama"),teks:g("teks"),foto:g("foto"),waktu:(fl.waktu||{}).timestampValue||""};})
+    .filter(function(p){return uid?p.uid===uid:p.nama.toLowerCase()===nama.toLowerCase();});
    if(!list.length){box.innerHTML='<div style="color:#6b7280;font-size:13px;font-weight:600;padding:10px 0">Belum ada postingan.</div>';return;}
    box.innerHTML=list.map(function(p){
     var tgl="";try{tgl=new Date(p.waktu).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}catch(e){}
@@ -6133,8 +6133,8 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
   ambil("postingan",function(docs){
    var mine=docs.map(function(d){var fl=d.fields||{};
     function g(k){return (fl[k]||{}).stringValue||"";}
-    return {nama:g("nama"),foto:g("foto")};})
-    .filter(function(p){return p.nama.toLowerCase()===nama.toLowerCase();});
+    return {uid:g("uid"),nama:g("nama"),foto:g("foto")};})
+    .filter(function(p){return ov.dataset.ayoUid?p.uid===ov.dataset.ayoUid:p.nama.toLowerCase()===nama.toLowerCase();});
    var el=box.querySelector("#po-n-post"); if(el)el.textContent=mine.length;
    var fotos=mine.filter(function(p){return p.foto&&p.foto.indexOf("http")===0;});
    var gf=box.querySelector("#po-galeri-foto");
@@ -6163,31 +6163,7 @@ section[aria-label="Bintang Kita Minggu Ini"] img{aspect-ratio:1/1 !important;he
 </script>
 
 <script>
-// pagi30b: foto profil di Menu Saya mengikuti akun yang masuk
-(function(){
- function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");return s.name||"";}catch(e){return "";}}
- function perbaiki(){
-  var nama=namaSaya(); if(!nama||nama==="st3v33n")return;
-  var foto="";try{foto=localStorage.getItem("ayochat_foto_saya")||"";}catch(e){}
-  document.querySelectorAll("img").forEach(function(im){
-   var r=im.getBoundingClientRect();
-   if(r.width<90||r.width>190)return;
-   if(Math.abs(r.width-r.height)>14)return;
-   var dekat=im.closest("div");
-   var teks=dekat&&dekat.parentElement?dekat.parentElement.textContent:"";
-   if(teks.indexOf(nama)<0)return;
-   if(foto&&im.src!==foto)im.src=foto;
-   else if(!foto&&!im.dataset.diganti){
-    im.dataset.diganti="1";
-    var sp=document.createElement("span");
-    sp.textContent=nama.charAt(0).toUpperCase();
-    sp.style.cssText="width:"+r.width+"px;height:"+r.height+"px;border-radius:999px;background:linear-gradient(135deg,#e91e4d,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:44px";
-    im.parentNode.replaceChild(sp,im);
-   }
-  });
- }
- setInterval(perbaiki,900);
-})();
+/* Disabled: unsafe global avatar rewrite; preserve each component's own image. */
 </script>
 
 <script>
@@ -8498,24 +8474,7 @@ document.addEventListener("click",function(e){
 })();
 </script>
 <script>
-(function(){
- function samakan(){
-  var foto=null;
-  try{foto=localStorage.getItem("ayochat_foto_saya");}catch(e){}
-  if(!foto)return;
-  document.querySelectorAll("img.rounded-full").forEach(function(img){
-   if(img.src===foto)return;
-   var el=img,ok=false;
-   for(var i=0;i<4&&el;i++){
-    var t=el.textContent||"";
-    if(t.indexOf("st3v33n")>=0||t.indexOf("Apa yang kamu pikirkan")>=0){ok=true;break;}
-    el=el.parentElement;
-   }
-   if(ok)img.src=foto;
-  });
- }
- setInterval(samakan,1000); setTimeout(samakan,500);
-})();
+/* Disabled: unsafe global avatar rewrite; preserve each component's own image. */
 </script>
 <script>
 /* version39: Dompet Hadiah + hadiah login 7 hari pertama, klaim setelah 5 menit online */
@@ -8761,7 +8720,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version50';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version51';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
 /* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
