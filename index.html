@@ -8738,7 +8738,30 @@ document.addEventListener("click",function(e){
  setInterval(pasang,400); setTimeout(pasang,300);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version49';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>
+/* version50: tombol keluar melayang untuk panel notifikasi */
+(function(){
+ var btn=document.createElement("button");
+ btn.textContent="✕ Keluar";
+ btn.style.cssText="position:fixed;top:118px;right:14px;z-index:10001;display:none;background:#e11d63;color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:900;font-size:15px;box-shadow:0 6px 20px rgba(225,29,99,.5);cursor:pointer";
+ btn.onclick=function(){
+  var semua=document.querySelectorAll("button");
+  for(var i=0;i<semua.length;i++){
+   if(semua[i]!==btn&&(semua[i].textContent||"").trim()==="✕"){semua[i].click();break;}
+  }
+ };
+ document.body.appendChild(btn);
+ setInterval(function(){
+  var ada=false,semua=document.querySelectorAll("button");
+  for(var i=0;i<semua.length;i++){
+   var t=(semua[i].textContent||"").trim();
+   if(t==="✓ Sudah dibaca semua"||t==="Tandai Semua Dibaca"){ada=true;break;}
+  }
+  btn.style.display=ada?"block":"none";
+ },400);
+})();
+</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version50';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
 /* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
