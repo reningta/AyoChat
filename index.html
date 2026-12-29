@@ -8586,7 +8586,79 @@ document.addEventListener("click",function(e){
  setInterval(bersihkan,1200);setTimeout(bersihkan,800);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version37';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>
+/* version38: tombol Keluar & Hadiah di kanan, bisa digeser user */
+(function(){
+ function buatBisaGeser(el,kunci){
+  if(!el||el.dataset.v38)return; el.dataset.v38="1";
+  el.style.setProperty("touch-action","none","important");
+  el.style.setProperty("cursor","grab","important");
+  try{
+   var simpan=JSON.parse(localStorage.getItem(kunci)||"null");
+   if(simpan){
+    el.style.setProperty("left",simpan.x+"px","important");
+    el.style.setProperty("top",simpan.y+"px","important");
+    el.style.setProperty("right","auto","important");
+    el.style.setProperty("bottom","auto","important");
+   }
+  }catch(e){}
+  var mulaiX=0,mulaiY=0,awalX=0,awalY=0,geser=false;
+  el.addEventListener("pointerdown",function(e){
+   var r=el.getBoundingClientRect();
+   mulaiX=e.clientX;mulaiY=e.clientY;awalX=r.left;awalY=r.top;geser=false;
+   try{el.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  el.addEventListener("pointermove",function(e){
+   if(!mulaiX&&!mulaiY)return;
+   var dx=e.clientX-mulaiX,dy=e.clientY-mulaiY;
+   if(!geser&&Math.abs(dx)+Math.abs(dy)<8)return;
+   geser=true;
+   var x=Math.max(0,Math.min(window.innerWidth-el.offsetWidth,awalX+dx));
+   var y=Math.max(0,Math.min(window.innerHeight-el.offsetHeight,awalY+dy));
+   el.style.setProperty("left",x+"px","important");
+   el.style.setProperty("top",y+"px","important");
+   el.style.setProperty("right","auto","important");
+   el.style.setProperty("bottom","auto","important");
+   e.preventDefault();
+  });
+  el.addEventListener("pointerup",function(e){
+   if(geser){
+    var r=el.getBoundingClientRect();
+    try{localStorage.setItem(kunci,JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}));}catch(err){}
+    el.dataset.baruGeser="1";
+    setTimeout(function(){delete el.dataset.baruGeser;},350);
+   }
+   mulaiX=0;mulaiY=0;
+  });
+  el.addEventListener("click",function(e){
+   if(el.dataset.baruGeser){e.preventDefault();e.stopPropagation();}
+  },true);
+ }
+ function pasang(){
+  var keluar=document.querySelector('button[aria-label="Kembali ke layar biasa"]');
+  if(keluar&&!localStorage.getItem("ayochat_pos_keluar")){
+   keluar.style.setProperty("left","auto","important");
+   keluar.style.setProperty("right","8px","important");
+   keluar.style.setProperty("top","118px","important");
+  }
+  buatBisaGeser(keluar,"ayochat_pos_keluar");
+  var tombol=document.querySelectorAll("button");
+  for(var i=0;i<tombol.length;i++){
+   if(tombol[i].textContent.trim()==="🎁 Hadiah"){
+    if(!localStorage.getItem("ayochat_pos_hadiah")){
+     tombol[i].style.setProperty("left","auto","important");
+     tombol[i].style.setProperty("right","10px","important");
+     tombol[i].style.setProperty("bottom","96px","important");
+     tombol[i].style.setProperty("top","auto","important");
+    }
+    buatBisaGeser(tombol[i],"ayochat_pos_hadiah");
+   }
+  }
+ }
+ setInterval(pasang,800);setTimeout(pasang,400);
+})();
+</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version38';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
 /* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
