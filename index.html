@@ -8688,21 +8688,27 @@ document.addEventListener("click",function(e){
 })();
 </script>
 <script>
-/* version40: Cari Jodoh foto langsung, baris simbol panah kiri kanan dan garis tiga filter */
+/* version41: Cari Jodoh foto langsung besar, baris simbol panah kiri kanan dan garis tiga filter, tampilan lama dihapus */
 (function(){
+ function cariFilter(){
+  var tombol=document.querySelectorAll("button");
+  for(var i=0;i<tombol.length;i++){
+   if((tombol[i].textContent||"").indexOf("Filter Pencarian")>=0)return tombol[i];
+  }
+  return null;
+ }
  function pasang(){
-  var judul=null,els=document.querySelectorAll("h1,h2,div,span");
-  for(var i=0;i<els.length;i++){
-   if(els[i].children.length===0&&(els[i].textContent||"").trim()==="Cari Jodoh"){judul=els[i];break;}
-  }
-  if(!judul)return;
-  var filterBtn=null,tombol=document.querySelectorAll("button");
-  for(var j=0;j<tombol.length;j++){
-   if((tombol[j].textContent||"").indexOf("Filter Pencarian")>=0){filterBtn=tombol[j];break;}
-  }
+  var filterBtn=cariFilter();
   if(!filterBtn)return;
-  filterBtn.style.display="none";
   var wadah=filterBtn.parentElement;
+  if(!wadah)return;
+  if(!wadah.dataset.acSiap){
+   wadah.dataset.acSiap="1";
+   if(filterBtn.getAttribute("aria-expanded")==="true")filterBtn.click();
+  }
+  filterBtn.style.setProperty("display","none","important");
+  var terbuka=filterBtn.getAttribute("aria-expanded")==="true";
+  wadah.style.setProperty("display",terbuka?"block":"none","important");
   if(document.getElementById("ac-bar-jodoh"))return;
   var bar=document.createElement("div");
   bar.id="ac-bar-jodoh";
@@ -8720,17 +8726,15 @@ document.addEventListener("click",function(e){
    var b=document.querySelector('button[aria-label="Suka"]');if(b)b.click();
   }));
   bar.appendChild(tombolSimbol("☰","Filter pencarian",function(){
-   var tombol=document.querySelectorAll("button");
-   for(var k=0;k<tombol.length;k++){
-    if((tombol[k].textContent||"").indexOf("Filter Pencarian")>=0){tombol[k].click();break;}
-   }
+   var f=cariFilter();if(f)f.click();
+   setTimeout(pasang,60);
   }));
   wadah.parentElement.insertBefore(bar,wadah);
  }
- setInterval(pasang,700);setTimeout(pasang,400);
+ setInterval(pasang,500);setTimeout(pasang,300);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version40';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version41';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
 /* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
