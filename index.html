@@ -7157,6 +7157,11 @@ main[ class ] p {
     if (match) m.kerja = clean(match[1]).slice(0, 35);
     match = low.match(/\b(?:hobiku|hobi saya|hobi aku|aku suka|saya suka)\s+([^,.!?]{3,35})/i);
     if (match && !/^(kamu|apa|dia|itu|ini)$/.test(match[1])) m.hobi = clean(match[1]).slice(0, 35);
+    match = low.match(/\b(?:umurku|umur saya|usia saya|aku|saya)\s*(?:umur\s*)?(\d{2})\s*(?:tahun|thn|th)?\b/);
+    if (match && +match[1]>=17 && +match[1]<=80) m.umur = match[1];
+    if (/\b(jomblo|single|sendiri|belum punya pasangan|belum menikah|duda|janda|cerai)\b/.test(low)) m.status = /\bduda\b/.test(low)?'duda':/\bjanda\b/.test(low)?'janda':'single';
+    match = low.match(/\b(?:tipeku|tipe saya|suka yang|cari yang|pengen yang|ingin yang)\s+([^,.!?]{3,40})/i);
+    if (match) m.tipe = clean(match[1]).slice(0,40);
     return m;
   }
   /* Memori cerita singkat: lokal per bot/perangkat, maksimal 8 catatan dan kedaluwarsa 30 hari.
@@ -7297,6 +7302,24 @@ main[ class ] p {
       answer = m.topic === 'sad' || m.topic === 'baper' ? pick(['Iya, kadang memang nggak mudah. Kamu mau cerita lebih lanjut?', 'Aku paham. Apa yang paling kamu rasakan sekarang?', 'Nggak apa-apa kalau masih mencari kata-kata. Aku dengarkan.'], seed) : pick(['Hehe 😄 Jadi, menurutmu bagaimana?', 'Iya nih. Ada cerita lain yang terlintas?', 'Hehe, aku masih nyimak. Lanjut dong kalau masih ada cerita.'], seed);
     } else if (/\b(sip|oke|setuju|bestie|bro|sis|cuy|ges|bang|kak|mas|mbak)\b/.test(lower) && lower.length < 38) {
       intent = 'casual_ack'; answer = pick(['Sip, siap 😊 Ada cerita lain?', 'Oke, santai. Lanjut cerita dong.', 'Hehe, siap. Kamu mau bahas apa lagi?'], seed);
+    } else if (/\b(nomor wa|no wa|whatsapp|nomor hp|minta nomor|tukaran nomor)\b/.test(lower)) {
+      intent='wa'; m.topic=intent; answer=pick(['Kita ngobrol di sini dulu aja ya, lebih aman buat dua-duanya 😊 Kalau sudah sama-sama nyaman dan serius, baru pikirkan langkah berikutnya.','Hehe, jangan buru-buru tukar nomor. Kenalan dulu di sini, biar sama-sama yakin.'],seed);
+    } else if (/\b(ketemuan|kopi darat|jumpa langsung|ketemu langsung|jalan bareng|ngedate|kencan)\b/.test(lower)) {
+      intent='meet'; m.topic=intent; answer=pick(['Kalau ketemuan, enaknya di tempat ramai dan siang hari dulu ya, biar aman 😊 Kamu biasanya suka ketemu sambil ngopi atau jalan santai?','Boleh aja, tapi kenalan dulu yang cukup di sini. Kalau ketemu, pilih tempat umum ya.'],seed);
+    } else if (/\b(cari jodoh|cari pasangan|pengen nikah|ingin menikah|mau nikah|serius cari|hubungan serius|tujuan di sini|di sini cari apa)\b/.test(lower)) {
+      intent='serious'; m.topic='relationship'; answer=pick(['Aku di sini memang buat kenalan yang serius, bukan main-main 😊 Kamu sendiri cari yang seperti apa?','Serius itu bagus. Menurutku yang penting jujur dari awal soal tujuan. Kamu pengennya yang gimana?'],seed)+(m.tipe?' Kamu tadi bilang suka yang '+m.tipe+' kan.':'');
+    } else if (/\b(jomblo|single|masih sendiri|belum punya pasangan|duda|janda|baru putus|mantan)\b/.test(lower)) {
+      intent='status'; m.topic='relationship'; answer=pick(['Oh begitu. Sudah lama sendiri, atau baru-baru ini?','Nggak apa-apa, yang penting sekarang kamu tahu maunya apa. Lagi pengen kenalan serius atau santai dulu?'],seed);
+    } else if (/\b(tipe kamu|tipe mu|kamu suka yang|seleramu|kriteria)\b/.test(lower)) {
+      intent='type'; m.topic='relationship'; answer=pick(['Aku suka yang jujur, sopan, dan bisa diajak ngobrol nyambung 😊 Kalau tipe kamu gimana?','Buatku yang penting tanggung jawab dan menghargai. Kamu sendiri cari yang seperti apa?'],seed);
+    } else if (/\b(ldr|jarak jauh|beda kota|beda pulau)\b/.test(lower)) {
+      intent='ldr'; m.topic='relationship'; answer=(m.kota?'Kamu di '+m.kota+', aku di '+city+'. ':'')+pick(['Jarak jauh itu bisa jalan kalau komunikasinya rajin dan sama-sama jelas tujuannya. Kamu sanggup LDR?','LDR butuh kepercayaan lebih. Menurutmu yang paling berat apanya?'],seed);
+    } else if (/\b(ingat umurku|umurku berapa|statusku apa|tipeku apa)\b/.test(lower)) {
+      intent='recall2'; answer=(m.umur?'Umurmu '+m.umur+' tahun. ':'')+(m.status?'Statusmu '+m.status+'. ':'')+(m.tipe?'Kamu suka yang '+m.tipe+'. ':'')+((m.umur||m.status||m.tipe)?'Aku ingat kok 😊':'Kamu belum cerita soal itu. Cerita dong, biar aku ingat.');
+    } else if (/\b(hujan|panas banget|cuaca|mendung)\b/.test(lower)) {
+      intent='weather'; answer=pick(['Di '+city+' juga lagi nggak menentu cuacanya. Di tempatmu gimana sekarang?','Cuaca begini enaknya di rumah sambil ngopi ya 😄 Kamu lagi di mana?'],seed);
+    } else if (/\b(weekend|akhir pekan|hari minggu|libur besok|besok libur)\b/.test(lower)) {
+      intent='weekend'; answer=pick(['Weekend rencananya apa? Jalan-jalan atau istirahat di rumah aja?','Akhir pekan enaknya santai. Kamu biasanya ngapain kalau libur?'],seed);
     } else if (/\b(premium|upgrade|bayar|koin|gift|hadiah|top ?up)\b/.test(lower)) {
       intent = 'app_help'; answer = 'Kalau soal Premium, koin, atau gift, paling tepat tanya @AyoChat sebagai bot info resmi ya' + personality.emoji + ' Aku bisa menemani ngobrol di sini.';
     } else if (/\b(video|reels|cerita hari ini)\b/.test(lower)) {
@@ -8659,7 +8682,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version57';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version58';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
