@@ -8518,33 +8518,62 @@ document.addEventListener("click",function(e){
 })();
 </script>
 <script>
-/* version26: Dompet Hadiah + Check-in harian */
+/* version39: Dompet Hadiah + hadiah login 7 hari pertama, klaim setelah 5 menit online */
 (function(){
- var KEY="ayochat_saldo_hadiah", CK="ayochat_checkin_harian";
+ var KEY="ayochat_saldo_hadiah",CK="ayochat_checkin_harian",FIRST="ayochat_hari_pertama",ONLINE="ayochat_online_hari_ini";
+ var HADIAH7=[3000,2500,3000,2000,1000,1500,900];
  function saldo(){return parseInt(localStorage.getItem(KEY)||"0",10)||0;}
  function fmt(n){return "Rp"+n.toLocaleString("id-ID");}
- function hariIni(){return new Date().toISOString().slice(0,10);}
+ function hariIni(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+ if(!localStorage.getItem(FIRST))localStorage.setItem(FIRST,hariIni());
+ function hariKe(){
+  var a=new Date(localStorage.getItem(FIRST)+"T00:00:00"),b=new Date(hariIni()+"T00:00:00");
+  return Math.max(1,Math.round((b-a)/86400000)+1);
+ }
+ function jumlahHariIni(){var h=hariKe();return h<=7?HADIAH7[h-1]:50;}
+ function detikOnline(){
+  try{var o=JSON.parse(localStorage.getItem(ONLINE)||"{}");return o.tanggal===hariIni()?(o.detik||0):0;}catch(e){return 0;}
+ }
+ setInterval(function(){
+  if(document.visibilityState!=="visible")return;
+  localStorage.setItem(ONLINE,JSON.stringify({tanggal:hariIni(),detik:detikOnline()+5}));
+  if(panel.style.display!=="none")gambar();
+ },5000);
  var btn=document.createElement("button");
  btn.textContent="🎁 Hadiah";
- btn.style.cssText="position:fixed;left:10px;bottom:96px;opacity:.92;z-index:9998;background:#f59e0b;color:#451a03;border:0;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25)";
+ btn.style.cssText="position:fixed;right:10px;bottom:96px;opacity:.92;z-index:9998;background:#f59e0b;color:#451a03;border:0;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25)";
  var panel=document.createElement("div");
- panel.style.cssText="position:fixed;left:12px;right:12px;bottom:150px;z-index:9999;background:#111827;color:#fff;border-radius:20px;padding:18px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4);font-family:system-ui";
+ panel.style.cssText="position:fixed;left:12px;right:12px;bottom:150px;z-index:9999;background:#111827;color:#fff;border-radius:20px;padding:18px;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4);font-family:system-ui;max-height:78vh;overflow:auto";
  function gambar(){
-  var sld=saldo(), persen=Math.min(100,Math.round(sld/100000*100));
-  var sudah=localStorage.getItem(CK)===hariIni();
+  var sld=saldo(),persen=Math.min(100,Math.round(sld/100000*100));
+  var sudah=localStorage.getItem(CK)===hariIni(),h=hariKe(),jumlah=jumlahHariIni();
+  var sisa=Math.max(0,300-detikOnline());
+  var mm=Math.floor(sisa/60),ss=String(sisa%60).padStart(2,"0");
+  var kotak=HADIAH7.map(function(n,i){
+   var aktif=(i+1)===h,lewat=(i+1)<h;
+   return "<div style='flex:1;text-align:center;padding:8px 2px;border-radius:12px;background:"+(aktif?"#e11d63":lewat?"#14532d":"#1f2937")+"'>"
+    +"<div style='font-size:10px;opacity:.85'>Hari "+(i+1)+"</div>"
+    +"<div style='font-size:12px;font-weight:900'>"+(n/1000).toString().replace(".",",")+"rb</div>"
+    +(lewat?"<div style='font-size:10px'>✓</div>":"")+"</div>";
+  }).join("");
+  var labelTombol=sudah?"✓ Sudah check-in hari ini":sisa>0?"⏳ Tunggu "+mm+":"+ss+" lagi · Hadiah "+fmt(jumlah):"Ambil Hadiah Hari "+h+" · +"+fmt(jumlah);
   panel.innerHTML="<div style='font-weight:900;font-size:17px'>🎁 Dompet Hadiah</div>"
    +"<div style='margin-top:8px;font-size:28px;font-weight:900;color:#fbbf24'>"+fmt(sld)+"</div>"
    +"<div style='font-size:12px;opacity:.75'>Cair kalau terkumpul Rp100.000 · khusus Premium · terpisah dari saldo referral</div>"
    +"<div style='height:10px;background:#374151;border-radius:99px;margin:12px 0;overflow:hidden'><div style='height:100%;width:"+persen+"%;background:#f59e0b'></div></div>"
    +"<div style='font-size:12px;opacity:.85'>Kemajuan "+persen+"% menuju cair</div>"
-   +"<button id='ac-checkin' style='width:100%;margin-top:14px;padding:13px;border:0;border-radius:999px;font-weight:900;background:"+(sudah?"#374151":"#e11d63")+";color:#fff'>"+(sudah?"✓ Sudah check-in hari ini":"Check-in hari ini +Rp50")+"</button>"
-   +"<div style='margin-top:14px;font-size:12.5px;line-height:1.7;opacity:.9'>🏆 <b>Trivia 24 jam di Live Chat</b><br>Benar +10 skor · Salah -5 skor · Maksimal 50 soal dihitung/hari<br>Jam 12 malam 10 pemenang dapat saldo hadiah, total Rp5.000/hari:<br>Juara 1 Rp1.500 · 2 Rp1.000 · 3 Rp750 · 4 Rp500 · 5 Rp400<br>6 Rp300 · 7 Rp200 · 8 Rp150 · 9 Rp100 · 10 Rp100</div>"
+   +(h<=7?"<div style='margin-top:14px;font-weight:900'>🎉 Hadiah 7 Hari Pertama · kamu hari ke-"+h+"</div>"
+     +"<div style='display:flex;gap:5px;margin-top:8px'>"+kotak+"</div>"
+     +"<div style='font-size:11.5px;opacity:.8;margin-top:7px'>Total 7 hari "+fmt(13900)+" · ambil setelah 5 menit di AyoChat hari itu</div>"
+     :"<div style='margin-top:14px;font-size:12.5px;opacity:.9'>Hadiah login harian "+fmt(50)+" · ambil setelah 5 menit di AyoChat hari itu</div>")
+   +"<button id='ac-checkin' style='width:100%;margin-top:14px;padding:13px;border:0;border-radius:999px;font-weight:900;background:"+((sudah||sisa>0)?"#374151":"#e11d63")+";color:#fff'>"+labelTombol+"</button>"
+   +"<div style='margin-top:14px;font-size:12.5px;line-height:1.7;opacity:.9'>🏆 <b>Family 100 24 jam di Live Chat</b><br>Jawaban benar dapat poinnya + 25 koin · ketik jawaban langsung di room<br>Jam 12 malam 10 pemenang dapat saldo hadiah, total Rp5.000/hari:<br>Juara 1 Rp1.500 · 2 Rp1.000 · 3 Rp750 · 4 Rp500 · 5 Rp400<br>6 Rp300 · 7 Rp200 · 8 Rp150 · 9 Rp100 · 10 Rp100</div>"
    +"<button id='ac-tutup' style='width:100%;margin-top:14px;padding:11px;border:0;border-radius:999px;font-weight:800;background:#1f2937;color:#fff'>Tutup</button>";
   panel.querySelector("#ac-tutup").onclick=function(){panel.style.display="none";};
   panel.querySelector("#ac-checkin").onclick=function(){
-   if(localStorage.getItem(CK)===hariIni())return;
+   if(localStorage.getItem(CK)===hariIni()||detikOnline()<300)return;
    localStorage.setItem(CK,hariIni());
-   localStorage.setItem(KEY,String(saldo()+50));
+   localStorage.setItem(KEY,String(saldo()+jumlahHariIni()));
    gambar();
   };
  }
@@ -8658,7 +8687,7 @@ document.addEventListener("click",function(e){
  setInterval(pasang,800);setTimeout(pasang,400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version38';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version39';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>
 /* version10: foto kecil bot (header chat dll) yang alt-nya kosong */
 (function(){
