@@ -5513,6 +5513,9 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
  function namaSaya(){var s=sesi(),f=fb();if(f&&f.email==="primastella711@gmail.com")return "st3v33n";return s.name||(f&&f.email?f.email.split("@")[0]:"tamu");}
  function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
  function token(){var f=fb();return f&&f.idToken?f.idToken:"";}
+ function tokenSegar(cb){var f=fb();if(!f||!f.refreshToken){cb(f);return;}
+  fetch("https://securetoken.googleapis.com/v1/token?key=AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(f.refreshToken)})
+  .then(function(r){return r.json();}).then(function(j){if(j.id_token){f.idToken=j.id_token;f.refreshToken=j.refresh_token;localStorage.setItem("ayochat_fb",JSON.stringify(f));}cb(f);}).catch(function(){cb(f);});}
  function uidSaya(){var f=fb();return f&&f.uid?String(f.uid):"";}
  function bacaLokal(){try{return JSON.parse(localStorage.getItem("ayochat_postingan_lokal")||"[]");}catch(e){return [];}}
  function simpanLokal(a){try{localStorage.setItem("ayochat_postingan_lokal",JSON.stringify(a));}catch(e){}}
@@ -5570,7 +5573,15 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
      var nm=String(d.name||"").split("/").pop();
      return {id:nm,uid:g("uid"),nama:g("nama"),teks:g("teks"),foto:g("foto"),avatar:g("avatar"),waktu:(fl.waktu||{}).timestampValue||""};
     });
-    gambar();
+    var ids={};online.forEach(function(p){if(p.uid)ids[p.uid]=true;});
+    Promise.all(Object.keys(ids).map(function(uid){
+     return fetch(API+"/profil/"+encodeURIComponent(uid),{headers:{"Authorization":"Bearer "+f.idToken}})
+      .then(function(r){if(!r.ok)throw 0;return r.json();})
+      .then(function(doc){var foto=(((doc.fields||{}).foto||{}).stringValue||"");
+       if(uidSaya()===uid){var local="";try{local=localStorage.getItem("ayochat_foto_saya")||"";}catch(e){}if(/^https?:\/\//i.test(local))foto=local;}
+       if(/^https?:\/\//i.test(foto))online.forEach(function(p){if(p.uid===uid)p.avatar=foto;});})
+      .catch(function(){});
+    })).then(gambar);
    }).catch(function(){});
  }
  function kompres(file,cb){
@@ -5630,18 +5641,18 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
    var teks=ov.querySelector("#ayo-edit-text").value.trim(),f=fb();if(!teks&&!p.foto){alert("Postingan tidak boleh kosong.");return;}
    if(!p.id||String(p.id).indexOf("local-")===0){alert("Postingan lokal lama belum memiliki ID online. Buat ulang postingan saat online agar bisa diedit.");return;}
    var b=this;b.disabled=true;b.textContent="Menyimpan...";
-   fetch(API+"/postingan/"+encodeURIComponent(p.id)+"?updateMask.fieldPaths=teks",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(f&&f.idToken||"")},body:JSON.stringify({fields:{teks:{stringValue:teks}}})})
+   tokenSegar(function(f2){fetch(API+"/postingan/"+encodeURIComponent(p.id)+"?updateMask.fieldPaths=teks",{method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(f2&&f2.idToken||"")},body:JSON.stringify({fields:{teks:{stringValue:teks}}})})
     .then(function(r){if(!r.ok)throw Error("Server menolak perubahan. Periksa izin Firestore.");return r.json();})
     .then(function(){lokal=lokal.map(function(x){if(x.id===p.id)x.teks=teks;return x;});simpanLokal(lokal);online=online.map(function(x){if(x.id===p.id)x.teks=teks;return x;});ov.remove();segarkan();})
-    .catch(function(e){b.disabled=false;b.textContent="Simpan";alert("Tidak bisa mengedit: "+e.message);});
+    .catch(function(e){b.disabled=false;b.textContent="Simpan";alert("Tidak bisa mengedit: "+e.message);});});
   };
  }
  function hapus(p){
   if(!confirm("Hapus postingan ini secara permanen?"))return;
   var f=fb();if(!p.id||String(p.id).indexOf("local-")===0){lokal=lokal.filter(function(x){return x.id!==p.id;});simpanLokal(lokal);segarkan();return;}
-  fetch(API+"/postingan/"+encodeURIComponent(p.id),{method:"DELETE",headers:{"Authorization":"Bearer "+(f&&f.idToken||"")}})
+  tokenSegar(function(f2){fetch(API+"/postingan/"+encodeURIComponent(p.id),{method:"DELETE",headers:{"Authorization":"Bearer "+(f2&&f2.idToken||"")}})
    .then(function(r){if(!r.ok)throw Error("Server menolak penghapusan. Periksa izin Firestore.");lokal=lokal.filter(function(x){return x.id!==p.id;});online=online.filter(function(x){return x.id!==p.id;});simpanLokal(lokal);segarkan();})
-   .catch(function(e){alert("Tidak bisa menghapus: "+e.message);});
+   .catch(function(e){alert("Tidak bisa menghapus: "+e.message);});});
  }
  document.addEventListener("click",function(e){
   var act=e.target.closest&&e.target.closest("[data-ayo-post-action]");
@@ -8639,7 +8650,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version54';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version55';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
