@@ -5561,7 +5561,7 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
    kelola.parentNode.insertBefore(d,kelola.nextSibling);
   }
  }
- function segarkan(){gambar();if(window.ayoRefreshPostFeed)window.ayoRefreshPostFeed();}
+ function segarkan(){gambar();}
  function ambil(){
   var f=fb();if(!f||!f.idToken)return;
   fetch(API+"/postingan?pageSize=100&orderBy=waktu%20desc",{headers:{"Authorization":"Bearer "+f.idToken}})
@@ -5620,11 +5620,12 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
    unggahFoto(function(fotoUrl){
     var f=fb();if(!f||!f.idToken){btn.disabled=false;btn.textContent="Posting";alert("Silakan masuk online terlebih dahulu agar postingan terlihat oleh semua orang.");return;}
     var p={id:"",uid:f.uid,nama:namaSaya(),teks:isi,foto:fotoUrl,avatar:avatar||"",waktu:new Date().toISOString()};
+    tokenSegar(function(f2){f=f2||f;p.uid=f.uid;
     fetch(API+"/postingan",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
      body:JSON.stringify({fields:{nama:{stringValue:p.nama},uid:{stringValue:f.uid},teks:{stringValue:p.teks},foto:{stringValue:p.foto},avatar:{stringValue:p.avatar},waktu:{timestampValue:p.waktu}}})})
      .then(function(r){if(!r.ok)return r.text().then(function(t){throw Error(t.slice(0,180));});return r.json();})
      .then(function(j){p.id=String(j.name||"").split("/").pop();lokal.unshift(p);lokal=lokal.slice(0,50);simpanLokal(lokal);ov.remove();ambil();segarkan();})
-     .catch(function(err){btn.disabled=false;btn.textContent="Posting";alert("Postingan gagal disimpan online: "+err.message);});
+     .catch(function(err){btn.disabled=false;btn.textContent="Posting";alert("Postingan gagal disimpan online: "+err.message);});});
    });
   };
  }
@@ -8650,7 +8651,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version55';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version56';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
