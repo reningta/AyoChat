@@ -8606,10 +8606,10 @@ document.addEventListener("click",function(e){
    var aktif=(i+1)===h,lewat=(i+1)<h;
    return "<div style='flex:1;text-align:center;padding:8px 2px;border-radius:12px;background:"+(aktif?"#e11d63":lewat?"#14532d":"#1f2937")+"'>"
     +"<div style='font-size:10px;opacity:.85'>Hari "+(i+1)+"</div>"
-    +"<div style='font-size:12px;font-weight:900'>"+(n/1000).toString().replace(".",",")+"rb</div>"
+    +"<div style='font-size:15px;font-weight:900'>"+(aktif?"🎁":"?")+"</div>"
     +(lewat?"<div style='font-size:10px'>✓</div>":"")+"</div>";
   }).join("");
-  var labelTombol=sudah?"✓ Sudah check-in hari ini":sisa>0?"⏳ Tunggu "+mm+":"+ss+" lagi · Hadiah "+fmt(jumlah):"Ambil Hadiah Hari "+h+" · +"+fmt(jumlah);
+  var labelTombol=sudah?"✓ Hadiah hari ini sudah diambil":sisa>0?"⏳ Tunggu "+mm+":"+ss+" lagi, hadiahmu lagi disiapkan":"🎁 Ambil Hadiah Hari Ini";
   panel.innerHTML="<div style='font-weight:900;font-size:17px'>🎁 Dompet Hadiah</div>"
    +"<div style='margin-top:8px;font-size:28px;font-weight:900;color:#fbbf24'>"+fmt(sld)+"</div>"
    +"<div style='font-size:12px;opacity:.75'>Cair kalau terkumpul Rp100.000 · khusus Premium · terpisah dari saldo referral</div>"
@@ -8617,8 +8617,8 @@ document.addEventListener("click",function(e){
    +"<div style='font-size:12px;opacity:.85'>Kemajuan "+persen+"% menuju cair</div>"
    +(h<=7?"<div style='margin-top:14px;font-weight:900'>🎉 Hadiah 7 Hari Pertama · kamu hari ke-"+h+"</div>"
      +"<div style='display:flex;gap:5px;margin-top:8px'>"+kotak+"</div>"
-     +"<div style='font-size:11.5px;opacity:.8;margin-top:7px'>Total 7 hari "+fmt(13900)+" · ambil setelah 5 menit di AyoChat hari itu</div>"
-     :"<div style='margin-top:14px;font-size:12.5px;opacity:.9'>Hadiah login harian "+fmt(50)+" · ambil setelah 5 menit di AyoChat hari itu</div>")
+     +"<div style='font-size:11.5px;opacity:.8;margin-top:7px'>Isinya kejutan, baru ketahuan setelah diambil · ambil setelah 5 menit di AyoChat hari itu · lewat hari, bonus hari itu hangus</div>"
+     :"<div style='margin-top:14px;font-size:12.5px;opacity:.9'>🎁 Hadiah login harian · isinya kejutan tiap hari · ambil setelah 5 menit di AyoChat hari itu</div>")
    +"<button id='ac-checkin' style='width:100%;margin-top:14px;padding:13px;border:0;border-radius:999px;font-weight:900;background:"+((sudah||sisa>0)?"#374151":"#e11d63")+";color:#fff'>"+labelTombol+"</button>"
    +"<div style='margin-top:14px;font-size:12.5px;line-height:1.7;opacity:.9'>🏆 <b>Family 100 24 jam di Live Chat</b><br>Jawaban benar dapat poinnya + 25 koin · ketik jawaban langsung di room<br>Jam 12 malam 10 pemenang dapat saldo hadiah, total Rp5.000/hari:<br>Juara 1 Rp1.500 · 2 Rp1.000 · 3 Rp750 · 4 Rp500 · 5 Rp400<br>6 Rp300 · 7 Rp200 · 8 Rp150 · 9 Rp100 · 10 Rp100</div>"
    +"<button id='ac-tutup' style='width:100%;margin-top:14px;padding:11px;border:0;border-radius:999px;font-weight:800;background:#1f2937;color:#fff'>Tutup</button>";
@@ -8814,7 +8814,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version64';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version66';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
