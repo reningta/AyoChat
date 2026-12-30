@@ -8909,7 +8909,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version77';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version79';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -8983,7 +8983,7 @@ document.addEventListener("click",function(e){
 </script>
 
 <script>
-/* version77: sambung Worker /gift + /klaim + /bootstrap */
+/* version79: sambung Worker /gift + /klaim + /bootstrap */
 (function(){
  var WORKER="https://bold-brook-80a1.primastella711.workers.dev";
  var FS="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
@@ -9044,7 +9044,7 @@ document.addEventListener("click",function(e){
 </script>
 
 <script>
-/* version77: Hadiah + Dompet Gift hanya di halaman profil (Menu Saya) */
+/* version79: Hadiah + Dompet Gift hanya di halaman profil (Menu Saya) */
 (function(){
  function diProfil(){
   var b=document.querySelector('[aria-label="Menu utama"] > button[aria-label="Menu Saya"]');
@@ -9069,7 +9069,7 @@ document.addEventListener("click",function(e){
 </script>
 
 <script>
-/* version77: semua fitur gratis 1 bulan, lalu ajakan patungan */
+/* version79: semua fitur gratis 1 bulan, lalu ajakan patungan */
 (function(){
  var WORKER="https://bold-brook-80a1.primastella711.workers.dev";
  var LINK="https://lynk.id/pokokmangga/7qexq471o885";
@@ -9138,6 +9138,281 @@ document.addEventListener("click",function(e){
    }).catch(function(){sudahCek="";});
  }
  setInterval(cek,3000);setTimeout(cek,1500);
+})();
+</script>
+<script>
+/* version79: Video Kenalan - video call acak berdua, geser cari yang cocok.
+   Video peer-to-peer terenkripsi, tidak lewat server, tidak bisa ditonton orang lain.
+   Antrean + perkenalan numpang koleksi sinyal_p2p yang sudah ada. */
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function sesi(){try{return JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");}catch(e){return {};}}
+ function namaSaya(){var s=sesi();if(s.name)return s.name;var f=fb();return f?(f.email==="primastella711@gmail.com"?"st3v33n":f.email.split("@")[0]):"tamu";}
+ function genderSaya(){
+  try{var a=JSON.parse(localStorage.getItem("ayochat_akun")||"[]"),f=fb();
+   for(var i=0;i<a.length;i++)if(f&&a[i].email&&a[i].email.toLowerCase()===f.email.toLowerCase()&&a[i].gender)return a[i].gender;
+  }catch(e){}
+  return localStorage.getItem("ayochat_gender")||"";
+ }
+ function kotaSaya(){return sesi().city||"Medan";}
+ function blokirList(){try{return JSON.parse(localStorage.getItem("ayochat_blokir_video")||"[]");}catch(e){return [];}}
+ function esc(s){return String(s||"").replace(/[<>&"]/g,"");}
+ function hdr(){return {"Content-Type":"application/json","Authorization":"Bearer "+fb().idToken};}
+ function fields(o){var f={};for(var k in o)f[k]={stringValue:String(o[k])};return {fields:f};}
+ function val(d,k){return d&&d.fields&&d.fields[k]&&d.fields[k].stringValue||"";}
+
+ var stream=null,pc=null,dc=null,docId=null,peran=null,pasangan=null;
+ var timerAntre=null,timerPoll=null,aktif=false,sudahLewat=[],cocokSaya=false;
+ var pilihan={cari:localStorage.getItem("ayochat_video_cari")||"lawan",sekota:localStorage.getItem("ayochat_video_sekota")==="1"};
+
+ /* ---------- tombol masuk ---------- */
+ var btn=document.createElement("button");
+ btn.textContent="📹 Video Kenalan";
+ btn.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:9990;border:0;border-radius:999px;padding:11px 20px;font-weight:900;font-size:14px;background:linear-gradient(135deg,#e91e4d,#ff7a59);color:#fff;box-shadow:0 10px 24px rgba(233,30,77,.45);cursor:pointer;font-family:sans-serif";
+ btn.onclick=bukaLayar;
+ document.body.appendChild(btn);
+ setInterval(function(){
+  var f=fb(),tampil=!!(f&&f.email)&&!aktif;
+  if(tampil){ /* sembunyi di Live Chat supaya tidak menutupi kotak ketik */
+   var nav=document.querySelectorAll("button");
+   for(var i=0;i<nav.length;i++)if(nav[i].textContent.trim()==="Live Chat"&&getComputedStyle(nav[i]).backgroundColor==="rgb(233, 30, 77)")tampil=false;
+  }
+  btn.style.display=tampil?"":"none";
+ },600);
+
+ /* ---------- layar ---------- */
+ var layar=null,elStatus,elRemote,elLocal,elNama,elMulai,elKontrol;
+ function bukaLayar(){
+  if(layar)return;
+  aktif=true;
+  layar=document.createElement("div");
+  layar.style.cssText="position:fixed;inset:0;z-index:10010;background:#12060d;font-family:sans-serif;color:#fff;overflow:hidden";
+  var g=genderSaya();
+  layar.innerHTML=
+   "<video id='vk-remote' autoplay playsinline style='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1d0a14'></video>"
+  +"<video id='vk-local' autoplay playsinline muted style='position:absolute;top:16px;right:16px;width:104px;height:148px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.7);background:#000;z-index:3'></video>"
+  +"<div id='vk-nama' style='position:absolute;top:18px;left:18px;z-index:3;font-weight:900;font-size:17px;text-shadow:0 2px 8px rgba(0,0,0,.7)'></div>"
+  +"<div id='vk-status' style='position:absolute;top:46px;left:18px;z-index:3;font-size:13px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.7)'></div>"
+  +"<div id='vk-mulai' style='position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(18,6,13,.55)'>"
+  + "<div style='background:#fff;color:#17131a;border-radius:26px;padding:24px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)'>"
+  +  "<div style='font-size:46px'>📹💖</div>"
+  +  "<h2 style='margin:8px 0 6px;font-size:23px;font-weight:900'>Video Kenalan</h2>"
+  +  "<p style='margin:0;font-size:14px;line-height:1.6;color:#555'>Ngobrol video berdua dengan member lain. Tidak cocok? Tekan <b>Berikutnya</b>, langsung dicarikan yang lain. Privat, tidak bisa ditonton orang lain.</p>"
+  +  "<div style='margin:16px 0 6px;font-size:12px;font-weight:900;color:#999;text-align:left'>SAYA</div>"
+  +  "<div style='display:flex;gap:8px'><button data-g='pria' class='vk-g' style='flex:1;padding:11px;border-radius:999px;border:2px solid #eee;background:#fff;font-weight:800;cursor:pointer'>🙋‍♂️ Pria</button><button data-g='wanita' class='vk-g' style='flex:1;padding:11px;border-radius:999px;border:2px solid #eee;background:#fff;font-weight:800;cursor:pointer'>🙋‍♀️ Wanita</button></div>"
+  +  "<div style='margin:14px 0 6px;font-size:12px;font-weight:900;color:#999;text-align:left'>CARI</div>"
+  +  "<div style='display:flex;gap:8px'><button data-c='lawan' class='vk-c' style='flex:1;padding:11px;border-radius:999px;border:2px solid #eee;background:#fff;font-weight:800;cursor:pointer'>💘 Lawan jenis</button><button data-c='semua' class='vk-c' style='flex:1;padding:11px;border-radius:999px;border:2px solid #eee;background:#fff;font-weight:800;cursor:pointer'>🤝 Siapa saja</button></div>"
+  +  "<label style='display:flex;align-items:center;gap:8px;margin:14px 2px 0;font-size:13.5px;font-weight:700;color:#444'><input type='checkbox' id='vk-sekota' style='width:18px;height:18px'> Utamakan yang sekota ("+esc(kotaSaya())+")</label>"
+  +  "<button id='vk-go' style='width:100%;margin-top:18px;padding:15px;border:0;border-radius:999px;font-weight:900;font-size:16px;background:#e91e4d;color:#fff;cursor:pointer'>Mulai Kenalan 📹</button>"
+  +  "<button id='vk-batal' style='width:100%;margin-top:9px;padding:12px;border:0;border-radius:999px;font-weight:800;font-size:14px;background:#f3f4f6;color:#555;cursor:pointer'>Nanti saja</button>"
+  +  "<p style='margin:12px 0 0;font-size:11.5px;color:#999;line-height:1.5'>Khusus 18+. Jaga kesopanan ya, ada tombol Laporkan &amp; Blokir di dalam.</p>"
+  + "</div></div>"
+  +"<div id='vk-kontrol' style='position:absolute;left:0;right:0;bottom:26px;z-index:4;display:none;justify-content:center;gap:10px;padding:0 14px;flex-wrap:wrap'>"
+  + "<button id='vk-lapor' style='padding:12px 16px;border:0;border-radius:999px;font-weight:800;font-size:13px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer'>🚨 Laporkan</button>"
+  + "<button id='vk-cocok' style='padding:12px 18px;border:0;border-radius:999px;font-weight:900;font-size:14px;background:#ff7a59;color:#fff;cursor:pointer'>💖 Cocok!</button>"
+  + "<button id='vk-next' style='padding:12px 22px;border:0;border-radius:999px;font-weight:900;font-size:15px;background:#e91e4d;color:#fff;cursor:pointer'>Berikutnya ➡️</button>"
+  + "<button id='vk-tutup' style='padding:12px 16px;border:0;border-radius:999px;font-weight:800;font-size:13px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer'>✕ Tutup</button>"
+  +"</div>";
+  document.body.appendChild(layar);
+  elStatus=layar.querySelector("#vk-status");elRemote=layar.querySelector("#vk-remote");
+  elLocal=layar.querySelector("#vk-local");elNama=layar.querySelector("#vk-nama");
+  elMulai=layar.querySelector("#vk-mulai");elKontrol=layar.querySelector("#vk-kontrol");
+  function tandai(sel,attr,nilai){
+   layar.querySelectorAll(sel).forEach(function(b){
+    var on=b.getAttribute(attr)===nilai;
+    b.style.borderColor=on?"#e91e4d":"#eee";b.style.background=on?"#fff1f5":"#fff";b.style.color=on?"#be123c":"#333";
+   });
+  }
+  tandai(".vk-g","data-g",g);tandai(".vk-c","data-c",pilihan.cari);
+  layar.querySelector("#vk-sekota").checked=pilihan.sekota;
+  layar.querySelectorAll(".vk-g").forEach(function(b){b.onclick=function(){g=b.getAttribute("data-g");localStorage.setItem("ayochat_gender",g);tandai(".vk-g","data-g",g);};});
+  layar.querySelectorAll(".vk-c").forEach(function(b){b.onclick=function(){pilihan.cari=b.getAttribute("data-c");localStorage.setItem("ayochat_video_cari",pilihan.cari);tandai(".vk-c","data-c",pilihan.cari);};});
+  layar.querySelector("#vk-batal").onclick=tutupLayar;
+  layar.querySelector("#vk-go").onclick=function(){
+   if(!g){alert("Pilih dulu ya: kamu pria atau wanita?");return;}
+   pilihan.sekota=layar.querySelector("#vk-sekota").checked;
+   localStorage.setItem("ayochat_video_sekota",pilihan.sekota?"1":"0");
+   mulai(g);
+  };
+  layar.querySelector("#vk-next").onclick=function(){berikutnya();};
+  layar.querySelector("#vk-tutup").onclick=tutupLayar;
+  layar.querySelector("#vk-cocok").onclick=tekanCocok;
+  layar.querySelector("#vk-lapor").onclick=lapor;
+ }
+ function status(t){if(elStatus)elStatus.textContent=t;}
+ function tutupLayar(){
+  berhenti(true);
+  if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}
+  if(layar){layar.remove();layar=null;}
+  aktif=false;sudahLewat=[];
+ }
+
+ /* ---------- mesin ---------- */
+ function mulai(g){
+  elMulai.style.display="none";elKontrol.style.display="flex";
+  status("Menyalakan kamera…");
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:854}},audio:true})
+  .then(function(s){stream=s;elLocal.srcObject=s;antre(g);})
+  .catch(function(){status("Kamera/mikrofon tidak diizinkan. Izinkan dulu di browser ya.");});
+ }
+ function buatPC(){
+  var p=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]});
+  stream.getTracks().forEach(function(t){p.addTrack(t,stream);});
+  p.ontrack=function(e){elRemote.srcObject=e.streams[0];status("Terhubung 💖 Ngobrol yang sopan ya");};
+  p.onconnectionstatechange=function(){
+   if(!aktif||p!==pc)return;
+   if(p.connectionState==="disconnected"||p.connectionState==="failed"||p.connectionState==="closed"){
+    status("Pasanganmu pergi. Mencarikan yang lain…");setTimeout(function(){if(aktif&&p===pc)berikutnya();},1200);
+   }
+  };
+  return p;
+ }
+ function tungguICE(p){return new Promise(function(res){
+  if(p.iceGatheringState==="complete")return res();
+  p.addEventListener("icegatheringstatechange",function(){if(p.iceGatheringState==="complete")res();});
+  setTimeout(res,3500);
+ });}
+ function cocokFilter(d){
+  var f=fb(),uid=val(d,"uid");
+  if(!uid||uid===f.uid)return false;
+  if(blokirList().indexOf(uid)>=0||sudahLewat.indexOf(uid)>=0)return false;
+  if(Date.now()-Number(val(d,"waktu")||0)>45000)return false; /* antrean basi */
+  if(val(d,"answer"))return false; /* sudah diambil orang */
+  var gSaya=genderSaya(),gDia=val(d,"gender");
+  if(pilihan.cari==="lawan"&&gSaya&&gDia&&gSaya===gDia)return false;
+  if(val(d,"cari")==="lawan"&&gSaya&&gDia&&gSaya===gDia)return false;
+  return true;
+ }
+ function antre(g){
+  berhenti(false);
+  pasangan=null;cocokSaya=false;elNama.textContent="";elRemote.srcObject=null;
+  status("Mencarikan pasangan kenalan… 🔍");
+  var f=fb();
+  fetch(API+"/sinyal_p2p",{method:"POST",headers:hdr(),body:JSON.stringify(fields({
+   dari:namaSaya(),untuk:"__antre_video__",uid:f.uid,gender:g,kota:kotaSaya(),
+   cari:pilihan.cari,waktu:String(Date.now()),offer:"",answer:""
+  }))}).then(function(r){return r.json();}).then(function(j){
+   if(!j.name){status("Gagal masuk antrean, coba lagi ya.");return;}
+   docId=j.name.split("/").pop();peran="menunggu";
+   var putaran=0;
+   timerAntre=setInterval(function(){
+    if(!aktif||peran!=="menunggu"){clearInterval(timerAntre);return;}
+    putaran++;
+    /* 1) ada yang mengambil saya? */
+    fetch(API+"/sinyal_p2p/"+docId,{headers:hdr()}).then(function(r){return r.json();}).then(function(d){
+     var ans=val(d,"answer");
+     if(ans&&peran==="menunggu"){clearInterval(timerAntre);terimaPanggilan(JSON.parse(ans));return;}
+     /* 2) kalau belum, saya yang mengambil orang lain (yang antre lebih dulu) */
+     if(putaran%2===0)cariPasangan();
+     /* 3) segarkan waktu antre tiap ~20 detik */
+     if(putaran%10===0)fetch(API+"/sinyal_p2p/"+docId+"?updateMask.fieldPaths=waktu",{method:"PATCH",headers:hdr(),body:JSON.stringify(fields({waktu:String(Date.now())}))}).catch(function(){});
+    }).catch(function(){});
+   },2000);
+  }).catch(function(){status("Koneksi bermasalah, coba lagi ya.");});
+ }
+ function cariPasangan(){
+  fetch(API+"/sinyal_p2p?pageSize=50",{headers:hdr()}).then(function(r){return r.json();}).then(function(j){
+   if(!aktif||peran!=="menunggu")return;
+   var kandidat=(j.documents||[]).filter(function(d){return val(d,"untuk")==="__antre_video__"&&cocokFilter(d);});
+   /* yang antre paling lama duluan; sekota didahulukan kalau diminta */
+   kandidat.sort(function(a,b){
+    if(pilihan.sekota){
+     var sa=val(a,"kota")===kotaSaya()?0:1,sb=val(b,"kota")===kotaSaya()?0:1;
+     if(sa!==sb)return sa-sb;
+    }
+    return Number(val(a,"waktu"))-Number(val(b,"waktu"));
+   });
+   /* hanya ambil yang antre sebelum saya, supaya tidak rebutan dua arah */
+   var sayaWaktu=0;
+   (j.documents||[]).forEach(function(d){if(d.name.split("/").pop()===docId)sayaWaktu=Number(val(d,"waktu"));});
+   kandidat=kandidat.filter(function(d){return Number(val(d,"waktu"))<sayaWaktu;});
+   if(!kandidat.length)return;
+   panggil(kandidat[0]);
+  }).catch(function(){});
+ }
+ function panggil(d){
+  peran="memanggil";clearInterval(timerAntre);
+  var targetId=d.name.split("/").pop();
+  pasangan={uid:val(d,"uid"),nama:val(d,"dari"),kota:val(d,"kota")};
+  elNama.textContent="💖 "+pasangan.nama+(pasangan.kota?" · 📍 "+pasangan.kota:"");
+  status("Menghubungkan ke "+pasangan.nama+"…");
+  pc=buatPC();dc=pc.createDataChannel("sinyal");pasangDC();
+  pc.createOffer().then(function(o){return pc.setLocalDescription(o);})
+  .then(function(){return tungguICE(pc);})
+  .then(function(){
+   var f=fb();
+   return fetch(API+"/sinyal_p2p/"+targetId+"?updateMask.fieldPaths=answer",{method:"PATCH",headers:hdr(),
+    body:JSON.stringify(fields({answer:JSON.stringify({uid:f.uid,nama:namaSaya(),kota:kotaSaya(),sdp:pc.localDescription})}))});
+  }).then(function(){
+   var coba=0;
+   timerPoll=setInterval(function(){
+    if(!aktif||peran!=="memanggil"){clearInterval(timerPoll);return;}
+    if(++coba>15){clearInterval(timerPoll);status("Tidak tersambung, cari yang lain…");berikutnya();return;}
+    fetch(API+"/sinyal_p2p/"+targetId,{headers:hdr()}).then(function(r){return r.json();}).then(function(dd){
+     var off=val(dd,"offer");
+     if(off){clearInterval(timerPoll);pc.setRemoteDescription(JSON.parse(off)).catch(function(){});}
+    }).catch(function(){});
+   },2000);
+  }).catch(function(){berikutnya();});
+ }
+ function terimaPanggilan(ans){
+  peran="ditelepon";
+  pasangan={uid:ans.uid,nama:ans.nama,kota:ans.kota};
+  elNama.textContent="💖 "+pasangan.nama+(pasangan.kota?" · 📍 "+pasangan.kota:"");
+  status("Menghubungkan ke "+pasangan.nama+"…");
+  pc=buatPC();
+  pc.ondatachannel=function(e){dc=e.channel;pasangDC();};
+  pc.setRemoteDescription(ans.sdp)
+  .then(function(){return pc.createAnswer();})
+  .then(function(a){return pc.setLocalDescription(a);})
+  .then(function(){return tungguICE(pc);})
+  .then(function(){
+   return fetch(API+"/sinyal_p2p/"+docId+"?updateMask.fieldPaths=offer",{method:"PATCH",headers:hdr(),
+    body:JSON.stringify(fields({offer:JSON.stringify(pc.localDescription)}))});
+  }).catch(function(){berikutnya();});
+ }
+ function pasangDC(){
+  if(!dc)return;
+  dc.onmessage=function(m){
+   if(m.data==="cocok"){
+    status(cocokSaya?"💖💖 Kalian saling cocok! Lanjut chat pribadi yuk, cari nama "+pasangan.nama+" di Cari Jodoh":"💖 "+pasangan.nama+" merasa cocok! Tekan Cocok kalau kamu juga");
+   }
+   if(m.data==="pergi"){status("Pasanganmu lanjut ke berikutnya. Mencarikan yang lain…");setTimeout(function(){if(aktif)berikutnya();},1000);}
+  };
+ }
+ function tekanCocok(){
+  if(!pasangan)return;
+  cocokSaya=true;
+  if(dc&&dc.readyState==="open")dc.send("cocok");
+  status("Kamu menekan Cocok 💖 Menunggu balasan "+pasangan.nama+"…");
+ }
+ function lapor(){
+  if(!pasangan)return;
+  if(!confirm("Laporkan & blokir "+pasangan.nama+"? Kalian tidak akan dipertemukan lagi."))return;
+  var f=fb(),bl=blokirList();bl.push(pasangan.uid);
+  localStorage.setItem("ayochat_blokir_video",JSON.stringify(bl));
+  fetch(API+"/sinyal_p2p",{method:"POST",headers:hdr(),body:JSON.stringify(fields({
+   dari:namaSaya(),untuk:"__laporan_video__",uid:f.uid,
+   offer:JSON.stringify({dilaporkan:pasangan.uid,namaDilaporkan:pasangan.nama,waktu:new Date().toISOString()}),
+   answer:"",gender:"",kota:kotaSaya(),cari:"",waktu:String(Date.now())
+  }))}).catch(function(){});
+  berikutnya();
+ }
+ function berhenti(hapusDoc){
+  clearInterval(timerAntre);clearInterval(timerPoll);
+  if(dc){try{dc.close();}catch(e){}dc=null;}
+  if(pc){try{pc.close();}catch(e){}pc=null;}
+  if(docId&&(hapusDoc||peran==="menunggu")){
+   fetch(API+"/sinyal_p2p/"+docId,{method:"DELETE",headers:hdr()}).catch(function(){});
+  }
+  docId=null;peran=null;
+ }
+ function berikutnya(){
+  if(pasangan)sudahLewat.push(pasangan.uid);
+  if(dc&&dc.readyState==="open"){try{dc.send("pergi");}catch(e){}}
+  antre(genderSaya());
+ }
 })();
 </script>
 </body>
