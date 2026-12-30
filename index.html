@@ -8298,7 +8298,7 @@ window.__AYOAI=function(bot,pesan){
     var premium=fields.premium&&fields.premium.booleanValue===true;
     var expiryField=fields.expiresAt||{};
     var expiry=Number(expiryField.integerValue||expiryField.doubleValue||expiryField.stringValue||0);
-    var aktif=!!(premium&&Number.isFinite(expiry)&&expiry>Date.now());
+    var trialExp=(localStorage.getItem("ayochat_trial_email")===em)?Number(localStorage.getItem("ayochat_trial_expires_at")||0):0;var aktif=!!((premium&&Number.isFinite(expiry)&&expiry>Date.now())||trialExp>Date.now());if(trialExp>expiry)expiry=trialExp;
     var oldEmail=localStorage.getItem("ayochat_premium_email")||"";
     var oldExpiry=Number(localStorage.getItem("ayochat_premium_expires_at")||0);
     if(aktif){localStorage.setItem("ayochat_premium_email",em);localStorage.setItem("ayochat_premium_expires_at",String(expiry));}
@@ -8909,7 +8909,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version73';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version77';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -8983,7 +8983,7 @@ document.addEventListener("click",function(e){
 </script>
 
 <script>
-/* version73: sambung Worker /gift + /klaim + /bootstrap */
+/* version77: sambung Worker /gift + /klaim + /bootstrap */
 (function(){
  var WORKER="https://bold-brook-80a1.primastella711.workers.dev";
  var FS="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
@@ -9040,6 +9040,104 @@ document.addEventListener("click",function(e){
    .then(function(j){msg.textContent="✅ Klaim terkirim. Bersih Rp"+Number(j.net||0).toLocaleString("id-ID")+" (ID "+j.id+")";muatSaldo();})
    .catch(function(e){msg.textContent="❌ "+e.message;});
  };
+})();
+</script>
+
+<script>
+/* version77: Hadiah + Dompet Gift hanya di halaman profil (Menu Saya) */
+(function(){
+ function diProfil(){
+  var b=document.querySelector('[aria-label="Menu utama"] > button[aria-label="Menu Saya"]');
+  return !!(b && String(b.className).indexOf("bg-[var(--pink)]")>=0);
+ }
+ function atur(){
+  var tampil=diProfil();
+  document.querySelectorAll("button").forEach(function(b){
+   var t=(b.textContent||"").trim();
+   if(t==="🎁 Hadiah"||t==="🎁 Dompet Gift"){
+    b.style.setProperty("display",tampil?"":"none","important");
+    if(!tampil){ /* tutup panelnya sekalian kalau lagi terbuka */
+     var p=b.nextElementSibling;
+     if(p&&p.tagName==="DIV"&&p.style&&p.style.position==="fixed")p.style.display="none";
+    }
+   }
+  });
+ }
+ setInterval(atur,300);atur();
+ document.addEventListener("click",function(){setTimeout(atur,50);setTimeout(atur,350);},true);
+})();
+</script>
+
+<script>
+/* version77: semua fitur gratis 1 bulan, lalu ajakan patungan */
+(function(){
+ var WORKER="https://bold-brook-80a1.primastella711.workers.dev";
+ var LINK="https://lynk.id/pokokmangga/7qexq471o885";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function modal(html){
+  var p=document.createElement("div");
+  p.style.cssText="position:fixed;inset:0;z-index:10005;background:rgba(20,8,16,.62);display:flex;align-items:center;justify-content:center;padding:18px;font-family:sans-serif";
+  p.innerHTML="<div style='background:#fff;border-radius:26px;padding:24px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)'>"+html+"</div>";
+  document.body.appendChild(p);return p;
+ }
+
+ function namaSaya(em){
+  try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s&&s.name)return s.name;}catch(e){}
+  try{var a=JSON.parse(localStorage.getItem("ayochat_akun")||"[]");for(var i=0;i<a.length;i++)if(a[i].email&&a[i].email.toLowerCase()===em&&a[i].name)return a[i].name;}catch(e){}
+  return em.split("@")[0];
+ }
+ function sambutan(em){
+  var nama=namaSaya(em);
+  var p=modal("<div style='font-size:54px;line-height:1'>🎉</div>"
+   +"<h2 style='margin:12px 0 4px;font-size:30px;line-height:1.15;color:#17131a;font-weight:900'>YEAY, SELAMAT DATANG<br><span style='color:#e91e4d'>"+nama+"!</span> 🥰</h2>"
+   +"<p style='margin:12px 0 0;font-size:19px;line-height:1.5;color:#333;font-weight:700'>SEMUA FITUR AYOCHAT<br>DIBUKA UNTUKMU! 🤩</p>"
+   +"<p style='margin:12px 0 0;font-size:16px;line-height:1.65;color:#555'>Geser tanpa batas, chat siapa saja, buat room sendiri, kirim gift, sampai video call — <b>semuanya bisa kamu pakai.</b></p>"
+   +"<div style='margin:16px 0 0;padding:13px;border-radius:16px;background:#fff1f5;color:#be123c;font-size:16px;font-weight:900;line-height:1.5'>🚫 TANPA IKLAN<br>🚫 TANPA PEMBELIAN PREMIUM</div>"
+   +"<p style='margin:14px 0 0;font-size:15px;line-height:1.6;color:#666'>Pokoknya masuk, kenalan, dan bersenang-senang saja dulu ya, "+nama+". Kami senang kamu di sini! 💖</p>"
+   +"<button id='v77-ok' style='width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;font-weight:900;font-size:17px;background:#e91e4d;color:#fff;cursor:pointer'>ASYIK, MULAI YUK! 💖</button>");
+  p.querySelector("#v77-ok").onclick=function(){p.remove();};
+ }
+ function ajakan(){
+  var p=modal("<div style='font-size:44px'>🥰</div>"
+   +"<h2 style='margin:8px 0 6px;font-size:21px;color:#17131a'>Yeay… ada kabar gembira!</h2>"
+   +"<p style='margin:0;font-size:14.5px;line-height:1.65;color:#444'>Sebulan ini seru ya? Kabar baiknya, <b>AyoChat tetap tanpa iklan</b>, supaya kamu tetap nyaman ngobrol, geser, dan kenalan di sini. ✨</p>"
+   +"<p style='margin:10px 0 0;font-size:14.5px;line-height:1.65;color:#444'>Supaya servernya tetap jalan dan AyoChat tetap bebas iklan, yuk kita <b>patungan biaya pemeliharaan server Rp10.000 saja</b> untuk 30 hari. Kecil-kecil, kalau bareng-bareng jadi ringan. 🤝💖</p>"
+   +"<p style='margin:10px 0 0;font-size:14px;line-height:1.6;color:#666'>Tenang saja 🤩 kalau kamu belum ingin ikut patungan, kamu <b>tetap bisa memakai AyoChat versi gratisnya</b> kok. Tidak ada paksaan, kita tetap teman.</p>"
+   +"<a href='"+LINK+"' target='_blank' rel='noopener' style='display:block;margin-top:16px;padding:14px;border-radius:999px;font-weight:900;font-size:15px;background:#e91e4d;color:#fff;text-decoration:none'>Ikut Patungan Rp10.000 🥰</a>"
+   +"<button id='v75-nanti' style='width:100%;margin-top:9px;padding:12px;border:0;border-radius:999px;font-weight:800;font-size:14px;background:#f3f4f6;color:#555;cursor:pointer'>Pakai versi gratis dulu</button>"
+   +"<p style='margin:10px 0 0;font-size:11.5px;color:#999'>Bayar pakai email yang sama dengan akun AyoChat-mu ya, supaya aksesmu langsung aktif otomatis.</p>");
+  p.querySelector("#v75-nanti").onclick=function(){p.remove();};
+ }
+ var sudahCek="";
+ function cek(){
+  var f=fb();if(!f||!f.email||!f.idToken||sudahCek===f.email)return;sudahCek=f.email;
+  fetch(WORKER+"/bootstrap",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},body:"{}"})
+   .then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok||!j.trialEndsAt)return;
+    var em=f.email.toLowerCase(),akhir=Number(j.trialEndsAt);
+    localStorage.setItem("ayochat_trial_email",em);
+    localStorage.setItem("ayochat_trial_expires_at",String(akhir));
+    var premiumBerbayar=localStorage.getItem("ayochat_premium_email")===em&&Number(localStorage.getItem("ayochat_premium_expires_at")||0)>akhir;
+    if(akhir>Date.now()){
+     if(localStorage.getItem("ayochat_premium_email")!==em||Number(localStorage.getItem("ayochat_premium_expires_at")||0)<akhir){
+      localStorage.setItem("ayochat_premium_email",em);
+      localStorage.setItem("ayochat_premium_expires_at",String(akhir));
+      if(!sessionStorage.getItem("ayo_trial_reload")){sessionStorage.setItem("ayo_trial_reload","1");location.reload();return;}
+     }
+     if(!localStorage.getItem("ayochat_sambutan_datang_"+em)){
+      localStorage.setItem("ayochat_sambutan_datang_"+em,"1");
+      sambutan(em);
+     }
+    }else if(!premiumBerbayar){
+     var terakhir=Number(localStorage.getItem("ayochat_ajakan_patungan_"+em)||0);
+     if(Date.now()-terakhir>7*86400000){
+      localStorage.setItem("ayochat_ajakan_patungan_"+em,String(Date.now()));
+      ajakan();
+     }
+    }
+   }).catch(function(){sudahCek="";});
+ }
+ setInterval(cek,3000);setTimeout(cek,1500);
 })();
 </script>
 </body>
