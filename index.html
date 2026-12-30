@@ -8842,7 +8842,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version69';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version70';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -8870,6 +8870,48 @@ document.addEventListener("click",function(e){
  observer.observe(document.body,{childList:true,subtree:true});
  load();document.addEventListener("visibilitychange",function(){if(!document.hidden)load();});
  setInterval(function(){var f=session();if((f&&f.uid||"")!==active)load();},2000);
+})();
+</script>
+<script>
+/* version70: data referral ke server (Firestore koleksi referral) */
+(function(){
+ var BASE="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ try{var ref=new URLSearchParams(location.search).get("ref");
+  if(ref&&!localStorage.getItem("ayochat_diajak_oleh"))localStorage.setItem("ayochat_diajak_oleh",ref.trim().slice(0,40));}catch(e){}
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function sesi(){try{return JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");}catch(e){return{};}}
+ function catat(){
+  var f=fb(),nama=sesi().name||"",oleh=localStorage.getItem("ayochat_diajak_oleh")||"";
+  if(!f||!f.email||!f.idToken||!nama||!oleh||oleh.toLowerCase()===nama.toLowerCase())return;
+  if(localStorage.getItem("ayochat_referral_tercatat")===f.email.toLowerCase())return;
+  fetch(BASE+"/referral/"+encodeURIComponent(f.email.toLowerCase())+"?updateMask.fieldPaths=diajak_oleh&updateMask.fieldPaths=email&updateMask.fieldPaths=nama",
+   {method:"PATCH",headers:{"Authorization":"Bearer "+f.idToken,"Content-Type":"application/json"},
+    body:JSON.stringify({fields:{diajak_oleh:{stringValue:oleh},email:{stringValue:f.email.toLowerCase()},nama:{stringValue:nama}}})})
+  .then(function(r){if(r.ok)localStorage.setItem("ayochat_referral_tercatat",f.email.toLowerCase());}).catch(function(){});
+ }
+ function hitung(){
+  var f=fb(),nama=sesi().name||"";
+  if(!f||!f.idToken||!nama)return;
+  fetch(BASE+":runQuery",{method:"POST",headers:{"Authorization":"Bearer "+f.idToken,"Content-Type":"application/json"},
+   body:JSON.stringify({structuredQuery:{from:[{collectionId:"referral"}],
+    where:{fieldFilter:{field:{fieldPath:"diajak_oleh"},op:"EQUAL",value:{stringValue:nama}}}}})})
+  .then(function(r){return r.ok?r.json():[];})
+  .then(function(rows){
+   var emails=(rows||[]).map(function(x){return x.document&&x.document.fields&&x.document.fields.email&&x.document.fields.email.stringValue;}).filter(Boolean);
+   if(!emails.length){localStorage.setItem("ayochat_referral_premium_count","0");return;}
+   var cek=emails.map(function(em){
+    return fetch(BASE+"/premium_email/"+encodeURIComponent(em),{headers:{"Authorization":"Bearer "+f.idToken}})
+     .then(function(r){return r.ok?r.json():null;})
+     .then(function(j){return !!(j&&j.fields&&j.fields.premium&&j.fields.premium.booleanValue===true);})
+     .catch(function(){return false;});
+   });
+   Promise.all(cek).then(function(hasil){
+    localStorage.setItem("ayochat_referral_premium_count",String(hasil.filter(Boolean).length));
+   });
+  }).catch(function(){});
+ }
+ function jalan(){catat();hitung();}
+ setTimeout(jalan,4000); setInterval(jalan,60000);
 })();
 </script>
 </body>
