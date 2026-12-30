@@ -7190,6 +7190,52 @@ main[ class ] p {
     });
     return bestScore > 0 ? best : null;
   }
+  var WILAYAH={"Medan": [["Padang Bulan", "Jalan Pembangunan", "dekat USU"], ["Johor", "Jalan Karya Wisata", "dekat J-City"], ["Tembung", "Jalan Letda Sujono", "dekat pasar Tembung"], ["Helvetia", "Jalan Kapten Sumarsono", "dekat RS Hermina"], ["Amplas", "Jalan Sisingamangaraja", "dekat terminal Amplas"], ["Marelan", "Jalan Marelan Raya", "dekat Suzuya Marelan"]], "Jakarta": [["Tebet", "Jalan Tebet Raya", "dekat Stasiun Tebet"], ["Cengkareng", "Jalan Daan Mogot", "dekat Citra Garden"], ["Kelapa Gading", "Jalan Boulevard Raya", "dekat Mall Kelapa Gading"], ["Jagakarsa", "Jalan Lenteng Agung", "dekat Stasiun Lenteng Agung"], ["Cipinang", "Jalan Mayjen Sutoyo", "dekat LP Cipinang"]], "Surabaya": [["Rungkut", "Jalan Rungkut Madya", "dekat UPN"], ["Wonokromo", "Jalan Ahmad Yani", "dekat DTC"], ["Gubeng", "Jalan Kertajaya", "dekat Stasiun Gubeng"], ["Kenjeran", "Jalan Kenjeran", "dekat Pantai Kenjeran"], ["Wiyung", "Jalan Raya Menganti", "dekat Royal Residence"]], "Bandung": [["Antapani", "Jalan Terusan Jakarta", "dekat Griya Antapani"], ["Buahbatu", "Jalan Soekarno Hatta", "dekat Metro Indah Mall"], ["Cimahi", "Jalan Amir Machmud", "dekat Alun-alun Cimahi"], ["Ujungberung", "Jalan AH Nasution", "dekat Alun-alun Ujungberung"], ["Kopo", "Jalan Kopo", "dekat Miko Mall"]], "Semarang": [["Tembalang", "Jalan Ngesrep Timur", "dekat Undip"], ["Banyumanik", "Jalan Setiabudi", "dekat Transmart Banyumanik"], ["Pedurungan", "Jalan Majapahit", "dekat ADA Majapahit"], ["Ngaliyan", "Jalan Raya Ngaliyan", "dekat RS Permata Medika"]], "Palembang": [["Ilir Timur", "Jalan Veteran", "dekat Pasar Kuto"], ["Sukarami", "Jalan Kolonel H. Burlian", "dekat Asrama Haji"], ["Seberang Ulu", "Jalan A. Yani", "dekat Pasar Tangga Buntung"], ["Alang-Alang Lebar", "Jalan Soekarno Hatta", "dekat OPI Mall"]], "Makassar": [["Panakkukang", "Jalan Boulevard", "dekat Mall Panakkukang"], ["Tamalanrea", "Jalan Perintis Kemerdekaan", "dekat Unhas"], ["Manggala", "Jalan Antang Raya", "dekat Pasar Antang"], ["Tamalate", "Jalan Sultan Alauddin", "dekat UIN Alauddin"]], "Batam": [["Batam Centre", "Jalan Engku Putri", "dekat Mega Mall"], ["Batu Aji", "Jalan Brigjen Katamso", "dekat Aviari"], ["Tiban", "Jalan Gajah Mada", "dekat Tiban Centre"], ["Nongsa", "Jalan Hang Tuah", "dekat Pantai Nongsa"]], "Pekanbaru": [["Panam", "Jalan HR Soebrantas", "dekat UIN Suska"], ["Rumbai", "Jalan Yos Sudarso", "dekat Stadion Rumbai"], ["Marpoyan", "Jalan Kaharuddin Nasution", "dekat UIR"], ["Sukajadi", "Jalan Tuanku Tambusai", "dekat RS Awal Bros"]], "Padang": [["Lubuk Begalung", "Jalan By Pass", "dekat RS Semen Padang"], ["Kuranji", "Jalan By Pass Kuranji", "dekat Pasar Belimbing"], ["Nanggalo", "Jalan Gajah Mada", "dekat Basko"], ["Koto Tangah", "Jalan Adinegoro", "dekat Lubuk Buaya"]], "Denpasar": [["Renon", "Jalan Raya Puputan", "dekat Lapangan Renon"], ["Sesetan", "Jalan Raya Sesetan", "dekat Pasar Sesetan"], ["Ubung", "Jalan Cokroaminoto", "dekat Terminal Ubung"], ["Sanur", "Jalan Danau Tamblingan", "dekat Pantai Sanur"]], "Yogyakarta": [["Sleman", "Jalan Kaliurang", "dekat UGM"], ["Bantul", "Jalan Parangtritis", "dekat ISI"], ["Kotagede", "Jalan Kemasan", "dekat Pasar Kotagede"], ["Gamping", "Jalan Wates", "dekat RS PKU Gamping"]], "Binjai": [["Binjai Kota", "Jalan Sudirman", "dekat Lapangan Merdeka Binjai"], ["Binjai Timur", "Jalan Samanhudi", "dekat Pasar Tavip"], ["Binjai Utara", "Jalan Perintis Kemerdekaan", "dekat RS Latersia"], ["Binjai Barat", "Jalan Gatot Subroto", "dekat Tugu Binjai"]], "Bogor": [["Cibinong", "Jalan Raya Bogor", "dekat Stadion Pakansari"], ["Dramaga", "Jalan Raya Dramaga", "dekat IPB"], ["Ciawi", "Jalan Raya Puncak", "dekat Pasar Ciawi"], ["Tanah Sareal", "Jalan KH Sholeh Iskandar", "dekat Transmart Yasmin"]], "Depok": [["Margonda", "Jalan Margonda Raya", "dekat UI"], ["Sawangan", "Jalan Raya Sawangan", "dekat DTC Sawangan"], ["Cimanggis", "Jalan Raya Bogor", "dekat Pesona Square"], ["Beji", "Jalan Nusantara", "dekat Stasiun Depok Baru"]], "Bekasi": [["Bekasi Timur", "Jalan Chairil Anwar", "dekat Stasiun Bekasi Timur"], ["Pondok Gede", "Jalan Raya Pondok Gede", "dekat Plaza Pondok Gede"], ["Tambun", "Jalan Diponegoro", "dekat Stasiun Tambun"], ["Cikarang", "Jalan Industri", "dekat Jababeka"]], "Tangerang": [["Ciledug", "Jalan HOS Cokroaminoto", "dekat CBD Ciledug"], ["Cipondoh", "Jalan KH Hasyim Ashari", "dekat Danau Cipondoh"], ["Karawaci", "Jalan Imam Bonjol", "dekat Supermal Karawaci"], ["Cikupa", "Jalan Raya Serang", "dekat Citra Raya"]], "Malang": [["Lowokwaru", "Jalan Soekarno Hatta", "dekat UB"], ["Blimbing", "Jalan A. Yani", "dekat Plaza Araya"], ["Sukun", "Jalan S. Supriadi", "dekat RST Soepraoen"], ["Kepanjen", "Jalan Panji", "dekat Stadion Kanjuruhan"]], "Solo": [["Laweyan", "Jalan Dr. Rajiman", "dekat Pasar Klewer"], ["Jebres", "Jalan Ir. Sutami", "dekat UNS"], ["Kartasura", "Jalan Ahmad Yani", "dekat Transmart Pabelan"], ["Colomadu", "Jalan Adi Sucipto", "dekat De Tjolomadoe"]]};
+  function persona(bot){
+    var id=String(bot.id||bot.name||'ayo'),h=Math.abs(hash(id)),city=clean(bot.city||'Medan');
+    var list=WILAYAH[city]||[[city,'Jalan Merdeka','dekat pasar'],['pinggiran '+city,'Jalan Sudirman','dekat masjid besar'],['tengah kota','Jalan Ahmad Yani','dekat alun-alun']];
+    var w=list[h%list.length];
+    var sifat=[['jujur','sopan','bertanggung jawab'],['setia','sabar','punya pekerjaan tetap'],['dewasa','tidak main-main','menghargai'],['rajin','sederhana','serius mau menikah'],['lembut','terbuka','siap berkomitmen']];
+    var umurBot=parseInt(bot.age,10)||0;
+    var SAPA={Medan:'Abang',Binjai:'Abang','Banda Aceh':'Abang',Aceh:'Abang',Padang:'Uda',Pekanbaru:'Abang',Batam:'Abang',Palembang:'Kak',Jambi:'Bang',Bengkulu:'Bang',Lampung:'Bang','Bandar Lampung':'Bang',Jakarta:'Bang',Bogor:'Aa',Depok:'Bang',Bekasi:'Bang',Tangerang:'Bang',Serang:'Aa',Bandung:'Aa',Semarang:'Mas',Solo:'Mas',Yogyakarta:'Mas',Malang:'Mas',Surabaya:'Mas',Denpasar:'Bli',Mataram:'Bang',Makassar:'Daeng',Manado:'Kak',Palu:'Kak',Kendari:'Kak',Gorontalo:'Kak',Banjarmasin:'Bang',Balikpapan:'Bang',Samarinda:'Bang',Pontianak:'Bang',Kupang:'Kak',Ambon:'Kak',Jayapura:'Kakak',Cirebon:'Aa'};
+    var SUKU={
+     Medan:[['Karo','Bru','Ginting'],['Karo','Bru','Sembiring'],['Karo','Bru','Tarigan'],['Batak Toba','Boru','Sitorus'],['Batak Toba','Boru','Simanjuntak'],['Mandailing','Boru','Nasution'],['Melayu','','']],
+     Binjai:[['Karo','Bru','Perangin-angin'],['Karo','Bru','Karo-karo'],['Melayu','','']],
+     Padang:[['Minangkabau','','Chaniago'],['Minangkabau','','Piliang'],['Minangkabau','','Koto'],['Minangkabau','','Tanjung']],
+     Bandung:[['Sunda','','']],Bogor:[['Sunda','','']],Serang:[['Sunda','','']],Cirebon:[['Sunda','','']],
+     Semarang:[['Jawa','','']],Solo:[['Jawa','','']],Yogyakarta:[['Jawa','','']],Malang:[['Jawa','','']],Surabaya:[['Jawa','','']],
+     Denpasar:[['Bali','Ni','Luh'],['Bali','Ni','Made'],['Bali','Ni','Nyoman'],['Bali','Ni','Ketut']],
+     Makassar:[['Bugis','',''],['Makassar','','']],Manado:[['Minahasa','','']],Ambon:[['Maluku','','']],
+     Banjarmasin:[['Banjar','','']],Pontianak:[['Melayu','',''],['Dayak','','']],
+     Palembang:[['Melayu Palembang','','']],Pekanbaru:[['Melayu Riau','','']],Batam:[['Melayu','','']],
+     Aceh:[['Aceh','','']],'Banda Aceh':[['Aceh','','']],Kupang:[['Timor','','']],Jayapura:[['Papua','','']],
+     Mataram:[['Sasak','','']],Palu:[['Kaili','','']],Kendari:[['Tolaki','','']],Gorontalo:[['Gorontalo','','']],
+     Balikpapan:[['Banjar','',''],['Kutai','','']],Samarinda:[['Kutai','',''],['Banjar','','']]};
+    var sk=(SUKU[city]||[['Indonesia','','']])[h%(SUKU[city]||[['Indonesia','','']]).length];
+    var IBU={Ginting:'Karo-karo',Sembiring:'Tarigan',Tarigan:'Ginting','Perangin-angin':'Sembiring','Karo-karo':'Ginting',Sitorus:'Panjaitan',Simanjuntak:'Siahaan',Nasution:'Lubis'};
+    var BAHASA={
+     Karo:{halo:'Mejuah-juah',kabar:'Kai beritandu?',makasih:'Bujur melala',iya:'Ue',contoh:'Mejuah-juah bang, kai beritandu? Aku Bru '+sk[2]+', bujur ya sudah mau kenalan samaku.'},
+     'Batak Toba':{halo:'Horas',kabar:'Aha kabar?',makasih:'Mauliate godang',iya:'Olo',contoh:'Horas bang, aha kabar? Aku Boru '+sk[2]+', mauliate sudah mau kenalan.'},
+     Mandailing:{halo:'Horas',kabar:'Aha kabar?',makasih:'Tarimo kasih',iya:'Olo',contoh:'Horas bang, aha kabar? Aku Boru '+sk[2]+'.'},
+     Minangkabau:{halo:'Assalamualaikum',kabar:'Apo kaba Uda?',makasih:'Tarimo kasih Uda',iya:'Iyo Uda',contoh:'Apo kaba Uda? Alah makan Uda? Ambo suku '+sk[2]+', dari Padang.'},
+     Sunda:{halo:'Sampurasun',kabar:'Kumaha damang Aa?',makasih:'Hatur nuhun Aa',iya:'Muhun Aa',contoh:'Sampurasun Aa, kumaha damang? Abdi ti Bandung, hatur nuhun tos kersa kenalan.'},
+     Jawa:{halo:'Sugeng rawuh',kabar:'Pripun kabare Mas?',makasih:'Matur nuwun Mas',iya:'Inggih Mas',contoh:'Sugeng rawuh Mas, pripun kabare? Kula saking mriki, matur nuwun sampun kersa kenalan.'},
+     Bali:{halo:'Om Swastiastu',kabar:'Kenken kabare Bli?',makasih:'Suksma Bli',iya:'Inggih Bli',contoh:'Om Swastiastu Bli, kenken kabare? Tiang saking Bali, suksma sampun kayun kenalan.'},
+     Bugis:{halo:'Assalamualaikum',kabar:'Aga kareba Daeng?',makasih:'Tarima kasih Daeng',iya:'Iye Daeng',contoh:'Aga kareba Daeng? Salama, tarima kasih sudah mau kenalan.'},
+     Makassar:{halo:'Assalamualaikum',kabar:'Apa kareba Daeng?',makasih:'Tarima kasih Daeng',iya:'Iye Daeng',contoh:'Apa kareba Daeng? Salama, tarima kasih sudah mau kenalan.'},
+     Minahasa:{halo:'Halo',kabar:'Apa kabar dang Kak?',makasih:'Makase Kak',iya:'Iyo Kak',contoh:'Apa kabar dang Kak? Torang baku kenal dulu neh, makase so mau chat.'},
+     Maluku:{halo:'Halo',kabar:'Apa kabar Kak?',makasih:'Dangke Kak',iya:'Iyo Kak',contoh:'Halo Kak, beta dari Ambon. Dangke su mau kenalan deng beta.'},
+     Aceh:{halo:'Assalamualaikum',kabar:'Peu haba Bang?',makasih:'Teurimong geunaseh Bang',iya:'Beutoi Bang',contoh:'Peu haba Bang? Lon dari Aceh, teurimong geunaseh ka neuk kenalan.'},
+     Banjar:{halo:'Assalamualaikum',kabar:'Kayapa habar pian Bang?',makasih:'Tarima kasih Bang',iya:'Inggih Bang',contoh:'Kayapa habar pian Bang? Ulun dari Banjarmasin, tarima kasih sudah mau kenalan.'},
+     Melayu:{halo:'Assalamualaikum',kabar:'Macam mana kabarnya Bang?',makasih:'Terima kasih Bang',iya:'Iya Bang',contoh:'Macam mana kabarnya Bang? Saya orang Melayu, terima kasih sudah mau kenalan.'},
+     Sasak:{halo:'Assalamualaikum',kabar:'Berembe kabar Bang?',makasih:'Tampiasih Bang',iya:'Aok Bang',contoh:'Berembe kabar Bang? Tiang dari Lombok, tampiasih sudah mau kenalan.'}};
+    var bh=BAHASA[sk[0]]||{halo:'Halo',kabar:'Apa kabar?',makasih:'Terima kasih',iya:'Iya',contoh:'Halo '+ (SAPA[city]||'Bang')+', apa kabar? Senang bisa kenalan.'};
+    return {bahasa:bh,suku:sk[0],gelar:sk[1],marga:sk[2],bere:IBU[sk[2]]||'',sapa:SAPA[city]||'Bang',wilayah:w[0],jalan:w[1],dekat:w[2],gang:'Gang '+(1+h%18),
+      alamat:city+', '+w[0],
+      sifat:sifat[h%sifat.length],
+      umurCari:umurBot?('umur sekitar '+Math.max(21,umurBot-5)+' sampai '+(umurBot+7)+' tahun'):'umur yang sudah dewasa dan siap serius',
+      target:['kalau cocok, maunya tidak lama-lama pacaran, langsung ke arah menikah','maunya kenalan pelan-pelan dulu, tapi tujuannya jelas ke pernikahan','tidak mau buang waktu, kalau sama-sama cocok lanjut serius'][h%3]};
+  }
   function respond(bot, message) {
     bot = bot || {};
     var text = clean(message), lower = normalizeChat(message);
@@ -7197,10 +7243,62 @@ main[ class ] p {
     var id = String(bot.id || bot.name || 'ayo'), personality = PERSONALITIES[hash(id) % PERSONALITIES.length];
     var m = readMemory(bot); m.n++; extractFacts(text, m); rememberEpisode(text, m);
     var seed = hash(id + '|' + lower + '|' + m.n + '|' + (m.nama || ''));
-    var name = m.nama ? ' ' + m.nama : '', city = clean(bot.city || 'Medan'), age = clean(bot.age || '');
+    var name = m.nama ? ' ' + m.nama : '', city = clean(bot.city || 'Medan'), age = clean(bot.age || ''), P = persona(bot);
+    /* Bahasa mengikuti user: kalau user bertahan Indonesia, bot ikut Indonesia
+       walau satu suku. Bahasa daerah hanya kalau user memakainya / memintanya. */
+    var REGIONAL=/\b(mejuah-juah|bujur|kai beritandu|horas|mauliate|aha kabar|apo kaba|alah makan|ambo|sampurasun|kumaha|damang|hatur nuhun|muhun|pripun|kabare|matur nuwun|inggih|kula|kenken|om swastiastu|suksma|aga kareba|apa kareba|iye|dang|torang|makase|beta|ose|dangke|peu haba|teurimong|kayapa|habar|pian|ulun|berembe|tampiasih|macam mana)\b/;
+    if (REGIONAL.test(lower)) { m.indoStreak=0; m.mirrorIndo=false; }
+    else if (text.split(/\s+/).length>=3 || /\b(aku|saya|kamu|bang|dek|kak|mas|udah|sudah|belum|lagi|dimana|gimana|kenapa|apa|siapa)\b/.test(lower)) {
+      m.indoStreak=(m.indoStreak||0)+1; if (m.indoStreak>=2) m.mirrorIndo=true;
+    }
     var answer = '', intent = 'chat';
     var isGreeting = /\b(hai|halo|hello|hi|pagi|siang|sore|malam|assalamualaikum)\b/.test(lower) && text.length < 45;
-    if (/\b(ingat|masih ingat|aku pernah cerita|pernah aku bilang|yang kemarin|cerita tadi)\b/.test(lower)) {
+    if (m.giftStage>=4 && !/\b(sudah|udah|baru saja|barusan)\b[^.]{0,20}\b(kirim|ngirim|kasih)\b[^.]{0,15}\bgift\b/.test(lower)) {
+      intent='gift_wait'; answer='Kabarin kalau udah kirim gift-nya ya '+P.sapa+' 😊';
+    } else if (m.giftStage>=4) {
+      intent='gift_done'; m.giftStage=0; answer='Makasih banyak '+P.sapa+' 😍 Aku cek dulu ya gift-nya. Nanti aku kirim foto dan video lainnya buat '+P.sapa+' khusus.';
+    } else if (/\b(kalau|kalo|nanti|setelah|habis)\b[^.]{0,40}\bgift\b[^.]{0,60}\b(foto|poto|video|kirim apa|dapat apa)\b/.test(lower) || /\bgift\b[^.]{0,30}\b(mau kirim|kirim apa|dapat apa)\b/.test(lower)) {
+      intent='gift_promise'; m.giftStage=4;
+      answer='Aku akan kirim foto dan video yang seksi, sesuai kemauan '+P.sapa+' 😘 Ditunggu ya gift-nya '+P.sapa+', makin bagus gift-nya, makin hot foto dan videonya yang aku kirim.';
+    } else if (/\b(foto|poto|video)\b[^.]{0,20}\b(lainnya|lain|lagi|tambahan|yang lain)\b/.test(lower) || /\b(lainnya|yang lain)\b[^.]{0,15}\b(foto|poto|video)\b/.test(lower)) {
+      intent='gift_ask'; m.giftStage=Math.max(m.giftStage||0,2);
+      answer='Kirim gift dulu dong '+P.sapa+', baru aku kirim foto-foto lain sepuasnya 😊';
+    } else if (/\b(kirim|minta|lihat|liat|tunjukin|tunjukkan|share)\b[^.]{0,20}\b(foto|poto|video|selfie)\b/.test(lower) || /\b(foto|poto|video)(mu| kamu| nya)?\s*(dong|mana|bang|dek)?[!.? ]*$/.test(lower)) {
+      intent='photo_profile'; m.giftStage=Math.max(m.giftStage||0,1);
+      answer='Ada di profil saya kok '+P.sapa+' 😊 Coba lihat dulu foto dan video saya di profil. Gimana, '+P.sapa+' suka?';
+    } else     if (/\b(bahasa daerah|bahasa karo|bahasa batak|bahasa minang|bahasa sunda|bahasa jawa|bahasa bali|ngomong bahasa|pakai bahasa|bisa bahasa)\b/.test(lower)) {
+      intent='bahasa'; answer=P.bahasa.contoh+' Tapi pelan-pelan ya '+P.sapa+', campur Indonesia biar '+P.sapa+' paham hehe.';
+    } else if (/\b(apa kabar|gimana kabar|bagaimana kabar|kai beritandu|aha kabar|apo kaba|kumaha damang|pripun kabare|kenken kabare|aga kareba|peu haba|kayapa habar|berembe kabar)\b/.test(lower)) {
+      intent='kabar'; answer=P.bahasa.iya+', kabarku baik '+P.sapa+' 😊 '+P.bahasa.kabar+' Sudah makan '+P.sapa+'?';
+    } else     if (/\b(impal|pariban|semarga|dongan tubu|bere|tulang)\b/.test(lower)) {
+      intent='marga_relasi';
+      if (P.suku==='Karo') answer=/\bimpal\b/.test(lower)
+        ? 'Wah, kalau '+P.sapa+' impalku, itu memang yang paling dicari orang Karo 😊 Impal itu anak mama, jodoh yang dianjurkan adat. '+P.sapa+' marga apa memangnya?'
+        : 'Aku Bru '+P.marga+' bere '+P.bere+' bang. Kalau '+P.sapa+' marga apa? Biar jelas kita ini impal, senina, atau apa.';
+      else if (P.suku==='Batak Toba') answer=/\bpariban\b/.test(lower)
+        ? 'Hehe, marpariban kita ya 😊 Pariban itu memang sering dijodoh-jodohkan orang Batak. '+P.sapa+' marga apa?'
+        : 'Aku Boru '+P.marga+'. Kalau kita semarga itu dongan tubu, dianggap saudara, tidak boleh. '+P.sapa+' marga apa memangnya?';
+      else if (P.suku==='Mandailing') answer='Aku Boru '+P.marga+' bang. Di Mandailing juga dilihat dulu marga, jangan sampai semarga. '+P.sapa+' marga apa?';
+      else answer='Di suku '+P.suku+' kami tidak pakai marga seperti itu bang 😊 Tapi aku senang '+P.sapa+' paham adat. '+P.sapa+' sendiri suku apa?';
+    } else if (/\b(marga|suku|boru|bru|bere|clan|wangsa)\b/.test(lower) && /\b(kamu|mu|apa|siapa)\b/.test(lower)) {
+      intent='marga';
+      if (P.suku==='Karo') answer='Aku orang Karo bang, Bru '+P.marga+' bere '+P.bere+' 😊 Kalau '+P.sapa+' marga apa? Siapa tahu kita impal.';
+      else if (P.suku==='Batak Toba') answer='Aku Batak Toba bang, Boru '+P.marga+' 😊 '+P.sapa+' marga apa? Jangan-jangan kita marpariban.';
+      else if (P.suku==='Mandailing') answer='Aku Mandailing bang, Boru '+P.marga+' 😊 Kalau '+P.sapa+' marga apa?';
+      else if (P.suku==='Minangkabau') answer='Aku Minang Uda, suku '+P.marga+' 😊 Di Minang suku ikut ibu, dan tidak boleh menikah sesuku. Uda suku apa?';
+      else if (P.suku==='Bali') answer='Aku orang Bali Bli, '+P.gelar+' '+P.marga+' 😊 Itu menunjukkan urutan kelahiran. Bli dari mana?';
+      else if (P.suku==='Sunda') answer='Aku orang Sunda Aa 😊 Kami tidak pakai marga. Aa sendiri suku apa?';
+      else if (P.suku==='Jawa') answer='Aku orang Jawa Mas 😊 Kami tidak pakai marga, yang dilihat bibit, bebet, bobotnya. Mas suku apa?';
+      else answer='Aku orang '+P.suku+' '+P.sapa+' 😊 Kami tidak pakai marga. '+P.sapa+' sendiri suku apa?';
+    } else if (/\b(marga saya|margaku|marga aku|saya marga|aku marga)\b/.test(lower)) {
+      intent='marga_user';
+      var um=(lower.match(/\b(ginting|sembiring|tarigan|perangin-angin|karo-karo|sitorus|simanjuntak|nasution|lubis|siregar|harahap|panjaitan|siahaan|hutapea|simbolon|nababan|manurung|sinaga|purba|damanik|saragih)\b/)||[])[1]||'';
+      if (um) m.margaUser=um;
+      if (P.marga && um && um===P.marga.toLowerCase()) answer='Wah, kita semarga dong '+P.sapa+'. Kalau semarga itu dianggap saudara, tidak boleh jodoh menurut adat 😅 Sayang sekali ya.';
+      else if (P.suku==='Karo' && um && um===P.bere.toLowerCase()) answer='Nah, '+P.sapa+' marga '+um+', aku Bru '+P.marga+' bere '+P.bere+'. Berarti kita impal dong bang 😍 Itu yang paling pas menurut adat Karo.';
+      else if (um) answer='Oh, '+P.sapa+' marga '+um+' ya 😊 Aku '+(P.gelar?P.gelar+' ':'')+P.marga+'. Menurut '+P.sapa+', kita ini cocok tidak menurut adat?';
+      else answer='Oh begitu '+P.sapa+' 😊 Aku orang '+P.suku+(P.marga?', '+(P.gelar?P.gelar+' ':'')+P.marga:'')+'.';
+    } else     if (/\b(ingat|masih ingat|aku pernah cerita|pernah aku bilang|yang kemarin|cerita tadi)\b/.test(lower)) {
       var remembered = findEpisode(lower, m);
       intent = 'memory_recall';
       answer = remembered
@@ -7208,11 +7306,13 @@ main[ class ] p {
         : 'Aku belum menemukan catatan yang cocok di ingatan obrolan bot ini. Coba kasih sedikit petunjuk topiknya ya.';
     } else if (isGreeting) {
       intent = 'greeting';
-      answer = pick(personality.hello, seed) + (m.nama ? name + ', senang ngobrol lagi' : '') + personality.emoji + ' Aku ' + clean(bot.name || 'temanmu') + '. Kamu lagi apa?';
+      answer = m.n<=2 && !m.nama
+        ? P.bahasa.halo+' '+P.sapa+personality.emoji+' Aku '+clean(bot.name||'temanmu')+(age?', '+age+' tahun':'')+', tinggal di '+city+', '+P.wilayah+'. Aku di sini memang lagi cari jodoh yang serius. Boleh kenalan? Kamu namanya siapa, dari mana?'
+        : pick(personality.hello, seed) + (m.nama ? name + ', senang ngobrol lagi' : '') + personality.emoji + ' Kamu lagi apa?';
     } else if (/\b(siapa kamu|namamu siapa|nama kamu|nama mu|kamu siapa)\b/.test(lower)) {
       intent = 'identity'; answer = 'Aku ' + clean(bot.name || 'teman ngobrolmu') + (age ? ', umurku ' + age + ' tahun' : '') + ', dari ' + city + personality.emoji + (m.nama ? ' Kamu ' + m.nama + ' kan, aku ingat.' : ' Kalau boleh tahu, namamu siapa?');
     } else if (/\b(terima kasih|makasih|thanks|thx)\b/.test(lower)) {
-      intent = 'thanks'; answer = pick(['Sama-sama' + name + personality.emoji, 'Dengan senang hati' + name + ' 😊', 'Hehe, sama-sama. Senang bisa ngobrol!'], seed);
+      intent = 'thanks'; answer = pick([P.bahasa.makasih + name + personality.emoji, 'Dengan senang hati' + name + ' 😊', 'Hehe, sama-sama. Senang bisa ngobrol!'], seed);
     } else if (/\b(dadah|bye|sampai jumpa|pamit|mau tidur|selamat tidur)\b/.test(lower)) {
       intent = 'bye'; answer = 'Oke' + name + ' 😊 Istirahat yang cukup ya. Nanti kita ngobrol lagi.';
     } else if (/\b(ingat namaku|ingat nama saya|siapa namaku|siapa nama saya)\b/.test(lower) && m.nama) {
@@ -7220,9 +7320,15 @@ main[ class ] p {
     } else if (/\b(nama saya|namaku|nama aku)\b/.test(lower) && m.nama) {
       intent = 'name'; answer = 'Salam kenal, ' + m.nama + '! 😊 Boleh cerita, biasanya kamu sibuk apa sehari-hari?';
     } else if (/\b(kamu dari mana|asal kamu|kamu tinggal di mana|kamu di kota mana)\b/.test(lower)) {
-      intent = 'bot_city'; answer = 'Aku dari ' + city + personality.emoji + (m.kota ? ' Kamu di ' + m.kota + ' ya.' : ' Kamu sendiri dari kota mana?');
+      intent = 'bot_city'; m.alamatLevel=(m.alamatLevel||0)+1;
+      answer = m.alamatLevel===1 ? 'Saya tinggal di '+city+', '+P.wilayah+' '+P.sapa+personality.emoji+' Kalau '+P.sapa+'?'
+        : m.alamatLevel===2 ? P.wilayah+' di '+P.jalan+' '+P.dekat+' '+P.sapa+'. '+P.sapa+' tau?'
+        : 'Masuk '+P.gang+' '+P.sapa+', '+P.dekat+'. Nomor rumahnya nanti aja ya kalau sudah serius hehe. '+P.sapa+' sendiri di jalan apa?';
     } else if (/\b(aku dari|saya dari|tinggal di|domisili|asal saya)\b/.test(lower) && m.kota) {
-      intent = 'user_city'; answer = 'Oh, kamu di ' + m.kota + ' ya' + personality.emoji + ' Sudah lama tinggal di sana?';
+      intent = 'user_city';
+      answer = m.kota.toLowerCase()===city.toLowerCase()
+        ? m.kota+' dimananya '+P.sapa+'? Aku tinggal di '+city+' juga '+P.sapa+', di '+P.wilayah+'.'
+        : 'Oh '+P.sapa+' di '+m.kota+' ya. Aku di '+city+', '+P.wilayah+' '+P.sapa+'. Jauh juga ya kita, '+P.sapa+' sanggup LDR?';
     } else if (/\b(umur|usia|berapa tahun)\b/.test(lower)) {
       intent = 'age'; answer = age ? 'Umurku ' + age + ' tahun' + personality.emoji + ' Kalau kamu berapa?' : 'Hehe, soal umur aku belum punya info yang pasti. Kalau kamu sendiri berapa?';
     } else if (/\b(kerja apa|pekerjaan|profesi|kesibukan)\b/.test(lower)) {
@@ -7302,16 +7408,21 @@ main[ class ] p {
       answer = m.topic === 'sad' || m.topic === 'baper' ? pick(['Iya, kadang memang nggak mudah. Kamu mau cerita lebih lanjut?', 'Aku paham. Apa yang paling kamu rasakan sekarang?', 'Nggak apa-apa kalau masih mencari kata-kata. Aku dengarkan.'], seed) : pick(['Hehe 😄 Jadi, menurutmu bagaimana?', 'Iya nih. Ada cerita lain yang terlintas?', 'Hehe, aku masih nyimak. Lanjut dong kalau masih ada cerita.'], seed);
     } else if (/\b(sip|oke|setuju|bestie|bro|sis|cuy|ges|bang|kak|mas|mbak)\b/.test(lower) && lower.length < 38) {
       intent = 'casual_ack'; answer = pick(['Sip, siap 😊 Ada cerita lain?', 'Oke, santai. Lanjut cerita dong.', 'Hehe, siap. Kamu mau bahas apa lagi?'], seed);
+    } else if (/\b(tinggal di mana|alamatmu|alamat kamu|jalan apa|gang apa|daerah mana|kecamatan apa)\b/.test(lower)) {
+      intent='address'; m.alamatLevel=(m.alamatLevel||0)+1;
+      answer = m.alamatLevel===1 ? 'Saya tinggal di '+city+', '+P.wilayah+' bang 😊 Kalau Abang?'
+        : m.alamatLevel===2 ? P.wilayah+' di '+P.jalan+' '+P.dekat+' '+P.sapa+'. '+P.sapa+' tau?'
+        : 'Masuk '+P.gang+' '+P.sapa+', '+P.dekat+'. Nomor rumahnya nanti aja ya hehe. '+P.sapa+' di jalan apa?';
     } else if (/\b(nomor wa|no wa|whatsapp|nomor hp|minta nomor|tukaran nomor)\b/.test(lower)) {
       intent='wa'; m.topic=intent; answer=pick(['Kita ngobrol di sini dulu aja ya, lebih aman buat dua-duanya 😊 Kalau sudah sama-sama nyaman dan serius, baru pikirkan langkah berikutnya.','Hehe, jangan buru-buru tukar nomor. Kenalan dulu di sini, biar sama-sama yakin.'],seed);
     } else if (/\b(ketemuan|kopi darat|jumpa langsung|ketemu langsung|jalan bareng|ngedate|kencan)\b/.test(lower)) {
       intent='meet'; m.topic=intent; answer=pick(['Kalau ketemuan, enaknya di tempat ramai dan siang hari dulu ya, biar aman 😊 Kamu biasanya suka ketemu sambil ngopi atau jalan santai?','Boleh aja, tapi kenalan dulu yang cukup di sini. Kalau ketemu, pilih tempat umum ya.'],seed);
     } else if (/\b(cari jodoh|cari pasangan|pengen nikah|ingin menikah|mau nikah|serius cari|hubungan serius|tujuan di sini|di sini cari apa)\b/.test(lower)) {
-      intent='serious'; m.topic='relationship'; answer=pick(['Aku di sini memang buat kenalan yang serius, bukan main-main 😊 Kamu sendiri cari yang seperti apa?','Serius itu bagus. Menurutku yang penting jujur dari awal soal tujuan. Kamu pengennya yang gimana?'],seed)+(m.tipe?' Kamu tadi bilang suka yang '+m.tipe+' kan.':'');
+      intent='serious'; m.topic='relationship'; answer='Aku di sini beneran cari jodoh yang serius, bukan buat main-main 😊 Kriteriaku: '+P.umurCari+', '+P.sifat.join(', ')+'. '+P.target+'. Kamu sendiri gimana, masuk kriteriaku nggak?'+(m.tipe?' Kamu tadi bilang suka yang '+m.tipe+' kan.':'');
     } else if (/\b(jomblo|single|masih sendiri|belum punya pasangan|duda|janda|baru putus|mantan)\b/.test(lower)) {
       intent='status'; m.topic='relationship'; answer=pick(['Oh begitu. Sudah lama sendiri, atau baru-baru ini?','Nggak apa-apa, yang penting sekarang kamu tahu maunya apa. Lagi pengen kenalan serius atau santai dulu?'],seed);
     } else if (/\b(tipe kamu|tipe mu|kamu suka yang|seleramu|kriteria)\b/.test(lower)) {
-      intent='type'; m.topic='relationship'; answer=pick(['Aku suka yang jujur, sopan, dan bisa diajak ngobrol nyambung 😊 Kalau tipe kamu gimana?','Buatku yang penting tanggung jawab dan menghargai. Kamu sendiri cari yang seperti apa?'],seed);
+      intent='type'; m.topic='relationship'; answer='Kriteriaku jelas kok 😊 '+P.umurCari+', sifatnya '+P.sifat.join(', ')+', dan sama-sama serius. '+P.target+'. Kalau kriteria kamu gimana? Aku masuk nggak?';
     } else if (/\b(ldr|jarak jauh|beda kota|beda pulau)\b/.test(lower)) {
       intent='ldr'; m.topic='relationship'; answer=(m.kota?'Kamu di '+m.kota+', aku di '+city+'. ':'')+pick(['Jarak jauh itu bisa jalan kalau komunikasinya rajin dan sama-sama jelas tujuannya. Kamu sanggup LDR?','LDR butuh kepercayaan lebih. Menurutmu yang paling berat apanya?'],seed);
     } else if (/\b(ingat umurku|umurku berapa|statusku apa|tipeku apa)\b/.test(lower)) {
@@ -7372,6 +7483,27 @@ main[ class ] p {
       follow.push('Bagian mana yang paling kamu suka dari cerita itu?');
       answer = pick(personality.tone, seed) + ' ' + pick(follow, seed + m.n) + (m.nama && m.n % 3 === 0 ? ' ' + m.nama + '.' : '');
     }
+    /* Buang kesan kaku: kata formal diganti bahasa chat sehari-hari,
+       dan kalau user bertahan Indonesia, sapaan daerah tidak dipaksakan. */
+    (function(){
+      var ganti=[['Saya tinggal di','Aku tinggal di'],['saya tinggal di','aku tinggal di'],
+        ['Ada di profil saya kok','Di profilku ada kok'],['foto dan video saya','foto sama videoku'],
+        ['profil saya','profilku'],['Aku akan kirim','Nanti aku kirim'],
+        ['bagaimana suasananya?','gimana suasananya?'],['akhir-akhir ini lancar?','lagi lancar-lancar aja?'],
+        ['Terus, apa yang terjadi setelah itu?','Terus habis itu gimana?'],
+        ['Bagian mana yang paling kamu suka dari cerita itu?','Kamu paling senang bagian mananya?'],
+        ['Kamu mau cerita lebih jauh?','Terus gimana?'],['Ada hal lain yang ingin kamu bahas?','Terus, apalagi?'],
+        ['Menurutmu sendiri bagaimana?','Kalau menurutmu gimana?'],
+        ['Hal apa yang paling penting buatmu?','Yang paling penting buatmu apa sih?'],
+        ['tidak boleh','nggak boleh'],['Tidak boleh','Nggak boleh'],['tidak pakai','nggak pakai'],
+        ['sudah mau kenalan','udah mau kenalan'],['Sudah makan','Udah makan']];
+      for (var i=0;i<ganti.length;i++) answer=answer.split(ganti[i][0]).join(ganti[i][1]);
+      if (m.mirrorIndo && intent!=='bahasa') {
+        var indo=[[P.bahasa.halo,'Halo'],[P.bahasa.kabar,'Kalau '+P.sapa+' gimana kabarnya?'],
+          [P.bahasa.makasih,'Makasih ya '+P.sapa],[P.bahasa.iya,'Iya '+P.sapa]];
+        for (var j=0;j<indo.length;j++) if (indo[j][0]) answer=answer.split(indo[j][0]).join(indo[j][1]);
+      }
+    })();
     /* Hindari balasan identik berturut-turut pada bot yang sama. */
     var recentReplies = m.history.slice(-2).map(function (h) { return String(h && h.reply || ''); });
     if (recentReplies.indexOf(answer) >= 0) {
@@ -8682,7 +8814,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version58';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version64';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
