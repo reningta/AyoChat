@@ -4391,7 +4391,7 @@ Tebak ${g.length} jawaban teratas — ketik jawabanmu di chat!
 ${iv(g)}
 Jawaban benar dapat poinnya + 25 koin!`,color:"#17131a",time:b()}]),window.clearTimeout(lc.current),lc.current=window.setTimeout(()=>fv(!0),60000),!0},fv=(t)=>{if(!pr.current)return;let o=pr.current;pr.current=null,window.clearTimeout(lc.current),ec.current=Date.now()+45000,bo(null);let g={};o.answers.forEach((I)=>{if(I.by)g[I.by]=(g[I.by]??0)+I.points});let D=Object.entries(g).sort((I,S)=>S[1]-I[1])[0],q=[t?"⏰ WAKTU HABIS!":"\uD83C\uDF89 SEMUA JAWABAN KEBUKA!",`Jawabannya: ${o.answers.map((I)=>`${I.text} (${I.points})`).join(" · ")}`,D?`Poin terbanyak: ${D[0]} — ${D[1]} poin \uD83C\uDFC6`:"Belum ada yang menebak benar kali ini.","Istirahat dulu, Family 100 berikutnya sebentar lagi ☕"];Ze((I)=>[...I.slice(-40),{from:"@AyoGame",kind:"game",title:"\uD83C\uDFC1 FAMILY 100 SELESAI",text:q.join(`
 `),color:"#17131a",time:b()}])},ov=(t)=>{let o=pr.current;if(!o)return!1;let g=Er(t);if(!g)return!1;let D=o.answers.findIndex((S)=>!S.by&&(Er(S.text)===g||g.length>=3&&Er(S.text).includes(g)||Er(S.text).length>=3&&g.includes(Er(S.text))));if(D<0)return!1;let q=o.answers[D];q.by="@st3v33n",Y2((S)=>S+q.points),qo((S)=>S+25),bo({q:o.q,answers:o.answers.map((S)=>({...S}))}),Ze((S)=>[...S,{from:"@st3v33n",text:t,mine:!0,color:"#e91e4d",time:b()}]);let I=o.answers.filter((S)=>!S.by).length;if(I===0)window.setTimeout(()=>fv(!1),900);else window.setTimeout(()=>Ze((S)=>[...S.slice(-40),{from:"@AyoGame",kind:"game",title:"\uD83C\uDF89 KETEMU!",text:`"${q.text}" — ${q.points} poin buat @st3v33n! Sisa ${I} jawaban lagi.
-${iv(o.answers)}`,color:"#17131a",time:b()}]),900);return!0};Q.useEffect(()=>{if(n!=="chat"||il!=="umum"||rn)return;let t=[["dimas_88","rame kali hari ini"],["sari.m","halo semuaa, baru masuk nih"],["putriayu","ada yang mau nongkrong sore?"],["bimo","cuaca medan lagi enak banget"],["nanda","seru nih room-nya"],["fajar","cerita dong, lagi apa"],["@ita","di berastagi dingin banget ini"],["@alya","aku baru pulang jalan sore \uD83C\uDF3F"],["@rizki","ngopi dulu ah ☕"],["@mei.ling","siantar cerah, enak buat keluar"]],o=!0,g=()=>{if(!o)return;if(!pr.current&&Date.now()>=ec.current&&Math.random()<0.45)Si("@AyoGame"),window.setTimeout(()=>{if(!o)return;Si(null),Ec()},1300);else{let[S,sn]=t[Math.floor(Math.random()*t.length)];Si(S),window.setTimeout(()=>{if(!o)return;Si(null),Ze((_r)=>[..._r.slice(-40),{from:S,text:sn,color:"#17131a",time:b()}])},1200)}},D=window.setInterval(g,9000),q=window.setTimeout(g,4000);return()=>{o=!1,window.clearInterval(D),window.clearTimeout(q)}},[n,il,rn,w]);let Jl=(t)=>{ul((o)=>(o+t+rl.length)%rl.length),ar(!1)},iu=(t)=>{W1(t),xo(t.viewers??120),wo([{from:"@AyoGame",text:`Selamat datang di live ${t.name} \uD83D\uDC4B`,color:"#ffffff",time:b()}])},o3=(t)=>{if(Ul<t.price){G("koin"),k("Koin tidak cukup untuk gift ini");return}qo((g)=>g-t.price),G(null);let o=Date.now();if(D1((g)=>[...g,...[0,1,2,3,4].map((D)=>({id:o+D,giftId:t.id,drift:(D-2)*26}))]),window.setTimeout(()=>D1((g)=>g.filter((D)=>D.id<o||D.id>o+4)),2400),k(`${t.label} terkirim ke ${Ti.name} \uD83C\uDF81`),n!=="video")e("video");ul(Math.max(0,rl.findIndex((g)=>g.id===Ti.id)))},rf=(t)=>{if(tc){k("Geseran hari ini habis (20). Upgrade Premium buat geser tanpa batas \uD83D\uDC51");return}if(!gr)A2((g)=>g+1);let o=hr[Ri%hr.length];if(lu(0),t&&(o.id==="mei"||o.id==="alya")&&!We.includes(o.id))I2((g)=>[...g,o.id]),uc(o),ye(p.me,"AyoChat",`Anda dan ${dt(o)} sudah saling suka. Sekarang Anda bisa chat dengannya.`);else if(t)k(`Kamu suka ${o.name}. Kalau dia suka balik, chat kebuka \uD83D\uDC97`);else k(`${o.name} dilewati`);rc((g)=>g+1)},cv=(t)=>{ue((o)=>({...o,ayoinfo:[...o.ayoinfo??[],{from:"@AyoInfo",text:`\uD83D\uDCE3 Pengumuman AyoChat
+${iv(o.answers)}`,color:"#17131a",time:b()}]),900);return!0};Q.useEffect(()=>{if(n!=="chat"||il!=="umum"||rn)return;let t=[["dimas_88","rame kali hari ini"],["sari.m","halo semuaa, baru masuk nih"],["putriayu","ada yang mau nongkrong sore?"],["bimo","cuaca medan lagi enak banget"],["nanda","seru nih room-nya"],["fajar","cerita dong, lagi apa"],["@ita","di berastagi dingin banget ini"],["@alya","aku baru pulang jalan sore \uD83C\uDF3F"],["@rizki","ngopi dulu ah ☕"],["@mei.ling","siantar cerah, enak buat keluar"]],o=!0,g=()=>{if(!o)return;if(!pr.current&&Date.now()>=ec.current&&Math.random()<0.45)Si("@AyoGame"),window.setTimeout(()=>{if(!o)return;Si(null),Ec()},1300);else{let[S,sn]=t[Math.floor(Math.random()*t.length)];Si(S),window.setTimeout(()=>{if(!o)return;Si(null),Ze((_r)=>[..._r.slice(-40),{from:S,text:sn,color:"#17131a",time:b()}])},1200)}},D=window.setInterval(g,9000),q=window.setTimeout(g,4000);return()=>{o=!1,window.clearInterval(D),window.clearTimeout(q)}},[n,il,rn,w]);let Jl=(t)=>{ul((o)=>(o+t+rl.length)%rl.length),ar(!1)},iu=(t)=>{W1(t),xo(t.viewers??120),wo([{from:"@AyoGame",text:`Selamat datang di live ${t.name} \uD83D\uDC4B`,color:"#ffffff",time:b()}])},o3=(t)=>{if(Ul<t.price){G("koin"),k("Koin tidak cukup untuk gift ini");return}qo((g)=>g-t.price),G(null);try{window.__ayoGift&&window.__ayoGift(t,Ti)}catch(e){}let o=Date.now();if(D1((g)=>[...g,...[0,1,2,3,4].map((D)=>({id:o+D,giftId:t.id,drift:(D-2)*26}))]),window.setTimeout(()=>D1((g)=>g.filter((D)=>D.id<o||D.id>o+4)),2400),k(`${t.label} terkirim ke ${Ti.name} \uD83C\uDF81`),n!=="video")e("video");ul(Math.max(0,rl.findIndex((g)=>g.id===Ti.id)))},rf=(t)=>{if(tc){k("Geseran hari ini habis (20). Upgrade Premium buat geser tanpa batas \uD83D\uDC51");return}if(!gr)A2((g)=>g+1);let o=hr[Ri%hr.length];if(lu(0),t&&(o.id==="mei"||o.id==="alya")&&!We.includes(o.id))I2((g)=>[...g,o.id]),uc(o),ye(p.me,"AyoChat",`Anda dan ${dt(o)} sudah saling suka. Sekarang Anda bisa chat dengannya.`);else if(t)k(`Kamu suka ${o.name}. Kalau dia suka balik, chat kebuka \uD83D\uDC97`);else k(`${o.name} dilewati`);rc((g)=>g+1)},cv=(t)=>{ue((o)=>({...o,ayoinfo:[...o.ayoinfo??[],{from:"@AyoInfo",text:`\uD83D\uDCE3 Pengumuman AyoChat
 ${t}`,time:b()}]})),k("Pengumuman terkirim ke semua user \uD83D\uDCE3")},dv=(t)=>t.match(/^(?:@ayoinfo\s+)?[!/]?umumkan(?:\s+([\s\S]+))?$/i),c3=()=>{let t=ef.trim();if(!t)return;Yl("");let o=t.toLowerCase(),g=(K,L,V,x=800)=>{window.setTimeout(()=>Ze((R)=>[...R.slice(-40),{from:K,kind:"private",title:L,text:V,color:"#17131a",time:b()}]),x)},D=et(w),q=(K)=>D.find((L)=>L.kind===K),I=()=>Ze((K)=>[...K,{from:"@st3v33n",text:t,mine:!0,color:"#e91e4d",time:b()}]),S=(K,L,V=800)=>window.setTimeout(()=>Ze((x)=>[...x.slice(-40),{from:K.nick,text:L,color:"#17131a",time:b()}]),V);if(p.botGame&&p.botGame.room===w){let K=p.botGame;if(K.label==="uno"?/(merah|\b7\b)/.test(o):Er(t)===Er(K.answer)){I(),p.botGame=null;let V=q("game");if(V)S(V,K.label==="uno"?`\uD83C\uDF89 kartu cocok! ${t} jalan. Giliran berikutnya nanti ya — ketik !uno buat main lagi.`:`\uD83C\uDF89 BENAR! Jawabannya "${K.answer}". Ketik !trivia / !scramble / !uno buat main lagi.`);return}}if(/^[!/](trivia|scramble|tebakkata|uno)\b/.test(o)){let K=q("game");if(!K){g("@BotServ","\uD83C\uDFAE Bot Game",w==="ayochat"?"Di #ayochat hanya bot sistem — game-nya Family 100 dari @AyoGame (!family100). Bot Game pemilik cuma main di room pemiliknya sendiri: buat room, lalu ASSIGN #room gameKu game voice.":`Room ini belum punya Bot Game. Founder-nya bisa pasang: ASSIGN #${w} gameKu game voice — lalu !trivia / !scramble / !uno jalan di sini.`);return}if(I(),o.includes("uno"))p.botGame={room:w,bot:K.nick,answer:"merah",label:"uno"},S(K,"\uD83C\uDCCF UNO mulai! Kartu di meja: \uD83D\uDD347. Kartumu: \uD83D\uDD343 \uD83D\uDFE27 \uD83D\uDD359 \uD83D\uDFE12. Mainkan kartu merah atau angka 7 — ketik contoh: merah 3");else if(o.includes("scramble")||o.includes("tebakkata")){let L=[["kopi","IKOP"],["medan","DANME"],["danau","NAUDA"],["bunga","GABUN"],["sate","ETAS"]],[V,x]=L[Math.floor(Math.random()*L.length)];p.botGame={room:w,bot:K.nick,answer:V,label:"scramble"},S(K,`\uD83D\uDD24 SCRAMBLE! Susun huruf ini jadi kata: ${x.split("").join(" ")} — ketik jawabannya di chat.`)}else{let L=[["Ibu kota Sumatera Utara apa?","medan"],["Danau besar di Sumatera Utara namanya?","toba"],["Makanan khas Medan dari tepung beras, manis, berpori?","bika ambon"],["Kota dingin dekat Medan, terkenal markisanya?","berastagi"],["Pulau di tengah Danau Toba namanya?","samosir"]],[V,x]=L[Math.floor(Math.random()*L.length)];p.botGame={room:w,bot:K.nick,answer:x,label:"trivia"},S(K,`❓ TRIVIA! ${V} Ketik jawabannya di chat.`)}return}if(/^[!/](info|inforoom|aturanroom)\b/.test(o)&&q("info")){let K=q("info"),L=Un(w);I(),S(K,`ℹ️ #${w} — ${L.topic||"(tanpa judul)"}${L.desc?`
 ${L.desc}`:""}
 Founder: ${L.owner} · Bot room: ${L.bots.map(kn).join(", ")||"-"}
@@ -8909,7 +8909,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version72';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version73';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -8979,6 +8979,67 @@ document.addEventListener("click",function(e){
  }
  function jalan(){catat();hitung();}
  setTimeout(jalan,4000); setInterval(jalan,60000);
+})();
+</script>
+
+<script>
+/* version73: sambung Worker /gift + /klaim + /bootstrap */
+(function(){
+ var WORKER="https://bold-brook-80a1.primastella711.workers.dev";
+ var FS="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function post(path,body){var f=fb();if(!f||!f.idToken)return Promise.reject(new Error("belum_login"));
+  return fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},body:JSON.stringify(body||{})})
+   .then(function(r){return r.json().catch(function(){return{ok:false};}).then(function(j){if(!r.ok||j.ok===false)throw new Error(j.error||("http_"+r.status));return j;});});}
+ // bootstrap sekali per sesi login
+ var bootUid="";
+ setInterval(function(){var f=fb();if(f&&f.uid&&f.uid!==bootUid){bootUid=f.uid;post("/bootstrap",{}).catch(function(){});}},3000);
+ // cari uid penerima dari koleksi profil berdasarkan nama
+ function uidDariNama(nama){var f=fb();if(!f||!nama)return Promise.resolve("");
+  return fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+   body:JSON.stringify({structuredQuery:{from:[{collectionId:"profil"}],where:{fieldFilter:{field:{fieldPath:"nama"},op:"EQUAL",value:{stringValue:nama}}},limit:1}})})
+   .then(function(r){return r.ok?r.json():[];})
+   .then(function(rows){var d=rows&&rows[0]&&rows[0].document;if(!d)return "";
+     var u=d.fields&&d.fields.uid&&d.fields.uid.stringValue;if(u)return u;
+     return String(d.name||"").split("/").pop()||"";}).catch(function(){return "";});}
+ window.__ayoGift=function(gift,penerima){
+  var nama=penerima&&penerima.name||"";var uidLangsung=penerima&&(penerima.uid||penerima.ownerUid)||"";
+  var idem="gift_"+Date.now()+"_"+Math.random().toString(36).slice(2,10);
+  (uidLangsung?Promise.resolve(uidLangsung):uidDariNama(nama)).then(function(uid){
+   if(!uid||String(uid).indexOf("bot-")===0)return; // bot / profil lokal: gift gratis, tidak masuk dompet
+   return post("/gift",{namaGift:gift.label,penerimaUid:uid,koinBerbayar:gift.price,idem:idem});
+  }).then(function(j){if(j&&j.sisaBerbayar!==undefined){/* saldo berbayar server tersisa j.sisaBerbayar */}})
+   .catch(function(e){console.warn("AyoChat gift worker:",e.message);});
+ };
+ // Panel Dompet Gift + Klaim
+ var btn=document.createElement("button");btn.textContent="🎁 Dompet Gift";
+ btn.style.cssText="position:fixed;left:14px;bottom:86px;z-index:10001;background:#e11d63;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:900;font-size:13px;box-shadow:0 6px 20px rgba(225,29,99,.45);cursor:pointer";
+ var panel=document.createElement("div");
+ panel.style.cssText="position:fixed;left:14px;right:14px;bottom:140px;z-index:10002;display:none;background:#1f1220;color:#fff;border-radius:20px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.5);font-family:sans-serif";
+ panel.innerHTML="<b style='font-size:16px'>🎁 Dompet Gift</b><div id='v73-saldo' style='margin:10px 0;font-size:14px;line-height:1.6'>Memuat…</div>"
+  +"<input id='v73-metode' placeholder='Metode (DANA / OVO / GoPay / Bank)' style='width:100%;box-sizing:border-box;margin:4px 0;padding:11px;border-radius:12px;border:0'>"
+  +"<input id='v73-nomor' placeholder='Nomor tujuan' style='width:100%;box-sizing:border-box;margin:4px 0;padding:11px;border-radius:12px;border:0'>"
+  +"<input id='v73-nama' placeholder='Nama pemilik' style='width:100%;box-sizing:border-box;margin:4px 0;padding:11px;border-radius:12px;border:0'>"
+  +"<button id='v73-klaim' style='width:100%;margin-top:10px;padding:13px;border:0;border-radius:999px;font-weight:900;background:#16a34a;color:#fff'>💸 Klaim / Cairkan</button>"
+  +"<div id='v73-msg' style='margin-top:8px;font-size:13px;line-height:1.5'></div>"
+  +"<button id='v73-tutup' style='width:100%;margin-top:8px;padding:10px;border:0;border-radius:999px;font-weight:800;background:#3b2438;color:#fff'>Tutup</button>";
+ function muatSaldo(){var f=fb(),el=document.getElementById("v73-saldo");
+  if(!f||!f.uid){el.textContent="Masuk dulu ya, dompet gift butuh akun.";return;}
+  fetch(FS+"/dompet_gift/"+encodeURIComponent(f.uid),{headers:{"Authorization":"Bearer "+f.idToken}})
+   .then(function(r){return r.ok?r.json():null;}).then(function(j){
+    var k=0;if(j&&j.fields&&j.fields.koinBisaKlaim)k=Number(j.fields.koinBisaKlaim.integerValue||j.fields.koinBisaKlaim.doubleValue||0);
+    var kotor=k*100,bersih=kotor-Math.round(kotor*0.20);
+    el.innerHTML="Koin bisa klaim: <b>"+k.toLocaleString("id-ID")+"</b><br>Nilai bersih (potong 20%): <b>Rp"+bersih.toLocaleString("id-ID")+"</b><br><span style='opacity:.7'>Minimal klaim bersih Rp50.000</span>";
+   }).catch(function(){el.textContent="Gagal memuat saldo, coba lagi.";});}
+ btn.onclick=function(){panel.style.display=panel.style.display==="none"?"block":"none";if(panel.style.display==="block")muatSaldo();};
+ document.body.appendChild(btn);document.body.appendChild(panel);
+ document.getElementById("v73-tutup").onclick=function(){panel.style.display="none";};
+ document.getElementById("v73-klaim").onclick=function(){
+  var msg=document.getElementById("v73-msg");msg.textContent="Mengirim klaim…";
+  post("/klaim",{metode:document.getElementById("v73-metode").value,nomor:document.getElementById("v73-nomor").value,nama:document.getElementById("v73-nama").value})
+   .then(function(j){msg.textContent="✅ Klaim terkirim. Bersih Rp"+Number(j.net||0).toLocaleString("id-ID")+" (ID "+j.id+")";muatSaldo();})
+   .catch(function(e){msg.textContent="❌ "+e.message;});
+ };
 })();
 </script>
 </body>
