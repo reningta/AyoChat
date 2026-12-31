@@ -5616,7 +5616,7 @@ document.addEventListener("click",function(){setTimeout(ambil,600);setTimeout(pa
  function bukaKotak(avatar){
   fotoFile=null;
   var ov=document.createElement("div");ov.id="kotak-posting";
-  ov.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  ov.style.cssText="position:fixed;inset:0;z-index:99998;background:#fff7f8;display:flex;align-items:stretch;justify-content:center";
   ov.innerHTML='<div style="background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 16px 22px;max-height:92vh;overflow:auto">'
    +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">Buat postingan</b><button id="kp-tutup" style="background:#f3f4f6;border:0;border-radius:999px;width:34px;height:34px">✕</button></div>'
    +'<div style="font-size:12.5px;color:#6b7280;font-weight:600;margin:4px 0 10px">🌐 Publik · tampil di profilmu dan di Beranda semua orang</div>'
@@ -8909,7 +8909,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version96';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version97';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -9726,7 +9726,7 @@ document.addEventListener("click",function(e){
  function ajakan(){
   if(document.getElementById("ayo-ajakan"))return;
   var ov=document.createElement("div");ov.id="ayo-ajakan";
-  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:#fff7f8;display:flex;align-items:stretch;justify-content:center";
   var isi=status.terverifikasi?
    "<b style='font-size:17px'>⭐ Masa Premium-mu habis</b>"+
    "<p style='font-size:14px;line-height:1.6;color:#4b5563'>Patungan pemeliharaan server <b>Rp10.000/bulan</b> buat membuka lagi semua fitur. Atau undang teman sampai verifikasi wajah, dapat +7 hari gratis tiap orang.</p>":
@@ -9876,9 +9876,9 @@ document.addEventListener("click",function(e){
   }).catch(function(){statusSuara("Gagal memuat.");});
  }
  function overlay(judul,isi){
-  var ov=document.createElement("div");
-  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
-  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 24px'>"+
+  var ov=document.createElement("div");ov.className="ayo-sheet";
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:#fff7f8;display:flex;align-items:stretch;justify-content:center";
+  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;height:100%;overflow:auto;padding:20px 18px 24px'>"+
    "<div style='display:flex;justify-content:space-between;align-items:center'><b style='font-size:17px'>"+judul+"</b>"+
    "<button class='ayo-tutup' style='border:0;background:#f3f4f6;border-radius:50%;width:36px;height:36px;font-weight:900'>✕</button></div>"+isi+"</div>";
   document.body.appendChild(ov);
@@ -10062,9 +10062,9 @@ document.addEventListener("click",function(e){
   return Number(localStorage.getItem("ayochat_premium_sampai")||0)>Date.now();
  }
  function overlay(judul,isi){
-  var ov=document.createElement("div");
-  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
-  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 24px'>"+
+  var ov=document.createElement("div");ov.className="ayo-sheet";
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:#fff7f8;display:flex;align-items:stretch;justify-content:center";
+  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;height:100%;overflow:auto;padding:20px 18px 24px'>"+
    "<div style='display:flex;justify-content:space-between;align-items:center'><b style='font-size:17px'>"+judul+"</b>"+
    "<button class='ayo-tutup' style='border:0;background:#f3f4f6;border-radius:50%;width:36px;height:36px;font-weight:900'>✕</button></div>"+isi+"</div>";
   document.body.appendChild(ov);
@@ -10281,9 +10281,9 @@ document.addEventListener("click",function(e){
   box.querySelector("#ayo-saling").onclick=function(){buka(true);};
  },1500);
  function overlay(judul,isi){
-  var ov=document.createElement("div");
-  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
-  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 24px'>"+
+  var ov=document.createElement("div");ov.className="ayo-sheet";
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:#fff7f8;display:flex;align-items:stretch;justify-content:center";
+  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;height:100%;overflow:auto;padding:20px 18px 24px'>"+
    "<div style='display:flex;justify-content:space-between;align-items:center'><b style='font-size:17px'>"+judul+"</b>"+
    "<button class='ayo-tutup' style='border:0;background:#f3f4f6;border-radius:50%;width:36px;height:36px;font-weight:900'>✕</button></div>"+isi+"</div>";
   document.body.appendChild(ov);
@@ -10422,6 +10422,29 @@ document.addEventListener("click",function(e){
     else if(m.aksi==="video"){if(window.__ayoVideoKenalan)window.__ayoVideoKenalan();}
    };});
  }
+})();
+</script>
+<script>
+/* version97: tombol Menu Cari Jodoh bisa digeser, sembunyi saat jendela/video terbuka */
+(function(){
+ setInterval(function(){
+  var b=document.getElementById("ayo-geser-kembali");if(!b)return;
+  var teks=document.body.innerText||"";
+  var adaJendela=!!document.querySelector(".ayo-sheet")||
+   teks.indexOf("Mencarikan pasangan")>=0||teks.indexOf("× Tutup")>=0;
+  b.style.display=adaJendela?"none":"";
+  if(b.__seret)return;b.__seret=true;
+  var sx,sy,ox,oy,gerak=false;
+  b.addEventListener("touchstart",function(e){var t=e.touches[0];
+   sx=t.clientX;sy=t.clientY;var r=b.getBoundingClientRect();ox=r.left;oy=r.top;gerak=false;},{passive:true});
+  b.addEventListener("touchmove",function(e){var t=e.touches[0];
+   var dx=t.clientX-sx,dy=t.clientY-sy;
+   if(Math.abs(dx)+Math.abs(dy)>8)gerak=true;
+   if(gerak){e.preventDefault();
+    b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,ox+dx))+"px";
+    b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,oy+dy))+"px";}},{passive:false});
+  b.addEventListener("click",function(e){if(gerak){e.preventDefault();e.stopPropagation();gerak=false;}},true);
+ },500);
 })();
 </script>
 </body>
