@@ -9599,5 +9599,210 @@ document.addEventListener("click",function(e){
  }
 })();
 </script>
+<script>
+/* version81: Premium = terverifikasi.
+   - Verifikasi wajah -> Premium gratis 7 hari, semua fitur terbuka
+   - Hari ke-8 patungan Rp10.000/bln (premium_email), tidak bayar turun jadi biasa
+   - Undang teman sampai dia verifikasi wajah -> +7 hari, terakumulasi, maks 90 hari ke depan
+   - Fitur seru (Video Kenalan, Upload Reels, Live) terkunci buat akun biasa */
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ var HARI=86400000;
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}
+  var f=fb();return f?f.email.split("@")[0]:"";}
+ function pemilik(){return namaSaya().toLowerCase()==="st3v33n";}
+ var status={aktif:false,sampai:0,terverifikasi:false,bonusHari:0,teman:0,temanVerif:0,siap:false};
+ window.__ayoPremium=function(){return status;};
+ function fmtTgl(t){return new Date(t).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});}
+ function hitung(){
+  var f=fb();if(!f||!f.uid||!f.idToken)return;
+  var hdr={"Authorization":"Bearer "+f.idToken};
+  Promise.all([
+   fetch(API+"/profil/"+encodeURIComponent(f.uid),{headers:hdr}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+   fetch(API+"/premium_email/"+encodeURIComponent(f.email.toLowerCase()),{headers:hdr}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+   fetch(API+"/profil?pageSize=200",{headers:hdr}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+  ]).then(function(hasil){
+   var profil=hasil[0],bayar=hasil[1],semua=hasil[2];
+   var pf=(profil&&profil.fields)||{};
+   status.terverifikasi=!!(pf.wajah_terverifikasi&&pf.wajah_terverifikasi.booleanValue);
+   var verifPada=pf.wajah_pada&&pf.wajah_pada.timestampValue?Date.parse(pf.wajah_pada.timestampValue):0;
+   var bf=(bayar&&bayar.fields)||{};
+   var bayarSampai=0;
+   if(bf.premium&&bf.premium.booleanValue){var x=bf.expiresAt||{};
+    bayarSampai=Number(x.integerValue||x.doubleValue||x.stringValue||0);}
+   var bonusSampai=Number((pf.bonus_sampai||{}).integerValue||(pf.bonus_sampai||{}).doubleValue||0);
+   var bonusTerhitung=Number((pf.bonus_terhitung||{}).integerValue||0);
+   // siapa saja yang terverifikasi (berdasarkan nama)
+   var verifUid={},verifNama={};
+   if(semua&&semua.documents)semua.documents.forEach(function(d){
+    var fl=d.fields||{},uidDok=String(d.name||"").split("/").pop();
+    if(fl.wajah_terverifikasi&&fl.wajah_terverifikasi.booleanValue){
+     verifUid[uidDok]=1;
+     if(fl.nama)verifNama[String(fl.nama.stringValue||"").toLowerCase()]=1;}});
+   // teman yang diajak saya
+   function cari(field,nilai){
+    return fetch(API+"/:runQuery",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},hdr),
+     body:JSON.stringify({structuredQuery:{from:[{collectionId:"referral"}],
+      where:{fieldFilter:{field:{fieldPath:field},op:"EQUAL",value:{stringValue:nilai}}}}})})
+    .then(function(r){return r.ok?r.json():[];}).catch(function(){return[];});}
+   return Promise.all([cari("diajak_uid",f.uid),cari("diajak_oleh",namaSaya())])
+   .then(function(dua){
+    var per={};
+    dua.forEach(function(rows){(rows||[]).forEach(function(x){
+     if(x.document)per[x.document.name]=x.document.fields||{};});});
+    var daftar=Object.keys(per).map(function(k){return per[k];});
+    status.teman=daftar.length;
+    status.temanVerif=daftar.filter(function(fl){
+     var uidTeman=fl.uid&&fl.uid.stringValue;
+     if(uidTeman)return !!verifUid[uidTeman];
+     return !!(fl.nama&&verifNama[String(fl.nama.stringValue||"").toLowerCase()]);}).length;
+    var baru=status.temanVerif-bonusTerhitung;
+    if(baru>0){
+     var dasar=Math.max(bonusSampai,Date.now(),verifPada?verifPada+7*HARI:0,bayarSampai);
+     bonusSampai=Math.min(dasar+baru*7*HARI,Date.now()+90*HARI);
+     bonusTerhitung=status.temanVerif;
+     fetch(API+"/profil/"+encodeURIComponent(f.uid)+"?updateMask.fieldPaths=bonus_sampai&updateMask.fieldPaths=bonus_terhitung",
+      {method:"PATCH",headers:Object.assign({"Content-Type":"application/json"},hdr),
+       body:JSON.stringify({fields:{bonus_sampai:{integerValue:String(bonusSampai)},
+        bonus_terhitung:{integerValue:String(bonusTerhitung)}}})}).catch(function(){});
+    }
+    status.bonusHari=status.temanVerif*7;
+    status.sampai=Math.max(verifPada?verifPada+7*HARI:0,bayarSampai,bonusSampai);
+    status.aktif=pemilik()||status.sampai>Date.now();
+    status.siap=true;
+    try{localStorage.setItem("ayochat_premium_sampai",String(status.sampai));}catch(e){}
+    gambarStatus();
+   });
+  }).catch(function(){});
+ }
+ function gambarStatus(){
+  var el=document.getElementById("ayo-status-premium");
+  var tombol=document.getElementById("btn-verif-wajah");
+  if(!tombol)return;
+  if(!el){el=document.createElement("div");el.id="ayo-status-premium";
+   el.style.cssText="margin:8px 0;padding:12px 14px;border-radius:16px;font-size:13px;font-weight:700;line-height:1.55;text-align:left";
+   tombol.parentNode.insertBefore(el,tombol.nextSibling);}
+  if(pemilik()){el.style.background="#fef3c7";el.textContent="👑 Akun pemilik, semua fitur terbuka.";return;}
+  if(status.aktif){
+   el.style.background="#ecfdf5";el.style.color="#065f46";
+   el.innerHTML="⭐ <b>Premium aktif sampai "+fmtTgl(status.sampai)+"</b><br>"+
+    "Link undanganmu: "+status.teman+" daftar · "+status.temanVerif+" terverifikasi · bonus +"+status.bonusHari+" hari<br>"+
+    "Undang teman sampai verifikasi wajah, Premium-mu nambah 7 hari tiap orang.";
+  }else if(status.terverifikasi){
+   el.style.background="#fff1f2";el.style.color="#881337";
+   el.innerHTML="Masa gratis 7 harimu sudah habis. Patungan <b>Rp10.000/bulan</b> buat tetap Premium, "+
+    "atau undang teman terverifikasi buat nambah 7 hari gratis.<br>"+
+    "Undanganmu: "+status.teman+" daftar · "+status.temanVerif+" terverifikasi";
+  }else{
+   el.style.background="#fff1f2";el.style.color="#881337";
+   el.innerHTML="🪪 <b>Verifikasi wajah = Premium gratis 7 hari</b>, semua fitur terbuka: Video Kenalan, Live, Upload Reels.<br>"+
+    "Sesudah itu patungan Rp10.000/bulan, atau undang teman buat nambah hari gratis.";
+  }
+ }
+ setInterval(gambarStatus,2000);
+ setTimeout(hitung,3000);setInterval(hitung,90000);
+ // ganti teks janji lama Rp10.000 jadi +7 hari
+ setInterval(function(){
+  document.querySelectorAll("b,div").forEach(function(el){
+   if(el.children.length)return;
+   var t=el.textContent||"";
+   if(t.indexOf("Ajak Teman, Dapat Rp10.000")>=0)el.textContent=t.replace("Ajak Teman, Dapat Rp10.000","Ajak Teman, Dapat +7 Hari Premium");
+   else if(t.indexOf("lalu jadi Premium, kamu dapat Rp10.000")>=0)
+    el.textContent="Tiap teman daftar lewat link kamu lalu verifikasi wajah, Premium-mu nambah 7 hari. Terakumulasi!";
+  });
+ },2500);
+ // kunci fitur seru buat akun biasa
+ var TERKUNCI=["Video Kenalan","Upload Video Saya","Mulai Live"];
+ document.addEventListener("click",function(e){
+  if(pemilik()||status.aktif)return;
+  var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  var t=(b.textContent||"").trim();
+  var kena=TERKUNCI.some(function(k){return t.indexOf(k)>=0;});
+  if(!kena)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  ajakan();
+ },true);
+ function ajakan(){
+  if(document.getElementById("ayo-ajakan"))return;
+  var ov=document.createElement("div");ov.id="ayo-ajakan";
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  var isi=status.terverifikasi?
+   "<b style='font-size:17px'>⭐ Masa Premium-mu habis</b>"+
+   "<p style='font-size:14px;line-height:1.6;color:#4b5563'>Patungan pemeliharaan server <b>Rp10.000/bulan</b> buat membuka lagi semua fitur. Atau undang teman sampai verifikasi wajah, dapat +7 hari gratis tiap orang.</p>":
+   "<b style='font-size:17px'>🪪 Verifikasi wajah dulu yuk</b>"+
+   "<p style='font-size:14px;line-height:1.6;color:#4b5563'>Fitur ini khusus akun terverifikasi, biar tidak ada akun palsu. Verifikasi cuma 30 detik, dan kamu langsung dapat <b>Premium gratis 7 hari</b>, semua fitur terbuka.</p>";
+  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px 24px'>"+isi+
+   "<button id='ayo-ajakan-ya' style='width:100%;padding:15px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900;font-size:15px'>"+
+   (status.terverifikasi?"Lihat Cara Patungan":"Mulai Verifikasi Wajah")+"</button>"+
+   "<button id='ayo-ajakan-nanti' style='width:100%;padding:12px;border:0;background:none;color:#6b7280;font-weight:800'>Nanti saja</button></div>";
+  document.body.appendChild(ov);
+  ov.querySelector("#ayo-ajakan-nanti").onclick=function(){ov.remove();};
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  ov.querySelector("#ayo-ajakan-ya").onclick=function(){
+   ov.remove();
+   var b=document.getElementById("btn-verif-wajah");
+   if(b&&!status.terverifikasi){b.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){b.click();},450);}
+   else{
+    var target=null;
+    document.querySelectorAll("button").forEach(function(x){
+     if((x.textContent||"").indexOf("Patungan")>=0)target=x;});
+    if(target){target.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){target.click();},450);}
+    else alert("Buka menu Saya, lalu Patungan Pemeliharaan Server ya.");
+   }
+  };
+ }
+})();
+</script>
+<script>
+/* version82: undangan pakai ID akun (uid), bukan nama.
+   Link baru ?ref=<uid> tidak putus walau member ganti nama.
+   Link lama ?ref=<nama> tetap dihitung lewat jalur lama. */
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ try{
+  var ref=new URLSearchParams(location.search).get("ref");
+  if(ref&&/^[A-Za-z0-9]{20,40}$/.test(ref.trim())&&!localStorage.getItem("ayochat_diajak_uid"))
+   localStorage.setItem("ayochat_diajak_uid",ref.trim());
+ }catch(e){}
+ // catat siapa mengundang saya (berdasarkan uid) + uid saya sendiri di dokumen referral
+ function catat(){
+  var f=fb();if(!f||!f.uid||!f.email||!f.idToken)return;
+  var olehUid=localStorage.getItem("ayochat_diajak_uid")||"";
+  if(localStorage.getItem("ayochat_referral_uid_tercatat")===f.uid&&!olehUid)return;
+  if(olehUid===f.uid)olehUid="";
+  var fields={uid:{stringValue:f.uid}};
+  var mask="updateMask.fieldPaths=uid";
+  if(olehUid){fields.diajak_uid={stringValue:olehUid};mask+="&updateMask.fieldPaths=diajak_uid";}
+  fetch(API+"/referral/"+encodeURIComponent(f.email.toLowerCase())+"?"+mask,
+   {method:"PATCH",headers:{"Authorization":"Bearer "+f.idToken,"Content-Type":"application/json"},
+    body:JSON.stringify({fields:fields})})
+  .then(function(r){if(r.ok)try{localStorage.setItem("ayochat_referral_uid_tercatat",f.uid);}catch(e){}})
+  .catch(function(){});
+ }
+ setTimeout(catat,3500);setInterval(catat,60000);
+ // tampilkan & salin link versi uid
+ function linkSaya(){var f=fb();return f&&f.uid?"https://ayochat.my.id/?ref="+f.uid:"";}
+ setInterval(function(){
+  var link=linkSaya();if(!link)return;
+  document.querySelectorAll("div,span").forEach(function(el){
+   if(el.children.length)return;
+   var t=el.textContent||"";
+   if(t.indexOf("ayochat.my.id/?ref=")>=0&&t.indexOf(link.replace("https://",""))<0)
+    el.textContent=t.replace(/ayochat\.my\.id\/\?ref=\S+/g,link.replace("https://",""));
+  });
+ },2000);
+ document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button"):null;if(!b)return;
+  if((b.textContent||"").indexOf("Salin Link")<0)return;
+  var link=linkSaya();if(!link)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(navigator.clipboard)navigator.clipboard.writeText(link);
+  var lama=b.textContent;b.textContent="Tersalin ✓";
+  setTimeout(function(){b.textContent=lama;},1800);
+ },true);
+})();
+</script>
 </body>
 </html>
