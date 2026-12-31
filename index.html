@@ -9804,5 +9804,558 @@ document.addEventListener("click",function(e){
  },true);
 })();
 </script>
+<script>
+/* version83: Blind Chat + Suara Perkenalan
+   Blind: antre -> dipasangkan lawan jenis -> chat 3 menit tanpa nama/foto
+          -> dua-duanya tekan hati -> nama, foto, suara terbuka
+   Suara: rekam maks 15 detik, tersimpan di profil, bisa didengar member lain */
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function hdr(){var f=fb();return{"Authorization":"Bearer "+(f?f.idToken:""),"Content-Type":"application/json"};}
+ function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function sv(fl,k){return fl&&fl[k]?fl[k].stringValue||"":"";}
+ // ---------- tombol masuk di menu Saya ----------
+ setInterval(function(){
+  var j=document.getElementById("btn-verif-wajah");
+  if(!j||document.getElementById("ayo-jodoh-box"))return;
+  var box=document.createElement("div");box.id="ayo-jodoh-box";
+  box.style.cssText="margin:10px 0;padding:14px;border-radius:18px;background:linear-gradient(135deg,#fff1f2,#fdf4ff);text-align:left";
+  box.innerHTML="<b style='font-size:15px'>💘 Cari Jodoh</b>"+
+   "<div style='font-size:13px;color:#6b7280;margin:4px 0 10px;line-height:1.5'>Blind Chat: ngobrol 3 menit tanpa nama dan foto. Sama-sama tekan hati, identitas baru terbuka.</div>"+
+   "<button id='ayo-blind' style='width:100%;padding:14px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900;font-size:15px'>💬 Mulai Blind Chat</button>"+
+   "<div style='font-size:13px;color:#6b7280;margin:14px 0 8px;line-height:1.5'>🎙️ Suara Perkenalan: rekam sapaan 15 detik di profilmu. Kadang orang jatuh cinta dari suara duluan.</div>"+
+   "<div style='display:flex;gap:8px'><button id='ayo-rekam' style='flex:1;padding:12px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:900'>🎙️ Rekam Suaraku</button>"+
+   "<button id='ayo-dengar' style='flex:1;padding:12px;border:2px solid #e5e7eb;border-radius:999px;background:#fff;font-weight:900'>▶️ Dengar Suara Member</button></div>"+
+   "<div id='ayo-suara-status' style='font-size:12.5px;color:#6b7280;margin-top:8px'></div>";
+  j.parentNode.insertBefore(box,j.nextSibling);
+  box.querySelector("#ayo-blind").onclick=bukaBlind;
+  box.querySelector("#ayo-rekam").onclick=rekam;
+  box.querySelector("#ayo-dengar").onclick=dengarMember;
+ },1500);
+ // ---------- Suara Perkenalan ----------
+ var perekam=null,potongan=[],timerRekam=null;
+ function statusSuara(t){var el=document.getElementById("ayo-suara-status");if(el)el.textContent=t;}
+ function rekam(){
+  var f=fb();if(!f||!f.uid){alert("Masuk dulu ya.");return;}
+  var btn=document.getElementById("ayo-rekam");
+  if(perekam&&perekam.state==="recording"){perekam.stop();return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+   potongan=[];perekam=new MediaRecorder(stream);
+   perekam.ondataavailable=function(e){if(e.data.size)potongan.push(e.data);};
+   perekam.onstop=function(){
+    clearTimeout(timerRekam);stream.getTracks().forEach(function(t){t.stop();});
+    btn.textContent="🎙️ Rekam Suaraku";statusSuara("Menyimpan suaramu...");
+    var blob=new Blob(potongan,{type:perekam.mimeType||"audio/webm"});
+    var rd=new FileReader();
+    rd.onload=function(){
+     var b64=String(rd.result).split(",")[1]||"";
+     if(b64.length>700000){statusSuara("Rekaman kepanjangan, coba lebih singkat ya.");return;}
+     fetch(API+"/profil/"+encodeURIComponent(f.uid)+"?updateMask.fieldPaths=suara&updateMask.fieldPaths=suara_tipe",
+      {method:"PATCH",headers:hdr(),body:JSON.stringify({fields:{
+       suara:{stringValue:b64},suara_tipe:{stringValue:blob.type}}})})
+     .then(function(r){statusSuara(r.ok?"✅ Suara perkenalanmu tersimpan. Member lain bisa mendengarnya.":"Gagal menyimpan, coba lagi ya.");})
+     .catch(function(){statusSuara("Gagal menyimpan, periksa koneksi.");});
+    };
+    rd.readAsDataURL(blob);
+   };
+   perekam.start();btn.textContent="⏹️ Berhenti (maks 15 detik)";
+   statusSuara("Merekam... sapa calon jodohmu!");
+   timerRekam=setTimeout(function(){if(perekam.state==="recording")perekam.stop();},15000);
+  }).catch(function(){alert("Izin mikrofon ditolak. Aktifkan izin mic buat AyoChat ya.");});
+ }
+ function putarSuara(b64,tipe){
+  var a=new Audio("data:"+(tipe||"audio/webm")+";base64,"+b64);a.play();
+ }
+ function dengarMember(){
+  statusSuara("Memuat suara member...");
+  fetch(API+"/profil?pageSize=100",{headers:hdr()}).then(function(r){return r.json();})
+  .then(function(j){
+   var daftar=(j.documents||[]).map(function(d){return d.fields||{};})
+    .filter(function(fl){return sv(fl,"suara");});
+   if(!daftar.length){statusSuara("Belum ada member yang merekam suara. Jadilah yang pertama!");return;}
+   statusSuara("");
+   var ov=overlay("🎙️ Suara Perkenalan Member",
+    daftar.map(function(fl,i){
+     return "<div style='display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f3f4f6'>"+
+      "<button data-i='"+i+"' class='ayo-putar' style='width:44px;height:44px;border:0;border-radius:50%;background:#e91e4d;color:#fff;font-size:17px'>▶️</button>"+
+      "<b>"+esc(sv(fl,"nama")||"Member")+"</b>"+
+      (fl.wajah_terverifikasi&&fl.wajah_terverifikasi.booleanValue?"<span style='color:#059669;font-weight:900'>✔</span>":"")+"</div>";
+    }).join(""));
+   ov.querySelectorAll(".ayo-putar").forEach(function(b){
+    b.onclick=function(){var fl=daftar[Number(b.dataset.i)];putarSuara(sv(fl,"suara"),sv(fl,"suara_tipe"));};});
+  }).catch(function(){statusSuara("Gagal memuat.");});
+ }
+ function overlay(judul,isi){
+  var ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 24px'>"+
+   "<div style='display:flex;justify-content:space-between;align-items:center'><b style='font-size:17px'>"+judul+"</b>"+
+   "<button class='ayo-tutup' style='border:0;background:#f3f4f6;border-radius:50%;width:36px;height:36px;font-weight:900'>✕</button></div>"+isi+"</div>";
+  document.body.appendChild(ov);
+  ov.querySelector(".ayo-tutup").onclick=function(){ov.remove();};
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  return ov;
+ }
+ // ---------- Blind Chat ----------
+ var sesi=null;
+ function bukaBlind(){
+  var f=fb();if(!f||!f.uid){alert("Masuk dulu ya.");return;}
+  var gender=localStorage.getItem("ayochat_gender")||"";
+  var ov=overlay("💬 Blind Chat",
+   "<p style='font-size:14px;line-height:1.6;color:#4b5563'>Kamu dipasangkan dengan lawan jenis yang lagi online. "+
+   "Ngobrol <b>3 menit</b> tanpa nama dan foto. Kalau dua-duanya tekan ❤️, identitas kalian terbuka.</p>"+
+   "<div style='display:flex;gap:8px;margin:12px 0'>"+
+   "<button data-g='laki-laki' class='ayo-g' style='flex:1;padding:13px;border-radius:999px;border:2px solid #e5e7eb;background:#fff;font-weight:900'>👨 Saya Laki-laki</button>"+
+   "<button data-g='perempuan' class='ayo-g' style='flex:1;padding:13px;border-radius:999px;border:2px solid #e5e7eb;background:#fff;font-weight:900'>👩 Saya Perempuan</button></div>"+
+   "<button id='ayo-antre' style='width:100%;padding:15px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900;font-size:15px'>Cari Pasangan Sekarang</button>"+
+   "<div id='ayo-blind-status' style='font-size:13px;color:#6b7280;margin-top:10px;text-align:center'></div>");
+  function tandai(){
+   ov.querySelectorAll(".ayo-g").forEach(function(b){
+    var aktif=b.dataset.g===gender;
+    b.style.borderColor=aktif?"#e91e4d":"#e5e7eb";b.style.background=aktif?"#fff1f2":"#fff";});
+  }
+  tandai();
+  ov.querySelectorAll(".ayo-g").forEach(function(b){
+   b.onclick=function(){gender=b.dataset.g;localStorage.setItem("ayochat_gender",gender);tandai();};});
+  ov.querySelector("#ayo-antre").onclick=function(){
+   if(!gender){alert("Pilih dulu kamu laki-laki atau perempuan ya.");return;}
+   antre(ov,gender);
+  };
+ }
+ function antre(ov,gender){
+  var f=fb(),st=ov.querySelector("#ayo-blind-status");
+  st.textContent="Mencari pasangan... jangan tutup halaman ini ya.";
+  fetch(API+"/blind_antre/"+encodeURIComponent(f.uid),{method:"PATCH",headers:hdr(),
+   body:JSON.stringify({fields:{uid:{stringValue:f.uid},gender:{stringValue:gender},
+    ts:{integerValue:String(Date.now())}}})}).catch(function(){});
+  var mulai=Date.now();
+  var iv=setInterval(function(){
+   if(!document.body.contains(ov)){clearInterval(iv);keluarAntre();return;}
+   // sudah ada room buat saya?
+   cariRoom().then(function(room){
+    if(room){clearInterval(iv);keluarAntre();mulaiChat(room);return;}
+    // cari lawan yang menunggu
+    fetch(API+"/blind_antre?pageSize=50",{headers:hdr()}).then(function(r){return r.json();})
+    .then(function(j){
+     var lawan=(j.documents||[]).map(function(d){return d.fields||{};})
+      .filter(function(fl){return sv(fl,"uid")&&sv(fl,"uid")!==f.uid&&sv(fl,"gender")!==gender&&
+       Date.now()-Number((fl.ts||{}).integerValue||0)<120000;})
+      .sort(function(a,b){return Number((a.ts||{}).integerValue||0)-Number((b.ts||{}).integerValue||0);})[0];
+     if(!lawan){st.textContent="Masih mencari... ("+Math.floor((Date.now()-mulai)/1000)+" detik)";return;}
+     var roomId="blind_"+[f.uid,sv(lawan,"uid")].sort().join("_")+"_"+Math.floor(Date.now()/60000);
+     fetch(API+"/blind_room/"+encodeURIComponent(roomId),{method:"PATCH",headers:hdr(),
+      body:JSON.stringify({fields:{
+       a:{stringValue:f.uid},b:{stringValue:sv(lawan,"uid")},
+       mulai:{integerValue:String(Date.now())}}})})
+     .then(function(){clearInterval(iv);keluarAntre();mulaiChat(roomId);});
+    }).catch(function(){});
+   });
+  },2500);
+ }
+ function keluarAntre(){
+  var f=fb();if(!f)return;
+  fetch(API+"/blind_antre/"+encodeURIComponent(f.uid),{method:"DELETE",headers:hdr()}).catch(function(){});
+ }
+ function cariRoom(){
+  var f=fb();
+  function q(field){
+   return fetch(API+"/:runQuery",{method:"POST",headers:hdr(),
+    body:JSON.stringify({structuredQuery:{from:[{collectionId:"blind_room"}],
+     where:{fieldFilter:{field:{fieldPath:field},op:"EQUAL",value:{stringValue:f.uid}}}}})})
+   .then(function(r){return r.ok?r.json():[];}).catch(function(){return[];});}
+  return Promise.all([q("a"),q("b")]).then(function(dua){
+   var semua=[];
+   dua.forEach(function(rows){(rows||[]).forEach(function(x){
+    if(x.document)semua.push({id:String(x.document.name).split("/").pop(),fl:x.document.fields||{}});});});
+   semua=semua.filter(function(r){return Date.now()-Number((r.fl.mulai||{}).integerValue||0)<4*60000;});
+   semua.sort(function(x,y){return Number((y.fl.mulai||{}).integerValue||0)-Number((x.fl.mulai||{}).integerValue||0);});
+   return semua.length?semua[0].id:null;
+  });
+ }
+ function mulaiChat(roomId){
+  var f=fb();
+  var ov=overlay("💬 Blind Chat",
+   "<div id='ayo-blind-info' style='font-size:13px;color:#6b7280;text-align:center'>Terhubung! Identitasnya masih rahasia 🤫</div>"+
+   "<div id='ayo-blind-timer' style='text-align:center;font-weight:900;font-size:20px;margin:6px 0'>3:00</div>"+
+   "<div id='ayo-blind-pesan' style='height:38vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px'></div>"+
+   "<div style='display:flex;gap:8px;margin-top:10px'>"+
+   "<input id='ayo-blind-input' placeholder='Ketik pesan...' style='flex:1;padding:13px 16px;border:2px solid #e5e7eb;border-radius:999px;font-size:15px'>"+
+   "<button id='ayo-blind-kirim' style='padding:0 20px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900'>Kirim</button></div>"+
+   "<div style='display:flex;gap:8px;margin-top:10px'>"+
+   "<button id='ayo-blind-hati' style='flex:1;padding:13px;border:0;border-radius:999px;background:#fff1f2;color:#e91e4d;font-weight:900;font-size:15px'>❤️ Saya Suka</button>"+
+   "<button id='ayo-blind-lewat' style='flex:1;padding:13px;border:2px solid #e5e7eb;border-radius:999px;background:#fff;font-weight:900'>Lewat ⏭️</button></div>");
+  var kotak=ov.querySelector("#ayo-blind-pesan"),input=ov.querySelector("#ayo-blind-input");
+  var lawanUid=null,mulaiTs=Date.now(),terbuka=false;
+  function kirim(){
+   var teks=input.value.trim();if(!teks)return;input.value="";
+   var id=roomId+"_"+Date.now()+"_"+f.uid.slice(0,6);
+   fetch(API+"/blind_pesan/"+encodeURIComponent(id),{method:"PATCH",headers:hdr(),
+    body:JSON.stringify({fields:{room:{stringValue:roomId},dari:{stringValue:f.uid},
+     teks:{stringValue:teks.slice(0,500)},ts:{integerValue:String(Date.now())}}})})
+   .then(muat).catch(function(){});
+  }
+  ov.querySelector("#ayo-blind-kirim").onclick=kirim;
+  input.onkeydown=function(e){if(e.key==="Enter")kirim();};
+  ov.querySelector("#ayo-blind-lewat").onclick=function(){clearInterval(iv);ov.remove();bukaBlind();};
+  ov.querySelector("#ayo-blind-hati").onclick=function(){
+   this.textContent="❤️ Terkirim, menunggu dia...";this.disabled=true;
+   var fields={};fields["hati_"+f.uid]={booleanValue:true};
+   fetch(API+"/blind_room/"+encodeURIComponent(roomId)+"?updateMask.fieldPaths=hati_"+f.uid,
+    {method:"PATCH",headers:hdr(),body:JSON.stringify({fields:fields})}).catch(function(){});
+  };
+  function muat(){
+   fetch(API+"/:runQuery",{method:"POST",headers:hdr(),
+    body:JSON.stringify({structuredQuery:{from:[{collectionId:"blind_pesan"}],
+     where:{fieldFilter:{field:{fieldPath:"room"},op:"EQUAL",value:{stringValue:roomId}}}}})})
+   .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+    var pesan=(rows||[]).map(function(x){return x.document?x.document.fields:{};})
+     .sort(function(a,b){return Number((a.ts||{}).integerValue||0)-Number((b.ts||{}).integerValue||0);});
+    kotak.innerHTML=pesan.map(function(fl){
+     var saya=sv(fl,"dari")===f.uid;
+     return "<div style='align-self:"+(saya?"flex-end":"flex-start")+";max-width:82%;padding:10px 14px;border-radius:18px;"+
+      (saya?"background:#e91e4d;color:#fff":"background:#f3f4f6")+"'>"+esc(sv(fl,"teks"))+"</div>";
+    }).join("")||"<div style='text-align:center;color:#9ca3af;font-size:13px'>Sapa duluan yuk 👋</div>";
+    kotak.scrollTop=kotak.scrollHeight;
+   }).catch(function(){});
+   fetch(API+"/blind_room/"+encodeURIComponent(roomId),{headers:hdr()})
+   .then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(!j)return;var fl=j.fields||{};
+    mulaiTs=Number((fl.mulai||{}).integerValue||mulaiTs);
+    lawanUid=sv(fl,"a")===f.uid?sv(fl,"b"):sv(fl,"a");
+    var hatiSaya=fl["hati_"+f.uid]&&fl["hati_"+f.uid].booleanValue;
+    var hatiDia=lawanUid&&fl["hati_"+lawanUid]&&fl["hati_"+lawanUid].booleanValue;
+    if(hatiDia&&!hatiSaya)
+     ov.querySelector("#ayo-blind-info").textContent="💓 Dia menekan hati! Tekan ❤️ juga buat membuka identitasnya.";
+    if(hatiSaya&&hatiDia&&!terbuka){terbuka=true;bukaIdentitas(lawanUid,ov);}
+   }).catch(function(){});
+  }
+  muat();
+  var iv=setInterval(function(){
+   if(!document.body.contains(ov)){clearInterval(iv);return;}
+   muat();
+   var sisa=180-Math.floor((Date.now()-mulaiTs)/1000);
+   var t=ov.querySelector("#ayo-blind-timer");
+   if(terbuka){t.textContent="💞 Cocok!";return;}
+   if(sisa<=0){t.textContent="Waktu habis";clearInterval(iv);
+    ov.querySelector("#ayo-blind-info").textContent="Waktunya habis. Tekan Lewat buat pasangan berikutnya.";return;}
+   t.textContent=Math.floor(sisa/60)+":"+String(sisa%60).padStart(2,"0");
+  },2000);
+ }
+ function bukaIdentitas(uid,ov){
+  fetch(API+"/profil/"+encodeURIComponent(uid),{headers:hdr()})
+  .then(function(r){return r.ok?r.json():null;}).then(function(j){
+   var fl=(j&&j.fields)||{};
+   var info=ov.querySelector("#ayo-blind-info");
+   info.innerHTML="💞 <b>Kalian saling suka!</b> Dia adalah <b>"+esc(sv(fl,"nama")||"Member AyoChat")+"</b>"+
+    (fl.wajah_terverifikasi&&fl.wajah_terverifikasi.booleanValue?" ✔ terverifikasi":"")+
+    (sv(fl,"suara")?" <button id='ayo-blind-suara' style='border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:900;padding:6px 14px'>▶️ Dengar Suaranya</button>":"")+
+    "<br>Cari namanya di AyoChat buat lanjut chat pribadi ya.";
+   var b=ov.querySelector("#ayo-blind-suara");
+   if(b)b.onclick=function(){putarSuara(sv(fl,"suara"),sv(fl,"suara_tipe"));};
+  }).catch(function(){});
+ }
+})();
+</script>
+<script>
+/* version87: Pertanyaan Hari Ini + Kuis Kecocokan + Radar Sekota (Premium) */
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function hdr(){var f=fb();return{"Authorization":"Bearer "+(f?f.idToken:""),"Content-Type":"application/json"};}
+ function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+ function sv(fl,k){return fl&&fl[k]?fl[k].stringValue||"":"";}
+ function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}
+  var f=fb();return f?f.email.split("@")[0]:"";}
+ function premium(){
+  try{var st=window.__ayoPremium&&window.__ayoPremium();
+   if(st&&st.siap)return !!st.aktif;}catch(e){}
+  return Number(localStorage.getItem("ayochat_premium_sampai")||0)>Date.now();
+ }
+ function overlay(judul,isi){
+  var ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  ov.innerHTML="<div style='background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px 24px'>"+
+   "<div style='display:flex;justify-content:space-between;align-items:center'><b style='font-size:17px'>"+judul+"</b>"+
+   "<button class='ayo-tutup' style='border:0;background:#f3f4f6;border-radius:50%;width:36px;height:36px;font-weight:900'>✕</button></div>"+isi+"</div>";
+  document.body.appendChild(ov);
+  ov.querySelector(".ayo-tutup").onclick=function(){ov.remove();};
+  ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  return ov;
+ }
+ function terkunci(){
+  overlay("⭐ Khusus Premium",
+   "<p style='font-size:14px;line-height:1.6;color:#4b5563'>Fitur ini khusus akun terverifikasi. "+
+   "Verifikasi wajah cuma 30 detik dan kamu langsung dapat <b>Premium gratis 7 hari</b>, semua menu Cari Jodoh terbuka.</p>");
+ }
+ function ambilProfil(){
+  return fetch(API+"/profil?pageSize=200",{headers:hdr()})
+   .then(function(r){return r.json();})
+   .then(function(j){return (j.documents||[]).map(function(d){
+    return{uid:String(d.name||"").split("/").pop(),fl:d.fields||{}};});})
+   .catch(function(){return[];});
+ }
+ // ---------- 6. Pertanyaan Hari Ini ----------
+ var PERTANYAAN=[
+  "Kencan pertama idealmu bagaimana?",
+  "Lebih suka tinggal di kota besar atau kampung halaman? Kenapa?",
+  "Masakan apa yang paling ingin kamu masakkan buat pasangan?",
+  "Kalau dapat rezeki mendadak, pertama-tama mau dipakai apa?",
+  "Sifat pasangan yang paling bikin kamu luluh itu apa?",
+  "Liburan impian berdua itu ke mana?",
+  "Kamu tim bangun pagi atau begadang?",
+  "Hal kecil apa yang membuatmu merasa disayang?",
+  "Pernikahan impianmu sederhana atau meriah?",
+  "Lagu apa yang paling menggambarkan hatimu sekarang?",
+  "Kalau pasanganmu lagi sedih, kamu biasanya ngapain?",
+  "Mau punya anak berapa? Ceritakan alasannya.",
+  "Pekerjaan impianmu apa, dan pasanganmu mendukung bagaimana?",
+  "Kenangan masa kecil apa yang paling kamu rindukan?"
+ ];
+ function tanyaHariIni(){
+  if(!premium()){terkunci();return;}
+  var f=fb();if(!f)return;
+  var d=new Date(),tgl=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  var soal=PERTANYAAN[Math.floor(d.getTime()/86400000)%PERTANYAAN.length];
+  var ov=overlay("❓ Pertanyaan Hari Ini",
+   "<div style='background:#fff1f2;border-radius:18px;padding:16px;font-size:16px;font-weight:800;line-height:1.5'>"+esc(soal)+"</div>"+
+   "<textarea id='ayo-jawab' rows='3' placeholder='Tulis jawabanmu...' style='width:100%;margin-top:12px;padding:13px 15px;border:2px solid #e5e7eb;border-radius:16px;font-size:15px;box-sizing:border-box'></textarea>"+
+   "<button id='ayo-kirim-jawab' style='width:100%;margin-top:10px;padding:14px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900'>Kirim Jawaban</button>"+
+   "<div id='ayo-daftar-jawab' style='margin-top:16px;font-size:14px;color:#6b7280'>Memuat jawaban member...</div>");
+  function muat(){
+   fetch(API+"/:runQuery",{method:"POST",headers:hdr(),
+    body:JSON.stringify({structuredQuery:{from:[{collectionId:"jawaban_harian"}],
+     where:{fieldFilter:{field:{fieldPath:"tgl"},op:"EQUAL",value:{stringValue:tgl}}}}})})
+   .then(function(r){return r.ok?r.json():[];}).then(function(rows){
+    var daftar=(rows||[]).filter(function(x){return x.document;})
+     .map(function(x){return{id:String(x.document.name).split("/").pop(),fl:x.document.fields||{}};});
+    var el=ov.querySelector("#ayo-daftar-jawab");
+    if(!daftar.length){el.textContent="Belum ada yang menjawab hari ini. Jadilah yang pertama!";return;}
+    el.innerHTML="<b style='color:#111'>Jawaban member hari ini</b>"+daftar.map(function(x){
+     var hati=Object.keys(x.fl).filter(function(k){return k.indexOf("hati_")===0&&x.fl[k].booleanValue;}).length;
+     var sayaSuka=x.fl["hati_"+f.uid]&&x.fl["hati_"+f.uid].booleanValue;
+     var punyaSaya=sv(x.fl,"uid")===f.uid;
+     return "<div style='padding:12px 0;border-bottom:1px solid #f3f4f6'>"+
+      "<b style='color:#111'>"+esc(sv(x.fl,"nama"))+"</b>"+
+      "<div style='color:#374151;line-height:1.55;margin:3px 0'>"+esc(sv(x.fl,"teks"))+"</div>"+
+      (punyaSaya?"<span style='font-size:12.5px'>❤️ "+hati+" orang menyukai jawabanmu</span>":
+       "<button data-id='"+esc(x.id)+"' class='ayo-hati-jawab' style='border:0;border-radius:999px;padding:7px 16px;font-weight:900;"+
+       (sayaSuka?"background:#e91e4d;color:#fff":"background:#fff1f2;color:#e91e4d")+"'>❤️ "+hati+"</button>")+"</div>";
+    }).join("");
+    el.querySelectorAll(".ayo-hati-jawab").forEach(function(b){
+     b.onclick=function(){
+      var fields={};fields["hati_"+f.uid]={booleanValue:true};
+      fetch(API+"/jawaban_harian/"+encodeURIComponent(b.dataset.id)+"?updateMask.fieldPaths=hati_"+f.uid,
+       {method:"PATCH",headers:hdr(),body:JSON.stringify({fields:fields})}).then(muat).catch(function(){});
+     };});
+   }).catch(function(){});
+  }
+  muat();
+  ov.querySelector("#ayo-kirim-jawab").onclick=function(){
+   var teks=ov.querySelector("#ayo-jawab").value.trim();if(!teks)return;
+   fetch(API+"/jawaban_harian/"+encodeURIComponent(tgl+"_"+f.uid),{method:"PATCH",headers:hdr(),
+    body:JSON.stringify({fields:{tgl:{stringValue:tgl},uid:{stringValue:f.uid},
+     nama:{stringValue:namaSaya()},teks:{stringValue:teks.slice(0,500)},
+     ts:{integerValue:String(Date.now())}}})})
+   .then(function(){ov.querySelector("#ayo-jawab").value="";muat();}).catch(function(){});
+  };
+ }
+ // ---------- 7. Kuis Kecocokan ----------
+ var KUIS=[
+  ["Tinggal di mana nanti?",["Kota besar","Kampung halaman","Di mana saja asal berdua"]],
+  ["Anak berapa?",["1-2","3 atau lebih","Belum kepikiran"]],
+  ["Uang diatur siapa?",["Istri","Suami","Bareng-bareng"]],
+  ["Akhir pekan ideal?",["Jalan-jalan","Di rumah saja","Kumpul keluarga"]],
+  ["Pasangan kerja?",["Dua-duanya kerja","Satu di rumah","Terserah pasangan"]],
+  ["Tinggal sama mertua?",["Siap","Lebih baik pisah","Sementara saja"]],
+  ["Gaya pacaran?",["Sering ketemu","Chat saja cukup","Jarang tapi berkualitas"]],
+  ["Kalau bertengkar?",["Langsung dibahas","Diam dulu baru bicara","Minta maaf duluan"]],
+  ["Liburan impian?",["Pantai","Gunung","Kota baru"]],
+  ["Yang paling penting?",["Setia","Rajin kerja","Perhatian"]]
+ ];
+ function kuis(){
+  if(!premium()){terkunci();return;}
+  var f=fb();if(!f)return;
+  var jawab=new Array(KUIS.length).fill(-1);
+  var ov=overlay("💞 Kuis Kecocokan",
+   "<p style='font-size:13.5px;color:#6b7280;line-height:1.55'>Jawab 10 pertanyaan ini, lalu lihat siapa yang paling cocok denganmu.</p>"+
+   KUIS.map(function(q,i){
+    return "<div style='margin:14px 0'><b style='font-size:14.5px'>"+(i+1)+". "+esc(q[0])+"</b>"+
+     "<div style='display:flex;flex-wrap:wrap;gap:7px;margin-top:8px'>"+
+     q[1].map(function(o,j){
+      return "<button data-i='"+i+"' data-j='"+j+"' class='ayo-kuis-opsi' style='padding:9px 15px;border-radius:999px;border:2px solid #e5e7eb;background:#fff;font-weight:800;font-size:13px'>"+esc(o)+"</button>";
+     }).join("")+"</div></div>";
+   }).join("")+
+   "<button id='ayo-kuis-selesai' style='width:100%;padding:15px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900;font-size:15px'>Lihat yang Paling Cocok</button>"+
+   "<div id='ayo-kuis-hasil' style='margin-top:16px'></div>");
+  ov.querySelectorAll(".ayo-kuis-opsi").forEach(function(b){
+   b.onclick=function(){
+    jawab[Number(b.dataset.i)]=Number(b.dataset.j);
+    ov.querySelectorAll(".ayo-kuis-opsi[data-i='"+b.dataset.i+"']").forEach(function(x){
+     var aktif=x===b;
+     x.style.borderColor=aktif?"#e91e4d":"#e5e7eb";x.style.background=aktif?"#fff1f2":"#fff";});
+   };});
+  ov.querySelector("#ayo-kuis-selesai").onclick=function(){
+   if(jawab.indexOf(-1)>=0){alert("Jawab semua 10 pertanyaan dulu ya.");return;}
+   var hasil=ov.querySelector("#ayo-kuis-hasil");hasil.textContent="Menghitung kecocokan...";
+   fetch(API+"/kuis/"+encodeURIComponent(f.uid),{method:"PATCH",headers:hdr(),
+    body:JSON.stringify({fields:{uid:{stringValue:f.uid},nama:{stringValue:namaSaya()},
+     jawaban:{stringValue:jawab.join(",")},ts:{integerValue:String(Date.now())}}})})
+   .then(function(){
+    return fetch(API+"/kuis?pageSize=200",{headers:hdr()}).then(function(r){return r.json();});
+   }).then(function(j){
+    var daftar=(j.documents||[]).map(function(d){return d.fields||{};})
+     .filter(function(fl){return sv(fl,"uid")&&sv(fl,"uid")!==f.uid&&sv(fl,"jawaban");})
+     .map(function(fl){
+      var lain=sv(fl,"jawaban").split(",").map(Number);
+      var sama=jawab.filter(function(v,i){return lain[i]===v;}).length;
+      return{nama:sv(fl,"nama"),persen:Math.round(sama/KUIS.length*100)};})
+     .sort(function(a,b){return b.persen-a.persen;}).slice(0,10);
+    hasil.innerHTML=daftar.length?
+     "<b>Yang paling cocok denganmu</b>"+daftar.map(function(x){
+      return "<div style='display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #f3f4f6'>"+
+       "<b>"+esc(x.nama)+"</b><span style='font-weight:900;color:#e91e4d'>"+x.persen+"% cocok</span></div>";}).join(""):
+     "Jawabanmu tersimpan. Belum ada member lain yang mengisi kuis, ajak temanmu ya!";
+   }).catch(function(){hasil.textContent="Gagal menghitung, coba lagi.";});
+  };
+ }
+ // ---------- 8. Radar Sekota ----------
+ function radar(){
+  if(!premium()){terkunci();return;}
+  var f=fb();if(!f)return;
+  var ov=overlay("📍 Radar Sekota","<div id='ayo-radar-isi' style='font-size:14px;color:#6b7280'>Memuat...</div>");
+  ambilProfil().then(function(semua){
+   var saya=semua.filter(function(x){return x.uid===f.uid;})[0];
+   var kotaSaya=saya?sv(saya.fl,"kota"):"";
+   var isi=ov.querySelector("#ayo-radar-isi");
+   function gambar(){
+    var daftar=semua.filter(function(x){
+     return x.uid!==f.uid&&x.fl.wajah_terverifikasi&&x.fl.wajah_terverifikasi.booleanValue&&
+      kotaSaya&&sv(x.fl,"kota").toLowerCase()===kotaSaya.toLowerCase();});
+    isi.innerHTML=
+     "<div style='display:flex;gap:8px;margin-bottom:14px'>"+
+     "<input id='ayo-kota' value='"+esc(kotaSaya)+"' placeholder='Kotamu, misalnya Medan' style='flex:1;padding:12px 15px;border:2px solid #e5e7eb;border-radius:999px;font-size:15px'>"+
+     "<button id='ayo-kota-simpan' style='padding:0 20px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900'>Simpan</button></div>"+
+     (!kotaSaya?"Isi kotamu dulu, nanti member terverifikasi sekota muncul di sini.":
+      daftar.length?"<b style='color:#111'>Member terverifikasi di "+esc(kotaSaya)+"</b>"+
+       daftar.map(function(x){
+        return "<div style='display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f3f4f6'>"+
+         "<b style='flex:1;color:#111'>"+esc(sv(x.fl,"nama")||"Member")+" <span style='color:#059669'>✔</span></b>"+
+         (sv(x.fl,"suara")?"<button data-uid='"+esc(x.uid)+"' class='ayo-radar-suara' style='border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:900;padding:8px 15px'>▶️ Suara</button>":"")+"</div>";
+       }).join(""):
+       "Belum ada member terverifikasi lain di "+esc(kotaSaya)+". Undang teman sekotamu yuk!");
+    isi.querySelector("#ayo-kota-simpan").onclick=function(){
+     var kota=isi.querySelector("#ayo-kota").value.trim();if(!kota)return;
+     fetch(API+"/profil/"+encodeURIComponent(f.uid)+"?updateMask.fieldPaths=kota",
+      {method:"PATCH",headers:hdr(),body:JSON.stringify({fields:{kota:{stringValue:kota}}})})
+     .then(function(){kotaSaya=kota;if(saya)saya.fl.kota={stringValue:kota};gambar();}).catch(function(){});
+    };
+    isi.querySelectorAll(".ayo-radar-suara").forEach(function(b){
+     b.onclick=function(){
+      var x=semua.filter(function(y){return y.uid===b.dataset.uid;})[0];
+      if(x)new Audio("data:"+(sv(x.fl,"suara_tipe")||"audio/webm")+";base64,"+sv(x.fl,"suara")).play();
+     };});
+   }
+   gambar();
+  });
+ }
+ window.__ayoTanya=tanyaHariIni;
+ window.__ayoKuis=kuis;
+ window.__ayoRadar=radar;
+})();
+</script>
+<script>
+/* version85: menu Cari Jodoh jadi hub fitur jodoh.
+   Klik Cari Jodoh di bawah -> daftar menu, bukan langsung foto geser. */
+(function(){
+ var lewati=false;
+ function premium(){
+  try{var st=window.__ayoPremium&&window.__ayoPremium();
+   if(st&&st.siap)return !!st.aktif;}catch(e){}
+  return Number(localStorage.getItem("ayochat_premium_sampai")||0)>Date.now();
+ }
+ document.addEventListener("click",function(e){
+  if(lewati)return;
+  var el=e.target.closest?e.target.closest("button,a,div"):null;if(!el)return;
+  var t=(el.textContent||"").trim();
+  if(t!=="Cari Jodoh"&&t.indexOf("Cari Jodoh")<0)return;
+  var r=el.getBoundingClientRect();
+  if(r.top<window.innerHeight*0.7)return; // hanya tombol navigasi bawah
+  if(t.length>20)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  bukaHub(el);
+ },true);
+ function keFotoGeser(tombolNav){
+  lewati=true;
+  var target=tombolNav;
+  if(!target||!document.body.contains(target)){
+   document.querySelectorAll("button,div").forEach(function(x){
+    var r=x.getBoundingClientRect();
+    if((x.textContent||"").trim()==="Cari Jodoh"&&r.top>window.innerHeight*0.7)target=x;});
+  }
+  if(target)target.click();
+  setTimeout(function(){lewati=false;},600);
+ }
+ function bukaHub(tombolNav){
+  if(document.getElementById("ayo-hub-jodoh"))return;
+  var prem=premium();
+  var menu=[
+   {ikon:"🖼️",judul:"Foto Geser",ket:"Geser foto calon pasangan. Sama-sama suka, baru bisa chat.",aksi:"geser"},
+   {ikon:"📹",judul:"Video Call Pasangan",ket:"Ketemu lawan jenis lewat video, ngobrol langsung tatap muka.",aksi:"video",premium:true},
+   {ikon:"💬",judul:"Blind Chat",ket:"Ngobrol 3 menit tanpa nama dan foto. Sama-sama tekan hati, identitas terbuka.",aksi:"blind",premium:true},
+   {ikon:"🎙️",judul:"Suara Perkenalan",ket:"Dengar sapaan suara member, dan rekam suaramu sendiri.",aksi:"suara",premium:true},
+   {ikon:"❓",judul:"Pertanyaan Hari Ini",ket:"Jawab satu pertanyaan, beri hati ke jawaban yang kamu suka.",aksi:"tanya",premium:true},
+   {ikon:"💞",judul:"Kuis Kecocokan",ket:"10 pertanyaan ringan, lihat persen cocokmu dengan calon.",aksi:"kuis",premium:true},
+   {ikon:"📍",judul:"Radar Sekota",ket:"Member terverifikasi yang sekota denganmu.",aksi:"radar",premium:true}
+  ];
+  var ov=document.createElement("div");ov.id="ayo-hub-jodoh";
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483001;background:#fff7f8;overflow:auto;padding:18px 16px 110px";
+  ov.innerHTML="<div style='max-width:560px;margin:0 auto'>"+
+   "<div style='display:flex;align-items:center;gap:10px'><span style='font-size:30px'>🔥</span>"+
+   "<div><b style='font-size:24px'>Cari Jodoh</b>"+
+   "<div style='font-size:13px;color:#6b7280'>Pilih caramu kenalan hari ini</div></div></div>"+
+   (prem?"":"<div style='margin:14px 0;padding:13px 15px;border-radius:16px;background:#fff1f2;color:#881337;font-size:13.5px;line-height:1.55'>"+
+    "🪪 Verifikasi wajah = <b>Premium gratis 7 hari</b>, semua menu di bawah terbuka.</div>")+
+   "<div style='display:flex;flex-direction:column;gap:12px;margin-top:16px'>"+
+   menu.map(function(m,i){
+    return "<button data-i='"+i+"' class='ayo-hub-item' style='display:flex;gap:14px;align-items:center;text-align:left;"+
+     "padding:16px;border:0;border-radius:20px;background:#fff;box-shadow:0 4px 18px rgba(233,30,77,.08);"+
+     (m.segera?"opacity:.55":"")+"'>"+
+     "<span style='font-size:30px;flex:0 0 auto'>"+m.ikon+"</span>"+
+     "<span style='flex:1'><b style='font-size:16px'>"+m.judul+"</b>"+
+     (m.premium?" <span style='background:#f59e0b;color:#fff;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px'>⭐ PREMIUM</span>":"")+
+     (m.segera?" <span style='background:#e5e7eb;color:#6b7280;font-size:10.5px;font-weight:900;padding:2px 8px;border-radius:999px'>SEGERA</span>":"")+
+     "<br><span style='font-size:13px;color:#6b7280;line-height:1.5'>"+m.ket+"</span></span>"+
+     "<span style='font-size:20px;color:#e91e4d;font-weight:900'>›</span></button>";
+   }).join("")+"</div></div>";
+  document.body.appendChild(ov);
+  ov.querySelectorAll(".ayo-hub-item").forEach(function(b){
+   b.onclick=function(){
+    var m=menu[Number(b.dataset.i)];
+    if(m.segera){b.querySelector("b").textContent=m.judul+" — segera hadir ya";return;}
+    ov.remove();
+    if(m.aksi==="geser")keFotoGeser(tombolNav);
+    else if(m.aksi==="tanya"&&window.__ayoTanya)window.__ayoTanya();
+    else if(m.aksi==="kuis"&&window.__ayoKuis)window.__ayoKuis();
+    else if(m.aksi==="radar"&&window.__ayoRadar)window.__ayoRadar();
+    else if(m.aksi==="blind"&&window.__ayoBlind)window.__ayoBlind();
+    else if(m.aksi==="suara"&&window.__ayoDengarSuara)window.__ayoDengarSuara();
+    else if(m.aksi==="video"){
+     keFotoGeser(tombolNav);
+     var coba=0;
+     var iv=setInterval(function(){
+      coba++;
+      var target=null;
+      document.querySelectorAll("button").forEach(function(x){
+       if((x.textContent||"").indexOf("Video Kenalan")>=0)target=x;});
+      if(target){clearInterval(iv);target.click();}
+      else if(coba>12)clearInterval(iv);
+     },400);
+    }
+   };
+  });
+ }
+})();
+</script>
 </body>
 </html>
