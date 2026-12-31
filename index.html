@@ -8909,7 +8909,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version95';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version96';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -9170,7 +9170,7 @@ document.addEventListener("click",function(e){
  var btn=document.createElement("button");
  btn.textContent="📹 Video Kenalan";
  btn.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:9990;border:0;border-radius:999px;padding:11px 20px;font-weight:900;font-size:14px;background:linear-gradient(135deg,#e91e4d,#ff7a59);color:#fff;box-shadow:0 10px 24px rgba(233,30,77,.45);cursor:pointer;font-family:sans-serif";
- btn.onclick=bukaLayar;
+ btn.onclick=bukaLayar;window.__ayoVideoKenalan=bukaLayar;
  document.body.appendChild(btn);
  setInterval(function(){
   var f=fb(),tampil=!!(f&&f.email)&&!aktif;
@@ -9178,7 +9178,7 @@ document.addEventListener("click",function(e){
    var nav=document.querySelectorAll("button");
    for(var i=0;i<nav.length;i++)if(nav[i].textContent.trim()==="Live Chat"&&getComputedStyle(nav[i]).backgroundColor==="rgb(233, 30, 77)")tampil=false;
   }
-  btn.style.display=tampil?"":"none";
+  btn.style.display="none";
  },600);
 
  /* ---------- layar ---------- */
@@ -10419,9 +10419,7 @@ document.addEventListener("click",function(e){
     else if(m.aksi==="tanya"&&window.__ayoTanya)window.__ayoTanya();
     else if(m.aksi==="kuis"&&window.__ayoKuis)window.__ayoKuis();
     else if(m.aksi==="radar"&&window.__ayoRadar)window.__ayoRadar();
-    else if(m.aksi==="video"){keFotoGeser(nav);var coba=0;
-     var iv=setInterval(function(){coba++;var t=tombolVideo();
-      if(t){clearInterval(iv);t.click();}else if(coba>12)clearInterval(iv);},400);}
+    else if(m.aksi==="video"){if(window.__ayoVideoKenalan)window.__ayoVideoKenalan();}
    };});
  }
 })();
