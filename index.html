@@ -8911,7 +8911,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version102';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version103';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -10668,6 +10668,46 @@ function muat(){
  }).catch(function(){});
 }
 setTimeout(muat,3000);setInterval(muat,20000);
+})();
+</script>
+
+<script id="ayochat-tombol-geser">
+(function(){
+"use strict";
+function buatBisaGeser(btn,kunci){
+ if(!btn||btn.dataset.geser)return;btn.dataset.geser="1";
+ btn.style.touchAction="none";
+ try{var pos=JSON.parse(localStorage.getItem(kunci)||"null");
+  if(pos){btn.style.left=pos.x+"px";btn.style.top=pos.y+"px";btn.style.bottom="auto"}}catch(e){}
+ var awalX,awalY,asalX,asalY,bergerak=false;
+ btn.addEventListener("pointerdown",function(e){
+  awalX=e.clientX;awalY=e.clientY;bergerak=false;
+  var r=btn.getBoundingClientRect();asalX=r.left;asalY=r.top;
+  btn.setPointerCapture(e.pointerId);});
+ btn.addEventListener("pointermove",function(e){
+  if(awalX===undefined)return;
+  var dx=e.clientX-awalX,dy=e.clientY-awalY;
+  if(Math.abs(dx)+Math.abs(dy)>8)bergerak=true;
+  if(!bergerak)return;
+  var x=Math.max(0,Math.min(innerWidth-btn.offsetWidth,asalX+dx));
+  var y=Math.max(0,Math.min(innerHeight-btn.offsetHeight,asalY+dy));
+  btn.style.left=x+"px";btn.style.top=y+"px";btn.style.bottom="auto";});
+ btn.addEventListener("pointerup",function(){
+  if(bergerak){
+   try{localStorage.setItem(kunci,JSON.stringify(
+    {x:parseInt(btn.style.left),y:parseInt(btn.style.top)}))}catch(e){}
+   btn.dataset.baruGeser="1";
+   setTimeout(function(){delete btn.dataset.baruGeser},300);}
+  awalX=undefined;});
+ btn.addEventListener("click",function(e){
+  if(btn.dataset.baruGeser){e.stopImmediatePropagation();e.preventDefault()}},true);
+}
+function cari(){
+ document.querySelectorAll("button").forEach(function(b){
+  if(b.textContent.indexOf("Panel Admin")>=0)buatBisaGeser(b,"ayochat_pos_admin");
+  if(b.textContent.indexOf("Chat Member")>=0)buatBisaGeser(b,"ayochat_pos_chatmember");});
+}
+setTimeout(cari,500);setInterval(cari,3000);
 })();
 </script>
 </body>
