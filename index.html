@@ -5212,6 +5212,18 @@ document.addEventListener("submit",function(e){
   body:JSON.stringify({fields:{nama:{stringValue:namaSaya()},uid:{stringValue:f.uid},
    teks:{stringValue:inp.value.trim()},waktu:{timestampValue:new Date().toISOString()}}})});
 },true);
+
+function bersihPesan(tx,nm){
+ var bot=["Trivia","AyoChat","AyoGame","AyoInfo","ChanServ","@AyoChat","@AyoGame","@AyoInfo"];
+ if(bot.indexOf(nm)<0)return tx.replace(/</g,"&lt;");
+ var aman=tx.replace(/<(?!\/?(b|strong|em|i|span|br)\b)[^>]*>/gi,"");
+ aman=aman.replace(/<(\w+)([^>]*)>/g,function(m,tag,attr){
+  if(tag.toLowerCase()==="br")return "<br>";
+  var st=/style\s*=\s*"([^"]*)"/i.exec(attr);
+  var gaya=st?st[1].replace(/[^a-zA-Z0-9:;.#%(),\- ]/g,""):"";
+  return "<"+tag.toLowerCase()+(gaya?' style="'+gaya+'"':"")+">";});
+ return aman;
+}
 var terlihat={};
 function ambil(){
  var inp=document.querySelector('input[aria-label="Tulis pesan di chat umum"]');
@@ -5227,7 +5239,7 @@ function ambil(){
    if(!tx||nm===namaSaya())return;
    var div=document.createElement("div");
    div.style.cssText="padding:4px 14px;font-size:13px;line-height:1.45";
-   div.innerHTML="<b style='color:#0e7490'>&lt;"+nm.replace(/</g,"")+"&gt;</b> "+tx.replace(/</g,"&lt;");
+   div.innerHTML="<b style='color:#0e7490'>&lt;"+nm.replace(/</g,"")+"&gt;</b> "+bersihPesan(tx,nm);
    wadah.appendChild(div);wadah.scrollTop=wadah.scrollHeight;
   });
  }).catch(function(){});
@@ -8911,7 +8923,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version103';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version104';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
