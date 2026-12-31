@@ -4076,6 +4076,9 @@ input{
  }catch(e){}
 })();
 </script>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#e91e4d">
+<link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 <body>
   <div id="root"></div>
@@ -8923,7 +8926,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version104';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version106';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -10720,6 +10723,95 @@ function cari(){
   if(b.textContent.indexOf("Chat Member")>=0)buatBisaGeser(b,"ayochat_pos_chatmember");});
 }
 setTimeout(cari,500);setInterval(cari,3000);
+})();
+</script>
+
+<script id="ayochat-notifikasi-bunyi">
+(function(){
+"use strict";
+var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null")}catch(e){return null}}
+var btn=document.createElement("button");
+btn.style.cssText="position:fixed;right:12px;bottom:224px;z-index:99990;background:#fff;color:#9f1239;border:1px solid #f3d9de;border-radius:999px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.18);touch-action:none";
+function label(){
+ if(!("Notification" in window))btn.textContent="🔕 Notif tak didukung";
+ else if(Notification.permission==="granted")btn.textContent="🔔 Notif ON";
+ else if(Notification.permission==="denied")btn.textContent="🔕 Notif diblokir";
+ else btn.textContent="🔔 Aktifkan Notif";}
+label();document.body.appendChild(btn);
+btn.onclick=function(){
+ if(btn.dataset.baruGeser)return;
+ if(!("Notification" in window)){alert("Browser ini tidak mendukung notifikasi.");return}
+ if(Notification.permission==="denied"){
+  alert("Notifikasi diblokir browser. Buka pengaturan situs ayochat.my.id lalu izinkan Notifikasi.");return}
+ Notification.requestPermission().then(function(p){label();
+  if(p==="granted"){bunyi();new Notification("AyoChat",{body:"Notifikasi aktif. Chat masuk akan berbunyi di sini."});}});};
+// bisa digeser seperti tombol lain
+var awalX,awalY,asalX,asalY,bergerak=false;
+try{var pos=JSON.parse(localStorage.getItem("ayochat_pos_notif")||"null");
+ if(pos){btn.style.left=pos.x+"px";btn.style.top=pos.y+"px";btn.style.right="auto";btn.style.bottom="auto"}}catch(e){}
+btn.addEventListener("pointerdown",function(e){awalX=e.clientX;awalY=e.clientY;bergerak=false;
+ var r=btn.getBoundingClientRect();asalX=r.left;asalY=r.top;btn.setPointerCapture(e.pointerId);});
+btn.addEventListener("pointermove",function(e){if(awalX===undefined)return;
+ var dx=e.clientX-awalX,dy=e.clientY-awalY;
+ if(Math.abs(dx)+Math.abs(dy)>8)bergerak=true;if(!bergerak)return;
+ btn.style.left=Math.max(0,Math.min(innerWidth-btn.offsetWidth,asalX+dx))+"px";
+ btn.style.top=Math.max(0,Math.min(innerHeight-btn.offsetHeight,asalY+dy))+"px";
+ btn.style.right="auto";btn.style.bottom="auto";});
+btn.addEventListener("pointerup",function(){if(bergerak){
+ try{localStorage.setItem("ayochat_pos_notif",JSON.stringify({x:parseInt(btn.style.left),y:parseInt(btn.style.top)}))}catch(e){}
+ btn.dataset.baruGeser="1";setTimeout(function(){delete btn.dataset.baruGeser},300);}
+ awalX=undefined;});
+function bunyi(){
+ try{var C=window.AudioContext||window.webkitAudioContext;var ctx=new C();
+  [880,1174].forEach(function(fr,i){var o=ctx.createOscillator(),g=ctx.createGain();
+   o.frequency.value=fr;o.connect(g);g.connect(ctx.destination);
+   g.gain.setValueAtTime(.18,ctx.currentTime+i*.16);
+   g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.16+.35);
+   o.start(ctx.currentTime+i*.16);o.stop(ctx.currentTime+i*.16+.4);});}catch(e){}
+ if(navigator.vibrate)navigator.vibrate([120,60,120]);}
+var pertama=true;
+function cek(){
+ var f=fb();if(!f||!f.idToken)return;
+ fetch(API+":runQuery",{method:"POST",
+  headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
+  body:JSON.stringify({structuredQuery:{from:[{collectionId:"pesan_pribadi"}],
+   where:{fieldFilter:{field:{fieldPath:"ke_uid"},op:"EQUAL",value:{stringValue:f.uid}}},
+   limit:50}})})
+ .then(function(r){return r.json()}).then(function(rows){
+  var terlihat={};try{terlihat=JSON.parse(localStorage.getItem("ayochat_notif_terlihat")||"{}")}catch(e){}
+  var baru=[];
+  (rows||[]).forEach(function(x){if(!x.document)return;
+   var id=x.document.name.split("/").pop();
+   if(!terlihat[id]){terlihat[id]=1;baru.push(x.document)}});
+  try{localStorage.setItem("ayochat_notif_terlihat",JSON.stringify(terlihat))}catch(e){}
+  if(pertama){pertama=false;return}
+  baru.forEach(function(d){var fl=d.fields||{};
+   function g(k){return(fl[k]||{}).stringValue||""}
+   bunyi();
+   if("Notification" in window&&Notification.permission==="granted"&&document.hidden){
+    var n=new Notification("💬 "+g("dari_nama"),{body:g("teks"),tag:"ayochat-chat"});
+    n.onclick=function(){window.focus();n.close()};}});
+ }).catch(function(){});
+}
+setTimeout(cek,4000);setInterval(cek,12000);
+})();
+</script>
+
+<script id="ayochat-install">
+(function(){
+"use strict";
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});
+var acara=null;
+var btn=document.createElement("button");
+btn.textContent="📲 Install AyoChat";
+btn.style.cssText="position:fixed;left:12px;bottom:224px;z-index:99990;display:none;background:#e91e4d;color:#fff;border:0;border-radius:999px;padding:11px 16px;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.22)";
+document.body.appendChild(btn);
+window.addEventListener("beforeinstallprompt",function(e){
+ e.preventDefault();acara=e;btn.style.display="block";});
+btn.onclick=function(){if(!acara)return;acara.prompt();
+ acara.userChoice.then(function(){acara=null;btn.style.display="none"});};
+window.addEventListener("appinstalled",function(){btn.style.display="none"});
 })();
 </script>
 </body>
