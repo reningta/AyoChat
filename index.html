@@ -9415,5 +9415,189 @@ document.addEventListener("click",function(e){
  }
 })();
 </script>
+<script>
+/* version80: Verifikasi Wajah asli - selfie langsung + kedip + menoleh (liveness),
+   wajah dicocokkan dengan foto profil. Semua dihitung di HP member (face-api),
+   selfie tidak diunggah ke mana pun. Hasil disimpan di profil/{uid}. */
+(function(){
+ var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
+ var KEY="AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M";
+ var MODEL="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
+ var LIB="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js";
+ function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
+ function sudah(){try{return localStorage.getItem("ayochat_wajah")==="1";}catch(e){return false;}}
+ function segarkan(cb){var f=fb();if(!f||!f.refreshToken)return cb(f);
+  fetch("https://securetoken.googleapis.com/v1/token?key="+KEY,{method:"POST",
+   headers:{"Content-Type":"application/x-www-form-urlencoded"},
+   body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(f.refreshToken)})
+  .then(function(r){return r.json();}).then(function(j){
+   if(j.id_token){f.idToken=j.id_token;f.refreshToken=j.refresh_token;try{localStorage.setItem("ayochat_fb",JSON.stringify(f));}catch(e){}}
+   cb(f);}).catch(function(){cb(f);});}
+ // cek status dari server sekali
+ (function(){var f=fb();if(!f||!f.uid)return;
+  fetch(API+"/profil/"+encodeURIComponent(f.uid),{headers:{"Authorization":"Bearer "+f.idToken}})
+  .then(function(r){return r.ok?r.json():null;}).then(function(d){
+   if(d&&d.fields&&d.fields.wajah_terverifikasi&&d.fields.wajah_terverifikasi.booleanValue){
+    try{localStorage.setItem("ayochat_wajah","1");}catch(e){}}}).catch(function(){});})();
+ // lencana di postingan orang yang terverifikasi
+ var petaVerif=null;
+ function ambilPeta(){var f=fb();if(!f||!f.idToken)return;
+  fetch(API+"/profil?pageSize=200",{headers:{"Authorization":"Bearer "+f.idToken}})
+  .then(function(r){return r.ok?r.json():null;}).then(function(j){
+   if(!j||!j.documents)return;petaVerif={};
+   j.documents.forEach(function(d){var uid=String(d.name||"").split("/").pop();
+    if(d.fields&&d.fields.wajah_terverifikasi&&d.fields.wajah_terverifikasi.booleanValue)petaVerif[uid]=1;});
+   tempelLencana();}).catch(function(){});}
+ function tempelLencana(){if(!petaVerif)return;
+  document.querySelectorAll("article[data-ayo-uid]").forEach(function(a){
+   if(a.querySelector(".ayo-lencana-wajah"))return;
+   if(!petaVerif[a.getAttribute("data-ayo-uid")])return;
+   var nama=a.querySelector("div[style*='font-weight:800']");if(!nama)return;
+   var s=document.createElement("span");s.className="ayo-lencana-wajah";
+   s.title="Wajah terverifikasi";s.textContent=" ✔";
+   s.style.cssText="color:#0d9488;font-weight:900";nama.appendChild(s);});}
+ setTimeout(ambilPeta,4000);setInterval(function(){tempelLencana();},3000);
+ // tombol di menu Saya > Lainnya
+ function pasangTombol(){
+  if(document.getElementById("btn-verif-wajah"))return;
+  var target=null;
+  document.querySelectorAll("button").forEach(function(b){
+   if((b.textContent||"").indexOf("Edit Profil & Sampul")>=0)target=b;});
+  if(!target)return;
+  var b=document.createElement("button");b.id="btn-verif-wajah";b.type="button";
+  b.className=target.className;b.style.cssText=target.style.cssText;
+  b.textContent=sudah()?"✔ Wajah Terverifikasi":"🪪 Verifikasi Wajah";
+  b.onclick=function(){buka();};
+  target.parentNode.insertBefore(b,target.nextSibling);}
+ setInterval(pasangTombol,1500);
+ var modelSiap=false;
+ function muatModel(status){
+  if(modelSiap)return Promise.resolve();
+  status("Menyiapkan pemeriksa wajah… (sekali saja, ±6 MB)");
+  return new Promise(function(res,rej){
+   var s=document.createElement("script");s.src=LIB;
+   s.onload=function(){
+    Promise.all([
+     faceapi.nets.tinyFaceDetector.loadFromUri(MODEL),
+     faceapi.nets.faceLandmark68Net.loadFromUri(MODEL),
+     faceapi.nets.faceRecognitionNet.loadFromUri(MODEL)
+    ]).then(function(){modelSiap=true;res();}).catch(rej);};
+   s.onerror=rej;document.head.appendChild(s);});}
+ function ear(pts){function d(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+  return (d(pts[1],pts[5])+d(pts[2],pts[4]))/(2*d(pts[0],pts[3]));}
+ function buka(){
+  var f=fb();
+  if(!f||!f.uid){alert("Masuk dulu pakai akun online ya, baru bisa verifikasi wajah.");return;}
+  var foto="";try{foto=localStorage.getItem("ayochat_foto_saya")||"";}catch(e){}
+  var ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:2147483003;background:#111827;color:#fff;display:flex;flex-direction:column";
+  ov.innerHTML=
+   '<div style="padding:16px;display:flex;justify-content:space-between;align-items:center">'+
+   '<b style="font-size:17px">🪪 Verifikasi Wajah</b>'+
+   '<button id="vw-tutup" style="background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;width:36px;height:36px;font-size:16px">✕</button></div>'+
+   '<div style="position:relative;flex:1;overflow:hidden">'+
+   '<video id="vw-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>'+
+   '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">'+
+   '<div style="width:230px;height:300px;border:3px dashed rgba(255,255,255,.85);border-radius:50%"></div></div></div>'+
+   '<div style="padding:16px;text-align:center">'+
+   '<div id="vw-status" style="font-weight:800;font-size:15px;min-height:44px">Selfie langsung, lalu ikuti perintahnya. Foto tidak disimpan, semua diperiksa di HP kamu.</div>'+
+   '<button id="vw-mulai" style="margin-top:10px;width:100%;padding:15px;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900;font-size:15px">Mulai Verifikasi</button>'+
+   '</div>';
+  document.body.appendChild(ov);
+  var statusEl=ov.querySelector("#vw-status"),video=ov.querySelector("#vw-video"),btn=ov.querySelector("#vw-mulai");
+  var stream=null,jalan=false;
+  function status(t){statusEl.textContent=t;}
+  function tutup(){jalan=false;if(stream)stream.getTracks().forEach(function(t){t.stop();});ov.remove();}
+  ov.querySelector("#vw-tutup").onclick=tutup;
+  btn.onclick=function(){
+   btn.disabled=true;btn.textContent="Sebentar…";
+   muatModel(status).then(function(){
+    return navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:640}},audio:false});
+   }).then(function(st){
+    stream=st;video.srcObject=st;btn.style.display="none";jalan=true;
+    status("Posisikan wajah di dalam lingkaran…");
+    periksa(foto);
+   }).catch(function(e){
+    btn.disabled=false;btn.textContent="Coba Lagi";
+    status("Tidak bisa mulai. Izinkan kamera, dan pastikan internet lancar buat unduh pemeriksa wajahnya.");});
+  };
+  function periksa(fotoProfil){
+   var tahap=0,descriptor=null,dasarEar=0,kedip=false,menoleh=false,mulai=Date.now();
+   var opt=new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.5});
+   function loop(){
+    if(!jalan)return;
+    if(Date.now()-mulai>90000){status("Kelamaan, coba lagi di tempat yang terang ya.");btn.style.display="";btn.disabled=false;btn.textContent="Coba Lagi";jalan=false;return;}
+    faceapi.detectSingleFace(video,opt).withFaceLandmarks().withFaceDescriptor()
+    .then(function(hasil){
+     if(!jalan)return;
+     if(!hasil){status("Wajah belum terlihat. Dekatkan ke kamera, cari cahaya yang terang.");return setTimeout(loop,250);}
+     var box=hasil.detection.box,lebar=box.width/video.videoWidth;
+     if(lebar<0.28){status("Kurang dekat. Maju sedikit…");return setTimeout(loop,250);}
+     if(lebar>0.75){status("Terlalu dekat. Mundur sedikit…");return setTimeout(loop,250);}
+     var pts=hasil.landmarks.positions;
+     var mataKiri=pts.slice(36,42),mataKanan=pts.slice(42,48);
+     var e=(ear(mataKiri)+ear(mataKanan))/2;
+     if(tahap===0){dasarEar=Math.max(dasarEar,e);
+      status("Bagus. Sekarang KEDIP sekali 😉");
+      if(dasarEar>0.18&&e<dasarEar*0.62){kedip=true;tahap=1;status("Kedip terdeteksi ✔ Sekarang MENOLEH ke kiri atau kanan…");}
+      return setTimeout(loop,120);}
+     if(tahap===1){
+      var hidung=pts[30],mataTengah=(pts[36].x+pts[45].x)/2,lebarMata=Math.abs(pts[45].x-pts[36].x);
+      var geser=Math.abs(hidung.x-mataTengah)/Math.max(lebarMata,1);
+      if(geser>0.22){menoleh=true;tahap=2;descriptor=hasil.descriptor;
+       status("Menoleh terdeteksi ✔ Hadap kamera lagi, mencocokkan dengan foto profil…");
+       return setTimeout(loop,300);}
+      return setTimeout(loop,120);}
+     // tahap 2: ambil descriptor hadap depan yang bersih
+     descriptor=hasil.descriptor;
+     cocokkan(descriptor,fotoProfil);
+    }).catch(function(){setTimeout(loop,400);});
+   }
+   loop();
+  }
+  function cocokkan(descriptor,fotoProfil){
+   if(!/^https?:\/\//i.test(fotoProfil||"")){
+    status("Kamu belum pasang foto profil. Pasang dulu foto wajahmu di Edit Profil, baru verifikasi lagi ya.");
+    btn.style.display="";btn.disabled=false;btn.textContent="Tutup";btn.onclick=tutup;return;}
+   var img=new Image();img.crossOrigin="anonymous";
+   img.onload=function(){
+    faceapi.detectSingleFace(img,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:0.4}))
+     .withFaceLandmarks().withFaceDescriptor()
+     .then(function(hasil){
+      if(!hasil){status("Di foto profilmu wajahnya tidak terbaca. Ganti foto profil yang wajahnya jelas dan dekat, lalu coba lagi.");
+       btn.style.display="";btn.disabled=false;btn.textContent="Tutup";btn.onclick=tutup;return;}
+      var jarak=faceapi.euclideanDistance(descriptor,hasil.descriptor);
+      if(jarak<0.55){simpan(jarak);}
+      else{status("Wajah selfie tidak cocok dengan foto profil (skor "+jarak.toFixed(2)+"). Kalau foto profil memang wajahmu, coba di cahaya lebih terang. Kalau bukan, ganti dulu fotonya.");
+       btn.style.display="";btn.disabled=false;btn.textContent="Coba Lagi";
+       btn.onclick=function(){btn.style.display="none";jalan=true;periksa(fotoProfil);};}
+     }).catch(function(){status("Pemeriksaan gagal, coba lagi ya.");});
+   };
+   img.onerror=function(){status("Foto profil tidak bisa dimuat buat dicocokkan. Coba lagi sebentar lagi.");};
+   img.src=fotoProfil;
+  }
+  function simpan(jarak){
+   status("Cocok ✔ Menyimpan lencana terverifikasi…");
+   segarkan(function(f2){
+    var body={fields:{wajah_terverifikasi:{booleanValue:true},
+     wajah_pada:{timestampValue:new Date().toISOString()},
+     wajah_skor:{doubleValue:Math.round(jarak*100)/100}}};
+    fetch(API+"/profil/"+encodeURIComponent(f2.uid)+
+     "?updateMask.fieldPaths=wajah_terverifikasi&updateMask.fieldPaths=wajah_pada&updateMask.fieldPaths=wajah_skor",
+     {method:"PATCH",headers:{"Content-Type":"application/json","Authorization":"Bearer "+f2.idToken},
+      body:JSON.stringify(body)})
+    .then(function(r){
+     if(!r.ok)throw 0;
+     try{localStorage.setItem("ayochat_wajah","1");}catch(e){}
+     var b=document.getElementById("btn-verif-wajah");if(b)b.textContent="✔ Wajah Terverifikasi";
+     status("🎉 Berhasil! Profilmu sekarang ada lencana ✔ Terverifikasi.");
+     btn.style.display="";btn.disabled=false;btn.textContent="Selesai";btn.onclick=tutup;
+     ambilPeta();
+    }).catch(function(){status("Wajah cocok, tapi gagal menyimpan ke server. Coba lagi ya.");});
+   });
+  }
+ }
+})();
+</script>
 </body>
 </html>
