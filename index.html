@@ -4096,7 +4096,7 @@ var FN="Sari Dewi Rina Maya Putri Ayu Lestari Wulan Indah Ratna Fitri Nur Hani L
 var MN="Budi Agus Joko Rudi Dedi Andi Eko Fajar Gilang Hadi Ivan Jaka Kevin Lukman Made Nanda Oki Putra Rian Sigit Tono Udin Vino Wahyu Yoga Zainal Arif Bambang Cahyo Dimas Erwin Ferry Gunawan Hendra Ilham Junaidi Krisna Leo Mahmud Naufal".split(" ");
 var UN="Rian Dika Fikri Galih Hana Irfan Jodi Kania Luthfi Nadia Ocha Pandu Qori Raka Salsa Tania Umar Vina Wira Yola Zaki Aldo Bima Citra Dodi Elin Fandi Gina Hilda Iwan Jihan Koko Lina Mario Nita Oka Pita Rudi Sinta Tito Uli".split(" ");
 var VN=["AlyaV","Nadia","Zahra","Salsabila","Nabila","Tiara","Intan","Dinda","AyuV","CitraV"];
-var CT=["Medan","Jakarta","Surabaya","Bandung","Semarang","Palembang","Makassar","Batam","Pekanbaru","Padang","Denpasar","Yogyakarta","Balikpapan","Manado","Banjarmasin"];
+var CT=["Medan","Medan","Medan","Medan","Medan","Binjai","Lubuk Pakam","Pematang Siantar","Tebing Tinggi","Kisaran","Rantau Prapat","Stabat","Kabanjahe","Sibolga","Padang Sidempuan"];
 var CP=["Sore-sore santai, ada yang mau nemenin ngobrol?","Baru pulang kerja, capek tapi senang.","Lagi di kafe langganan, kursi sebelah kosong.","Hari ini cerah, enak buat jalan sore.","Ngopi dulu, yang mau gabung sini.","Lagi santai di rumah, chat yuk.","Baru selesai olahraga, badan segar.","Malam minggu di rumah aja, temenin chat ya."];
 window.__BOTCELLS={};window.__BOTNICKS=[];
 var used={alya:1,rizki:1,ita:1,mei:1},fi=0,mi=0,ui=0,n=0;
@@ -4116,7 +4116,7 @@ var bots=nn.slice(4);
 bots.forEach(function(b){b.tugas=["sapa","jawab","like","nonton"];});
 var fem=bots.filter(function(b){return b.gender==="perempuan";});
 var mal=bots.filter(function(b){return b.gender==="laki-laki";});
-var KOTA=["Medan","Jakarta","Surabaya","Bandung","Semarang","Palembang","Makassar","Batam","Pekanbaru","Padang","Denpasar","Yogyakarta","Balikpapan","Manado","Banjarmasin"];
+var KOTA=["Medan","Medan","Medan","Medan","Medan","Binjai","Lubuk Pakam","Pematang Siantar","Tebing Tinggi","Kisaran","Rantau Prapat","Stabat","Kabanjahe","Sibolga","Padang Sidempuan"];
 var fi2=10,mi2=0;
 KOTA.forEach(function(kota){
 fem.slice(fi2,fi2+10).forEach(function(b){b.city=kota;b.online=true;});
@@ -8501,9 +8501,9 @@ document.addEventListener("click",function(e){
  function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}var f=fb();return f?f.email.split("@")[0]:"";}
  function premium(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}"),f=fb();
   return s.name==="st3v33n"||!!(f&&f.email&&localStorage.getItem("ayochat_premium_email")===f.email.toLowerCase()&&Number(localStorage.getItem("ayochat_premium_expires_at")||0)>Date.now());}catch(e){return false;}}
- var BOT=[["Alya","Medan"],["Nabila","Jakarta"],["Citra","Surabaya"],["Dinda","Bandung"],["Intan","Semarang"],["Tiara","Palembang"],["Salsabila","Makassar"],["Zahra","Batam"],["Ayu","Pekanbaru"]];
+ var BOT=[["Alya","Medan"],["Nabila","Binjai"],["Citra","Lubuk Pakam"],["Dinda","Medan"],["Intan","Pematang Siantar"],["Tiara","Tebing Tinggi"],["Salsabila","Medan"],["Zahra","Kisaran"],["Ayu","Stabat"]];
  function benihBot(){
-  var hari=new Date().toDateString(), key="ayochat_pengintip_bot";
+  var hari=new Date().toDateString(), key="ayochat_pengintip_bot_sumut";
   try{var lama=JSON.parse(localStorage.getItem(key)||"null");if(lama&&lama.hari===hari)return lama.daftar;}catch(e){}
   var acak=BOT.slice().sort(function(){return Math.random()-.5;}).slice(0,3);
   var daftar=acak.map(function(b,i){var t=new Date(Date.now()-(15+Math.floor(Math.random()*600))*60000);return{nama:b[0],kota:b[1],jenis:i===0?"suka":"lihat",jam:t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")};});
@@ -8926,7 +8926,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version111';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version112';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
