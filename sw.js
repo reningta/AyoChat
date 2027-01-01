@@ -1,7 +1,4 @@
-self.addEventListener('install',e=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
-self.addEventListener('fetch',e=>{});
-self.addEventListener('notificationclick',e=>{e.notification.close();
- e.waitUntil(clients.matchAll({type:'window'}).then(cs=>{
-  for(const c of cs){if('focus'in c)return c.focus()}
-  return clients.openWindow('/')}))});
+const CACHE="ayochat-v108";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["/manifest.json","/icon-192.png","/icon-512.png"])))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request)))});
