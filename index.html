@@ -8929,7 +8929,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version115';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version116';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -10876,7 +10876,14 @@ function rapikan(){
   }
  });
  document.querySelectorAll("aside").forEach(function(a){
-  if(a.textContent.trim().startsWith("Nick"))a.classList.add("ayo-nick-drawer");
+  if(!a.textContent.trim().startsWith("Nick"))return;
+  a.classList.add("ayo-nick-drawer");
+  if(!a.querySelector(".ayo-nick-tutup")){
+   var x=document.createElement("button");x.className="ayo-nick-tutup";x.textContent="✕ Tutup";
+   x.style.cssText="position:absolute;top:6px;right:8px;z-index:2;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900;font-size:12px;padding:6px 12px";
+   x.onclick=function(){var b=[].slice.call(document.querySelectorAll("button")).find(function(t){return t.textContent.trim()==="Tutup Nick"});if(b)b.click();};
+   a.style.position="fixed";a.appendChild(x);
+  }
  });
 }
 new MutationObserver(function(){rapikan()}).observe(document.body,{childList:true,subtree:true});
