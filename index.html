@@ -5269,7 +5269,12 @@ function ambil(){
   if(!j.documents)return;
   var form=inp.closest("form");var wadah=form&&form.parentElement?form.parentElement.previousElementSibling:null;
   if(!wadah)return;
-  j.documents.slice().reverse().forEach(function(d){
+  var _docs=j.documents.slice().reverse();
+  var _trivia=_docs.filter(function(d){return ((d.fields||{}).nama||{}).stringValue==="Trivia";});
+  var _triviaTerakhir=_trivia.slice(-2).map(function(d){return d.name;});
+  _docs.forEach(function(d){
+   var _nm=((d.fields||{}).nama||{}).stringValue||"";
+   if(_nm==="Trivia"&&_triviaTerakhir.indexOf(d.name)<0){terlihat[d.name]=1;return;}
    if(terlihat[d.name])return;terlihat[d.name]=1;
    var fl=d.fields||{};var nm=(fl.nama||{}).stringValue||"";var tx=(fl.teks||{}).stringValue||"";
    if(!tx||nm===namaSaya())return;
@@ -5283,80 +5288,8 @@ function ambil(){
 setInterval(ambil,5000);
 })();
 </script>
-<script>
-// Firebase Storage: video upload online + daftar video member
-(function(){
-var BUCKET="biro-jodoh-indonesia.firebasestorage.app";
-var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
-function fb(){try{return JSON.parse(localStorage.getItem("ayochat_fb")||"null");}catch(e){return null;}}
-function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}var f=fb();return f?f.email.split("@")[0]:"tamu";}
-var lama=window.__simpanReels;
-window.__simpanReels=function(file){
- if(lama)lama(file);
- var f=fb();if(!f){alert("Masuk dulu ya, video online butuh akun.");return;}
- var path="video/"+f.uid+"/"+Date.now()+".mp4";
- fetch("https://firebasestorage.googleapis.com/v0/b/"+BUCKET+"/o?uploadType=media&name="+encodeURIComponent(path),
-  {method:"POST",headers:{"Content-Type":file.type||"video/mp4","Authorization":"Bearer "+f.idToken},body:file})
- .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
- .then(function(j){
-  var url="https://firebasestorage.googleapis.com/v0/b/"+BUCKET+"/o/"+encodeURIComponent(path)+"?alt=media&token="+j.downloadTokens;
-  return fetch(API+"/video",{method:"POST",
-   headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
-   body:JSON.stringify({fields:{nama:{stringValue:namaSaya()},uid:{stringValue:f.uid},
-    url:{stringValue:url},waktu:{timestampValue:new Date().toISOString()}}})});
- })
- .then(function(){alert("Video berhasil naik online. Sekarang member lain bisa menontonnya.");ambilVideo();})
- .catch(function(e){alert("Video belum bisa naik online: "+JSON.stringify(e).slice(0,180));});
-};
-function ambilVideo(){
- var f=fb();if(!f)return;
- fetch(API+"/video?pageSize=20&orderBy=waktu%20desc",{headers:{"Authorization":"Bearer "+f.idToken}})
- .then(function(r){return r.json();}).then(function(j){
-  if(!j.documents)return;
-  window.__videoOnline=j.documents.map(function(d){var fl=d.fields||{};
-   return {url:(fl.url||{}).stringValue,nama:(fl.nama||{}).stringValue};}).filter(function(v){return v.url;});
-  window.__reelsSaya=(window.__videoOnline||[]).concat((window.__reelsSaya||[]).filter(function(v){return v.blob;}));
- }).catch(function(){});
-}
-setTimeout(ambilVideo,3000);setInterval(ambilVideo,30000);
-})();
-</script>
-<script>
-// Perbaikan: sesi lokal ada tapi token Firebase kosong -> masuk otomatis dari akun tersimpan
-(function(){
-var KEY="AIzaSyC3-SPjk4HmMCvSTwTgf22FfztGSt9RJ2M";
-var BUCKET="biro-jodoh-indonesia.firebasestorage.app";
-var API="https://firestore.googleapis.com/v1/projects/biro-jodoh-indonesia/databases/(default)/documents";
- function masukOtomatis(){
-  try{var fbAda=JSON.parse(localStorage.getItem("ayochat_fb")||"null");
-  if(fbAda&&fbAda.idToken&&fbAda.uid)return Promise.resolve(fbAda);}catch(e){}
-  return Promise.reject(new Error("belum masuk online"));
- }
-var lama=window.__simpanReels;
-window.__simpanReels=function(file){
- // jangan panggil lama (yang menolak), simpan lokal langsung
- try{window.__reelsSaya=window.__reelsSaya||[];window.__reelsSaya.unshift({blob:file,nama:"Saya"});}catch(e){}
- masukOtomatis().then(function(f){
-  var path="video/"+f.uid+"/"+Date.now()+".mp4";
-  return fetch("https://firebasestorage.googleapis.com/v0/b/"+BUCKET+"/o?uploadType=media&name="+encodeURIComponent(path),
-   {method:"POST",headers:{"Content-Type":file.type||"video/mp4","Authorization":"Bearer "+f.idToken},body:file})
-  .then(function(r){return r.json().then(function(j){if(!r.ok)throw j;return j;});})
-  .then(function(j){
-   var url="https://firebasestorage.googleapis.com/v0/b/"+BUCKET+"/o/"+encodeURIComponent(path)+"?alt=media&token="+j.downloadTokens;
-   var nama=f.email.split("@")[0];
-   try{var sesi=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(sesi.name)nama=sesi.name;}catch(e){}
-   return fetch(API+"/video",{method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+f.idToken},
-    body:JSON.stringify({fields:{nama:{stringValue:nama},uid:{stringValue:f.uid},
-     url:{stringValue:url},waktu:{timestampValue:new Date().toISOString()}}})})
-   .then(function(r){if(!r.ok)return r.json().then(function(j){throw j;});});
-  });
- }).then(function(){alert("Video berhasil naik online. Sekarang member lain bisa menontonnya.");})
- .catch(function(e){alert("Video belum bisa naik online: "+JSON.stringify(e).slice(0,200));});
-};
-masukOtomatis().catch(function(){});
-})();
-</script>
+
+
 <script>
 // Tombol Lupa kata sandi disambungkan ke Firebase (sebelumnya hanya preview)
 (function(){
@@ -8959,7 +8892,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version120';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version121';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
