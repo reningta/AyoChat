@@ -8892,7 +8892,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version122';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version123';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
@@ -10799,7 +10799,8 @@ window.addEventListener('appinstalled',function(){box.style.display='none';});})
 body.ayo-typing nav{display:none!important}
 .ayo-msg{display:flex!important;gap:7px;align-items:flex-start;padding:3px 6px;border-radius:10px;margin:0!important}
 .ayo-msg:hover{background:#fff1f2}
-.ayo-ava{flex:0 0 26px;width:26px;height:26px;border-radius:999px;background:#fce7f3;color:#be185d;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:1px}
+.ayo-msg::before{content:attr(data-ava);flex:0 0 26px;width:26px;height:26px;border-radius:999px;background:#0d9488;color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.ayo-op>span:first-child{color:#d97706!important}
 .ayo-game-msg{background:linear-gradient(135deg,#f97316,#f59e0b)!important;color:#fff!important;border-radius:14px;padding:8px 10px!important;cursor:pointer}
 .ayo-game-msg span{color:#fff!important}
 .ayo-game-lipat{max-height:74px;overflow:hidden;position:relative}
@@ -10826,13 +10827,10 @@ function rapikan(){
   var m=sp.textContent.match(/^<([@+~&%]?[^>]+)>$/);
   if(!m)return;
   p.dataset.ayoSkin="1";p.classList.add("ayo-msg");
-  var nick=m[1];
-  sp.textContent=nick+" ";
-  if(nick.charAt(0)==="@")sp.style.color="#d97706";
-  p.insertBefore(avatar(nick),p.firstChild);
+  p.dataset.ava=m[1].replace(/^[@+~&%]/,"").charAt(0).toUpperCase();
+  if(m[1].charAt(0)==="@")p.classList.add("ayo-op");
   if(/FAMILY|Family 100/.test(p.textContent)&&p.textContent.length>90){
    p.classList.add("ayo-game-msg","ayo-game-lipat");
-   p.title="Klik buat buka/tutup";
    p.addEventListener("click",function(){p.classList.toggle("ayo-game-lipat")});
   }
  });
@@ -10843,7 +10841,7 @@ function rapikan(){
    var x=document.createElement("button");x.className="ayo-nick-tutup";x.textContent="✕ Tutup";
    x.style.cssText="position:absolute;top:6px;right:8px;z-index:2;border:0;border-radius:999px;background:#e91e4d;color:#fff;font-weight:900;font-size:12px;padding:6px 12px";
    x.onclick=function(){var b=[].slice.call(document.querySelectorAll("button")).find(function(t){return t.textContent.trim()==="Tutup Nick"});if(b)b.click();};
-   a.style.position="fixed";a.appendChild(x);
+   a.appendChild(x);
   }
  });
 }
