@@ -4096,11 +4096,11 @@ var FN="Sari Dewi Rina Maya Putri Ayu Lestari Wulan Indah Ratna Fitri Nur Hani L
 var MN="Budi Agus Joko Rudi Dedi Andi Eko Fajar Gilang Hadi Ivan Jaka Kevin Lukman Made Nanda Oki Putra Rian Sigit Tono Udin Vino Wahyu Yoga Zainal Arif Bambang Cahyo Dimas Erwin Ferry Gunawan Hendra Ilham Junaidi Krisna Leo Mahmud Naufal".split(" ");
 var UN="Rian Dika Fikri Galih Hana Irfan Jodi Kania Luthfi Nadia Ocha Pandu Qori Raka Salsa Tania Umar Vina Wira Yola Zaki Aldo Bima Citra Dodi Elin Fandi Gina Hilda Iwan Jihan Koko Lina Mario Nita Oka Pita Rudi Sinta Tito Uli".split(" ");
 var VN=["AlyaV","Nadia","Zahra","Salsabila","Nabila","Tiara","Intan","Dinda","AyuV","CitraV"];
-var CT=["Medan","Medan","Medan","Medan","Medan","Binjai","Lubuk Pakam","Pematang Siantar","Tebing Tinggi","Kisaran","Rantau Prapat","Stabat","Kabanjahe","Sibolga","Padang Sidempuan"];
-var CP=["Sore-sore santai, ada yang mau nemenin ngobrol?","Baru pulang kerja, capek tapi senang.","Lagi di kafe langganan, kursi sebelah kosong.","Hari ini cerah, enak buat jalan sore.","Ngopi dulu, yang mau gabung sini.","Lagi santai di rumah, chat yuk.","Baru selesai olahraga, badan segar.","Malam minggu di rumah aja, temenin chat ya."];
+var CT=["Medan","Medan","Medan","Medan","Berastagi","Binjai","Lubuk Pakam","Pematang Siantar","Tebing Tinggi","Kisaran","Rantau Prapat","Stabat","Kabanjahe","Sibolga","Padang Sidempuan"];
+var CP=["Sore-sore santai, ada yang mau nemenin ngobrol?", "Baru pulang kerja, capek tapi senang.", "Lagi di kafe langganan, kursi sebelah kosong.", "Hari ini cerah, enak buat jalan sore.", "Ngopi dulu, yang mau gabung sini.", "Lagi santai di rumah, chat yuk.", "Baru selesai olahraga, badan segar.", "Malam minggu di rumah aja, temenin chat ya.", "Panas kali hari ini, pengen es teh manis.", "Baru dari pajak, belanja buat masak di rumah.", "Naik kereta pelan-pelan aja, jalanan rame kali.", "Cemana kabar klen hari ini?", "Lagi pengen durian, ada yang mau nemenin?", "Mie gomak dulu lah, lapar kali awak.", "Weekend ke Berastagi yuk, dingin-dingin enak.", "Baru pulang dari Danau Toba, capek tapi puas.", "Macet kali di Gatot Subroto tadi.", "Lagi nunggu angkot, lama kali datangnya.", "Bika Ambon buat oleh-oleh, siapa mau?", "Sore di Lapangan Merdeka, anginnya enak.", "Habis Magrib enaknya ngopi, setuju gak?", "Lagi di rumah aja, hujan di luar.", "Pengen jalan ke Sun Plaza, tapi males sendiri.", "Kerja terus, sekali-sekali pengen liburan.", "Ada yang orang Medan juga di sini?", "Chat yuk, lagi gabut kali awak.", "Baru selesai masak arsik, wanginya kemana-mana.", "Pagi-pagi udah ngantri lontong sayur.", "Dingin kali malam ini, pakai jaket lah.", "Lagi dengerin lagu Batak, enak kali.", "Siapa yang suka ke Gundaling?", "Jalan-jalan ke Pasar Buah, beli markisa.", "Capek kali habis lembur, temenin chat lah.", "Lagi santai di teras, lihat orang lewat.", "Pengen serius, gak mau main-main lagi.", "Kenalan dulu lah kita, siapa tahu cocok."];
 window.__BOTCELLS={};window.__BOTNICKS=[];
 var used={alya:1,rizki:1,ita:1,mei:1},fi=0,mi=0,ui=0,n=0;
-function pick(list,idx){var base=list[idx%list.length],round=Math.floor(idx/list.length),name=round?base+(round+1):base;while(used[name.toLowerCase()]){round++;name=base+(round+1);}used[name.toLowerCase()]=1;return name;}
+function pick(list,idx){var base=list[idx%list.length],round=Math.floor(idx/list.length),name=round?base+" "+list[(idx*7+round*13)%list.length]:base;while(used[name.toLowerCase()]){round++;name=base+" "+list[(idx*7+round*13)%list.length];}used[name.toLowerCase()]=1;return name;}
 S.forEach(function(sh){var url=sh[0].replace(/\/s\d+\//,"/s1200/"),cols=sh[1],rows=sh[2],g=sh[3];
 for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){n++;var name,gender;
 if(g==="V"){name=VN[r*cols+c];used[name.toLowerCase()]=1;gender="perempuan";}
@@ -4116,12 +4116,15 @@ var bots=nn.slice(4);
 bots.forEach(function(b){b.tugas=["sapa","jawab","like","nonton"];});
 var fem=bots.filter(function(b){return b.gender==="perempuan";});
 var mal=bots.filter(function(b){return b.gender==="laki-laki";});
-var KOTA=["Medan","Medan","Medan","Medan","Medan","Binjai","Lubuk Pakam","Pematang Siantar","Tebing Tinggi","Kisaran","Rantau Prapat","Stabat","Kabanjahe","Sibolga","Padang Sidempuan"];
+var KOTA=["Medan","Medan","Medan","Medan","Berastagi","Binjai","Lubuk Pakam","Pematang Siantar","Tebing Tinggi","Kisaran","Rantau Prapat","Stabat","Kabanjahe","Sibolga","Padang Sidempuan"];
 var fi2=10,mi2=0;
 KOTA.forEach(function(kota){
 fem.slice(fi2,fi2+10).forEach(function(b){b.city=kota;b.online=true;});
 mal.slice(mi2,mi2+10).forEach(function(b){b.city=kota;b.online=true;});
 fi2+=10;mi2+=10;});
+var jamSkrg=new Date().getHours();
+var peluangOnline=[8,5,4,3,4,10,18,25,30,32,35,38,45,40,38,40,45,52,60,72,80,78,60,35];
+bots.forEach(function(b){var hh=0,str=b.id+jamSkrg;for(var i=0;i<str.length;i++)hh=(hh*31+str.charCodeAt(i))>>>0;b.online=(hh%100)<peluangOnline[jamSkrg];});
 var sari=fem[10],cell=window.__BOTCELLS[sari.name],oldId=sari.id;
 delete window.__BOTCELLS[sari.name];
 sari.name="Sari";sari.id="sari";sari.age=23;sari.city="Medan";sari.online=true;
@@ -8501,7 +8504,7 @@ document.addEventListener("click",function(e){
  function namaSaya(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}");if(s.name)return s.name;}catch(e){}var f=fb();return f?f.email.split("@")[0]:"";}
  function premium(){try{var s=JSON.parse(localStorage.getItem("ayochat_sesi")||"{}"),f=fb();
   return s.name==="st3v33n"||!!(f&&f.email&&localStorage.getItem("ayochat_premium_email")===f.email.toLowerCase()&&Number(localStorage.getItem("ayochat_premium_expires_at")||0)>Date.now());}catch(e){return false;}}
- var BOT=[["Alya","Medan"],["Nabila","Binjai"],["Citra","Lubuk Pakam"],["Dinda","Medan"],["Intan","Pematang Siantar"],["Tiara","Tebing Tinggi"],["Salsabila","Medan"],["Zahra","Kisaran"],["Ayu","Stabat"]];
+ var BOT=[["Alya","Medan"],["Nabila","Binjai"],["Citra","Lubuk Pakam"],["Dinda","Medan"],["Intan","Pematang Siantar"],["Tiara","Berastagi"],["Salsabila","Medan"],["Zahra","Kisaran"],["Ayu","Stabat"]];
  function benihBot(){
   var hari=new Date().toDateString(), key="ayochat_pengintip_bot_sumut";
   try{var lama=JSON.parse(localStorage.getItem(key)||"null");if(lama&&lama.hari===hari)return lama.daftar;}catch(e){}
@@ -8926,7 +8929,7 @@ document.addEventListener("click",function(e){
  },400);
 })();
 </script>
-<script>(function(){var d=document.createElement('div');d.textContent='version112';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
+<script>(function(){var d=document.createElement('div');d.textContent='version114';d.style.cssText='position:fixed;left:6px;bottom:2px;z-index:99999;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none';document.body.appendChild(d);})();</script>
 <script>/* Disabled global bot image scanning: avoid rewriting unrelated avatars and repeated full-page scans. */</script>
 <script>
 // AyoChat: UID-scoped profile avatar. Never infer ownership from a name or a post photo.
